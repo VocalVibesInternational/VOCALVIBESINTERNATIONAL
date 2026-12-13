@@ -1390,6 +1390,27 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
 .vvimicrow button{border:1px solid #f7e6b2;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;font-weight:600;font-size:14px;padding:10px 22px;min-height:44px}
 .vvimicrow button.on{background:linear-gradient(180deg,#5fe3c0,#145c42);color:#fff;border-color:#5fe3c0}
 @media(prefers-reduced-motion:reduce){.vvigift,.vvigift .ic{animation:none}}
+/* Gift tray taps + speaking pendant (Roxy's test fixes) */
+.toast{z-index:140}
+#roomsheet.giftsmall{z-index:80;pointer-events:none}
+#roomsheet.giftsmall .roomsheetcard{pointer-events:auto}
+#roomsheet.giftsmall .giftitem{min-height:74px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(239,213,142,.35);position:relative;z-index:1}
+#roomsheet.giftsmall .giftitem>*{pointer-events:none}
+#roomsheet.giftsmall .giftitem:active{border-color:#fff3c4;background:linear-gradient(180deg,#174737,#0b3529)}
+#roomsheet.giftsmall .giftitem:disabled{opacity:.55}
+.giftsendhint{text-align:center;color:var(--gold2);font-size:12.5px;margin:2px 0 6px}
+.vvilyrics{position:relative;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.vvilyrics{scroll-behavior:auto}}
+/* Chat: pendant/avatar glow ONLY while that person is really speaking.
+   Muted or quiet = no glow (the pendant itself still shows and moves). */
+#roomdetail[data-mode=chat] .seatcard:not(.speaking) .framedava{box-shadow:none!important}
+#roomdetail[data-mode=chat] .seatcard:not(.speaking) .pendantfx .pglow,
+#roomdetail[data-mode=chat] .seatcard:not(.speaking) .pendantfx .proseglow{opacity:0!important}
+#roomdetail[data-mode=chat] .seatcard:not(.speaking) .pendantfx svg{filter:none}
+#roomdetail[data-mode=chat] .seatcard.speaking .framedava{animation:vvispeakflash .5s ease-in-out infinite alternate;border-color:#5fe3c0!important}
+#roomdetail[data-mode=chat] .seatcard.speaking .pendantfx{filter:drop-shadow(0 0 7px rgba(95,227,192,.95)) drop-shadow(0 0 16px rgba(239,213,142,.8))}
+@keyframes vvispeakflash{from{box-shadow:0 0 0 3px #5fe3c0,0 0 14px rgba(95,227,192,.75),0 0 30px rgba(239,213,142,.35)}to{box-shadow:0 0 0 5px #fff3c4,0 0 30px rgba(95,227,192,1),0 0 52px rgba(239,213,142,.85)}}
+@media(prefers-reduced-motion:reduce){#roomdetail[data-mode=chat] .seatcard.speaking .framedava{animation:none;box-shadow:0 0 0 4px #5fe3c0,0 0 26px rgba(95,227,192,.95)}}
 /* Sign in to go in: signed out, the landing shows only Join and Sign in.
    No tabs, no Discover, no rooms to browse, no sheets over the app. */
 .lockednote{display:none}
@@ -1397,6 +1418,48 @@ body.vvi-locked .side,body.vvi-locked .bottom,body.vvi-locked .sheet,body.vvi-lo
 body.vvi-locked #home .planhead,body.vvi-locked #homewallet,body.vvi-locked #home .sectiongrid,body.vvi-locked #home .homesection,body.vvi-locked #home .bonusframe,body.vvi-locked #homeinvite,body.vvi-locked #home .voicestatus,body.vvi-locked #home .homepad>.row,body.vvi-locked #home .foot{display:none!important}
 body.vvi-locked .lockednote{display:block;margin:20px 6px 6px;padding:16px 18px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:300;font-size:15px;line-height:1.6}
 body.vvi-locked .lockednote b{display:block;font-family:Cinzel,serif;letter-spacing:2px;font-size:12.5px;color:var(--gold2);text-transform:uppercase;margin-bottom:6px}
+
+/* ===== Gifts BIG in the middle + open boxes anyone can grab =====
+   A sent gift is a celebration, not a little banner: the gift itself
+   pops up big in the centre of the screen with a nice chime, one after
+   another so every gift is seen. It never blocks a tap -- the room,
+   the lyrics and the chat stay usable underneath. An open box sits in
+   the middle the same way, with its prize on show and one Grab button;
+   the room stays visible around it. */
+.toast{z-index:190}
+.vvibigfx{position:absolute;inset:0;z-index:150;display:grid;place-items:center;pointer-events:none;padding:20px;background:radial-gradient(circle at 50% 46%,rgba(239,213,142,.26),rgba(4,11,8,.16) 44%,transparent 70%)}
+.vvibigfx.out{opacity:0;transition:opacity .38s}
+.vvibiginner{text-align:center;max-width:100%;animation:vvibigpop .62s cubic-bezier(.16,1.35,.3,1)}
+.vvibigkicker{font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:3.5px;color:#fff3c4;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 18px rgba(239,213,142,.8)}
+.vvibigmedal{width:min(218px,58vw);aspect-ratio:1;margin:14px auto 4px;border-radius:50%;display:grid;place-items:center;position:relative;border:2px solid #f7e6b2;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(239,213,142,.22) 0deg 5deg,transparent 5deg 14deg),radial-gradient(circle at 50% 34%,#1d5c46,#071a14 72%);box-shadow:0 0 0 6px rgba(4,11,8,.85),0 0 0 7px rgba(201,162,75,.75),0 0 64px rgba(239,213,142,.5),0 26px 60px rgba(0,0,0,.6);animation:vvibigfloat 1.5s ease-in-out .62s infinite alternate}
+.vvibigmedal>svg{width:62%;height:62%;color:#fff3c4;stroke-width:1.15;filter:drop-shadow(0 0 10px rgba(239,213,142,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.vvibigspark{position:absolute;color:#fff;font-size:13px;text-shadow:0 0 10px var(--gold2),0 0 22px rgba(239,213,142,.9);transform:translate(-50%,-50%);animation:vvibigtwinkle .9s ease-in-out infinite alternate;pointer-events:none}
+.vvibigtitle{font-family:Cinzel,serif;font-size:clamp(24px,7vw,34px);font-weight:700;letter-spacing:1.5px;line-height:1.2;color:#fff3c4;text-transform:uppercase;margin-top:12px;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 26px rgba(239,213,142,.65);overflow-wrap:anywhere}
+.vvibigwho{display:inline-block;margin-top:10px;border:1px solid var(--gold2);border-radius:999px;background:linear-gradient(90deg,rgba(4,11,8,.95),rgba(18,61,48,.95));color:#fff;font-size:15.5px;font-weight:600;padding:8px 20px;box-shadow:0 12px 32px rgba(0,0,0,.55);max-width:100%;overflow-wrap:anywhere}
+.vvibigsub{color:#fff3c4;font-size:13.5px;letter-spacing:.4px;margin-top:8px;text-shadow:0 2px 10px rgba(0,0,0,.95);overflow-wrap:anywhere}
+@keyframes vvibigpop{0%{transform:scale(.25) translateY(70px);opacity:0}58%{transform:scale(1.09) translateY(-8px);opacity:1}78%{transform:scale(.98)}100%{transform:none;opacity:1}}
+@keyframes vvibigfloat{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-10px) rotate(2deg)}}
+@keyframes vvibigtwinkle{from{opacity:.25;scale:.7}to{opacity:1;scale:1.25}}
+/* the box itself, opening in the middle, prize rising out of it */
+.vviboxstage{width:min(228px,62vw);margin:6px auto 0;position:relative;display:grid;justify-items:center}
+.vviboxprize{width:56%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid #f7e6b2;background:radial-gradient(circle at 50% 32%,#1d5c46,#071a14 74%);box-shadow:0 0 46px rgba(239,213,142,.65),0 16px 40px rgba(0,0,0,.55);position:relative;z-index:2;animation:vviboxrise .85s cubic-bezier(.16,1.3,.3,1) .18s both}
+.vviboxprize svg{width:64%;height:64%;color:#fff3c4;stroke-width:1.15;filter:drop-shadow(0 0 9px rgba(239,213,142,.95))}
+.vviboxbox{width:82%;margin-top:-16%;color:var(--gold2);animation:vviboxopen .7s cubic-bezier(.16,1.25,.3,1) both}
+.vviboxbox svg{width:100%;height:auto;display:block;stroke-width:1;filter:drop-shadow(0 0 16px rgba(239,213,142,.55)) drop-shadow(0 14px 20px rgba(0,0,0,.6))}
+@keyframes vviboxopen{0%{transform:scale(.4) translateY(46px);opacity:0}55%{transform:scale(1.1) rotate(-3deg);opacity:1}75%{transform:rotate(2.5deg)}100%{transform:none;opacity:1}}
+@keyframes vviboxrise{0%{transform:translateY(78%) scale(.35);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+/* an open box for everyone: middle of the room, room visible around it */
+.vviopenbox{position:absolute;inset:0;z-index:170;display:grid;place-items:center;pointer-events:none;padding:18px}
+.vviopenboxcard{pointer-events:auto;width:min(326px,92%);text-align:center;border:1px solid var(--gold2);border-radius:22px;background:radial-gradient(280px 150px at 50% 0%,rgba(239,213,142,.3),transparent 72%),linear-gradient(180deg,rgba(13,53,39,.98),rgba(4,9,7,.98));box-shadow:inset 0 0 0 3px rgba(4,9,7,.9),inset 0 0 0 4px rgba(239,213,142,.35),0 34px 84px rgba(0,0,0,.78),0 0 54px rgba(239,213,142,.28);padding:18px 20px 18px;position:relative;animation:vvibigpop .62s cubic-bezier(.16,1.3,.3,1)}
+.vviopenboxcard .vviboxstage{width:min(196px,58vw)}
+.vviopenboxcard h3{font-size:19px;letter-spacing:1.6px;margin:8px 0 2px;color:#fff3c4}
+.vviopenboxcard p{color:var(--diamond);font-weight:300;font-size:14.5px;line-height:1.55;margin:7px 2px 0}
+.vviopenboxcard p b{color:#fff3c4;font-weight:600}
+.vviopenboxcard .grab{width:100%;margin-top:15px;border:1px solid #ffb3c9;border-radius:999px;background:linear-gradient(180deg,#ff7aa8,#d6336c);color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px;padding:14px 16px;min-height:54px;box-shadow:0 10px 28px rgba(214,51,108,.45)}
+.vviopenboxcard .grab:disabled{opacity:.6}
+.vviopenboxcard .later{background:none;border:0;color:#cfc7a8;font-size:13.5px;padding:10px 14px 2px;min-height:40px}
+.vviopenboxcard .x{position:absolute;top:6px;right:6px;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;background:none;color:#cfc7a8;font-size:16px}
+@media(prefers-reduced-motion:reduce){.vvibiginner,.vvibigmedal,.vvibigspark,.vviboxprize,.vviboxbox,.vviopenboxcard{animation:none}}
 </style>
 </head>
 <body class="vvi-locked">
@@ -4197,9 +4260,10 @@ $("queuechatinput").addEventListener("keydown",function(e){
   if(e.key==="Enter")$("queuechatsend").click();
 });
 document.querySelectorAll("[data-exclusive]").forEach(function(b){
-  b.onclick=function(){
+  b.onclick=async function(){
     var singer=queue.length?(queue[0].added_by_name||"the singer"):"the room";
-    sendChat("◆ "+b.dataset.exclusive.toUpperCase()+"! ◆ for "+singer);
+    setDockGifts(false); /* tray tucks away first, so the gift is seen big */
+    await sendChat("◆ "+b.dataset.exclusive.toUpperCase()+"! ◆ for "+singer);
   };
 });
 if($("hostcontrolsbtn"))$("hostcontrolsbtn").onclick=function(){
@@ -4730,7 +4794,7 @@ async function logOut(){
   user=null; profile=null; clearPendingAvatar();
   roomTaskRows={}; blockedIds={}; myRoomBans=[]; myFollowingIds={}; roomEntryGrants={}; stealthMode=false;
   controlsSig=""; visitedRooms={}; voiceStatus=""; voiceSig={};
-  voiceSettings=Object.assign({preset:"Studio",mic_volume:85,music_volume:70,
+  voiceSettings=Object.assign({preset:"Studio",mic_volume:85,music_volume:70,monitor_volume:85,
     denoise:true,echo_cancellation:true,latency:"balanced"},VOICE_PRESETS.Studio);
   $("authpass").value="";
   /* No room stays open behind a log-out -- not an open one either.
@@ -5091,6 +5155,9 @@ async function openBox(bx,card){
     card.classList.remove("opened"); void card.offsetWidth; card.classList.add("opened");
     $("boxnote").textContent="◆ "+cleanCurrency(bx.name)+" opened: +"+coins+" gold coins"+(diamonds?" and +"+diamonds+" bonus diamonds":"")+(cost?" ("+cost+" gold coins used)":" · free")+".";
     toast("◆ +"+coins+" gold coins"+(diamonds?" · +"+diamonds+" bonus diamonds":""));
+    if(typeof vviShowBoxPrize==="function")vviShowBoxPrize(cleanCurrency(bx.name),
+      "+"+coins.toLocaleString()+" Gold Coins","coins",
+      (diamonds?"And +"+diamonds+" bonus diamonds. ":"")+"In your wallet now.");
   }catch(e){ toast("The box could not be opened: "+e.message); }
 }
 function renderPacks(){
@@ -5434,13 +5501,17 @@ function renderCabinet(){
 }
 function giftButton(g,onpick){
   var coins=giftGoldCoins(g), qty=inventoryQty(g);
-  var b=el("button","giftitem");
+  var b=el("button","giftitem"); b.type="button";
+  b.setAttribute("aria-label","Send the "+g.name+" gift");
   b.innerHTML=GIFT_ICONS[g.icon]||GIFT_ICONS.diamond;
   b.appendChild(el("b",null,g.name));
   b.appendChild(el("span",null,g.officialOnly?"Official only · free":coins.toLocaleString()+" gold coins"));
   if(qty>0)b.appendChild(el("span","owned","×"+qty+" in your cabinet · free"));
   else if(isOfficial(profile)&&!g.officialOnly)b.appendChild(el("span",null,"free for Official"));
-  b.onclick=function(){onpick(g)};
+  b.onclick=async function(){
+    if(b.disabled)return; b.disabled=true;
+    try{ await onpick(g); }finally{ b.disabled=false; }
+  };
   return b;
 }
 async function loadGifts(keepNote){
@@ -5452,6 +5523,7 @@ async function loadGifts(keepNote){
   if(dock){ dock.innerHTML=""; dock.className="";
     var bh=el("div","baggagehead"); bh.appendChild(el("b",null,"Gift Baggage"));
     bh.appendChild(el("span",null,isOfficial(profile)?"OFFICIAL · everything free":((profile?(profile.coins||0):0).toLocaleString()+" gold coins"))); dock.appendChild(bh);
+    dock.appendChild(el("div","giftsendhint","Tap a gift — this tray tucks away and the gift pops up big for everyone"));
     var cg=el("div","dockgiftgrid"); allGifts.forEach(function(g){cg.appendChild(giftButton(g,function(x){sendGift(x)}))}); dock.appendChild(cg); }
   if(!keepNote)$("giftnote").textContent="Gifts in your cabinet send free. The rest use gold coins — the same free gold coins you earn from daily tasks. The Official account sends gifts free. Every gift here earns XP for you, the singer who receives it, this room's Room Level, and both families — and its gold coins light up the stage: 100 Emerald Glow, 500 Golden Lights, 1,000 Diamond Sparkle, 2,500 Royal Spectrum, 5,000 Mega Stage Celebration.";
 }
@@ -5472,10 +5544,15 @@ async function awardSingerXp(amount){
   try{ await applyRewards(0,0,amount); return amount; }catch(e){ return null; }
 }
 async function sendGift(g,ctx){
+  /* The moment a gift is tapped, the gift section minimizes -- nobody
+     should have the tray in the way when the gift pops up big. */
+  if(ctx)$("giftsheet").hidden=true;
+  else if(typeof setDockGifts==="function")setDockGifts(false);
   if(!canAct("send a gift",ctx?null:currentRoom))return;
   if(!ctx&&!currentRoom){ toast("Pick a room first"); go("rooms"); return; }
   if(g.officialOnly&&!isOfficial(profile)){ toast("The Official Diamond is only for the Official account"); return; }
-  if(!g.id){ toast("The "+g.name+" is still being added to the gift cabinet — please try again soon"); return; }
+  if(!g.id){ await loadGiftCatalog(); var fresh=giftByName(g.name); if(fresh&&fresh.id)g=fresh; }
+  if(!g.id){ toast("The "+g.name+" is not in the gift cabinet yet — please tap another gift"); return; }
   var official=isOfficial(profile);
   var fromCabinet=!official&&inventoryQty(g)>0;
   var coins=(official||fromCabinet)?0:giftGoldCoins(g);
@@ -5484,7 +5561,9 @@ async function sendGift(g,ctx){
     $("giftsheet").hidden=true; go("rewards"); return;
   }
   var seated=seats.filter(function(x){return x.user_id&&x.user_id!==profile.id})[0];
-  var to=ctx?ctx.receiverId:((typeof giftReceiverId!=="undefined"&&giftReceiverId&&profilesById[giftReceiverId])||(currentRoom&&currentRoom.host_id)||(seated&&seated.user_id)||null);
+  /* The recipient is an ID. (This once passed the whole profile object,
+     so the database refused every gift with a chosen recipient.) */
+  var to=ctx?ctx.receiverId:((typeof giftReceiverId!=="undefined"&&giftReceiverId&&profilesById[giftReceiverId]?giftReceiverId:null)||(seated&&seated.user_id)||(currentRoom&&currentRoom.host_id)||null);
   var base={gift_id:g.id,sender_id:profile.id,receiver_id:to,cost_coins:coins};
   var variants;
   if(ctx&&ctx.recordingId){
@@ -5502,11 +5581,12 @@ async function sendGift(g,ctx){
        the paid gift_transactions row still earns the singer diamonds at
        10 paid gold coins = 1 diamond in Diamonds & Earnings. */
     try{ await sb.from("recording_gifts").insert({recording_id:ctx.recordingId,sender_id:profile.id,receiver_id:to,gift_id:g.id,cost_coins:coins}); }catch(e){}
-    if(typeof notifySinger==="function")notifySinger(to,"song_gift",profile.stage_name+" sent the "+g.name+" for "+ctx.label,ctx.recordingId);
+    if(to!==profile.id&&typeof notifySinger==="function")notifySinger(to,"song_gift",profile.stage_name+" sent the "+g.name+" for "+ctx.label,ctx.recordingId);
   }
+  if(!ctx&&typeof setDockGifts==="function")setDockGifts(false); /* tray closes so the banner and chat line are seen */
   if(typeof showGiftFlight==="function")showGiftFlight(g,{sender:profile.stage_name,
-    coins:giftGoldCoins(g),to:to&&profilesById[to]?profilesById[to].stage_name:null,
-    free:official||fromCabinet});
+    coins:giftGoldCoins(g),to:ctx?ctx.singer:(to&&profilesById[to]?profilesById[to].stage_name:null),
+    note:ctx?"for "+ctx.label:null,free:official||fromCabinet});
   if(fromCabinet)await consumeInventory(g);
   var value=giftValue(g), senderXp=giftSingerXp(value), singerSaved=null;
   try{ await applyRewards(-coins,0,senderXp); singerSaved=senderXp; }catch(e){}
@@ -7344,6 +7424,11 @@ async function openRoomTaskBox(bx){
       gift?(GIFT_ICONS[gift.icon]||GIFT_ICONS.diamond):GIFT_ICONS.coins);
     if(typeof roomEvent==="function")roomEvent("Task box opened",profile.stage_name+" opened the "
       +bx.title+" in "+rm.title+" and won "+prizeName+"!",true);
+    closeRoomSheet(); /* the sheet goes away so the box opens in the room */
+    if(typeof vviShowBoxPrize==="function")vviShowBoxPrize(bx.title,
+      gift?gift.name:coins.toLocaleString()+" Gold Coins",gift?gift.icon:"coins",
+      gift?"In your Gift Baggage now — gift it to someone, or to your own song cover."
+          :"Free gold coins, in your wallet now.");
     toast("◆ "+bx.title+": "+prizeName);
   }catch(e){
     announceRoom("The box could not open just yet",
@@ -9013,11 +9098,22 @@ async function roomEvent(title,text,post){
       sender_name:profile.stage_name,message:"◆◆ "+title+" — "+text});
   }
 }
+/* An open box: ROXY (or her Official Staff) opens one in the room, the
+   box and its prize show big in the middle, and ANYONE in the room --
+   and anyone who comes in while it is open -- grabs that gift free,
+   once each. It lands straight in their Gift Baggage, ready to gift to
+   someone else or to their own song cover. The prize is chosen when the
+   box is opened and travels in the room message, so everyone sees and
+   grabs the same gift. */
+function thrownBoxMessages(){
+  return messages.filter(function(m){
+    return /^◆◆ (Task box thrown|Open box)/.test(m.message||"")
+      &&!(m.created_at&&Date.now()-new Date(m.created_at)>2*3600*1000);
+  });
+}
+function thrownBoxClaimName(m){ return "VVI Thrown Box Claim: "+(m.id||m.created_at); }
 function thrownBoxMessage(){
-  var rows=messages.filter(function(m){return /^◆◆ Task box thrown/.test(m.message||"")});
-  var m=rows[rows.length-1];
-  if(!m||(m.created_at&&Date.now()-new Date(m.created_at)>2*3600*1000))return null;
-  return m;
+  return thrownBoxMessages().filter(function(m){return !vviRow(thrownBoxClaimName(m))})[0]||null;
 }
 function syncRoomEventBanner(){
   if(!currentRoom||typeof vviRows==="undefined")return;
@@ -9025,29 +9121,48 @@ function syncRoomEventBanner(){
   var m=events[events.length-1];
   if(!m||(m.created_at&&Date.now()-new Date(m.created_at)>2*3600*1000))return;
   var key=currentRoom.id+"|"+(m.id||m.created_at||m.message);
-  var thrown=thrownBoxMessage();
-  var claimable=thrown&&profile&&!vviRow("VVI Thrown Box Claim: "+(thrown.id||thrown.created_at));
+  var thrown=profile?thrownBoxMessage():null;
+  var claimable=!!thrown;
+  /* The box itself, big in the middle -- for everyone already here, and
+     the moment anyone else comes into the room. */
+  if(thrown&&typeof vviShowOpenBox==="function")vviShowOpenBox(thrown);
   if(key===lastRoomEventKey&&!claimable)return;
   lastRoomEventKey=key;
   var body=String(m.message).replace(/^◆◆ /,""), cut=body.indexOf(" — ");
   showRoomEvent(cut>-1?body.slice(0,cut):body,cut>-1?body.slice(cut+3):"",
-    claimable?{label:"◆ Open the thrown task box · free gift",fn:function(){claimThrownBox(thrown)}}:null);
+    claimable?{label:"◆ Grab the open box gift · free",fn:function(){claimThrownBox(thrown)}}:null);
 }
-async function claimThrownBox(m){
-  if(!canAct("open a thrown task box",currentRoom))return;
-  await loadVviRows(true);
-  var name="VVI Thrown Box Claim: "+(m.id||m.created_at);
-  if(vviRow(name)){ toast("◆ You already opened that box"); return; }
-  var err=await addVviRow(name);
-  if(err){ toast("The box could not be opened: "+err.message); return; }
-  var coins=10+Math.floor(Math.random()*31);
-  try{ await applyRewards(coins,0,10); }catch(e){ toast("The coins could not be saved: "+e.message); return; }
-  awardRoomXp(25,"task");
-  lastRoomEventKey="claimed|"+name;
-  showRoomEvent("Task box opened",profile.stage_name+" opened the thrown task box and won "
-    +coins+" free gold coins — in the wallet now.");
-  toast("◆ +"+coins+" free gold coins from the task box");
-  renderWallets();
+async function claimThrownBox(m,btn){
+  if(!canAct("grab an open box",currentRoom))return;
+  if(btn){ if(btn.disabled)return; btn.disabled=true; btn.textContent="◆ Putting it in your baggage…"; }
+  var prize=vviOpenBoxPrize(m);
+  try{
+    await loadVviRows(true);
+    var name=thrownBoxClaimName(m);
+    if(vviRow(name)){ toast("◆ You already grabbed that box"); vviCloseOpenBox(); return; }
+    var err=await addVviRow(name);
+    if(err)throw err;
+    var giftErr=await addToInventory(prize,"open_room_box");
+    if(giftErr){ /* never eat the claim if the gift did not land */
+      var row=vviRow(name); if(row)await deleteVviRows([row]);
+      throw giftErr;
+    }
+    try{ await applyRewards(0,0,10); }catch(e){}
+    awardRoomXp(25,"task");
+    lastRoomEventKey="claimed|"+name;
+    vviCloseOpenBox();
+    await loadInventory(); renderCabinet();
+    if(currentRoom)loadGifts(true); /* the baggage tray shows it at once */
+    showRoomEvent("Open box grabbed",profile.stage_name+" grabbed the "+prize.name
+      +" free — it is in the Gift Baggage now.");
+    vviShowBoxPrize("You grabbed it free",prize.name,prize.icon,
+      "In your Gift Baggage now — gift it to someone, or to your own song cover.");
+    toast("◆ "+prize.name+" · in your Gift Baggage");
+    setTimeout(function(){ if(currentRoom)syncRoomEventBanner(); },3600);
+  }catch(e){
+    toast("The gift could not be grabbed just yet: "+(e.message||"please try again"));
+    if(btn){ btn.disabled=false; btn.textContent="◆ Grab it free · into my baggage"; }
+  }
 }
 function taskThrowBalance(){
   return vviRowsNamed("VVI Task Box Throws").reduce(function(n,r){return n+Math.max(0,rowQty(r))},0);
@@ -9066,21 +9181,28 @@ async function throwTaskBox(){
     if(err){ toast("The task box could not be thrown: "+err.message); return; }
     row.quantity=Math.max(0,rowQty(row)-1);
   }
-  await roomEvent("Task box thrown",profile.stage_name
+  /* One prize for the whole box, the Task 1 gift odds: Rose most often,
+     then the Diamond, then the Headphones. Always a real gift, never
+     coins, so what people grab is what lands in their baggage. */
+  var roll=Math.random()*38;
+  var prize=giftByName(roll<22?"Rose":roll<33?"Diamond":"Headphones")||{name:"Rose",icon:"rose"};
+  closeRoomSheet(); /* so the box is seen opening in the middle of the room */
+  await roomEvent("Open box",profile.stage_name
     +(highest?" ✓ OFFICIAL":" · OFFICIAL STAFF")
-    +" threw a task box into "+currentRoom.title+" — come through and open it for a free gift!",true);
+    +" opened a box for everyone in "+currentRoom.title+" — anyone here, and anyone who comes in, grab the "
+    +prize.name+" free, straight into your Gift Baggage! · Prize: "+prize.name,true);
   awardRoomXp(50,"task");
-  toast("◆ Task box thrown into "+currentRoom.title);
+  toast("◆ Box opened for everyone · "+prize.name);
   loadRoomData();
 }
 function renderThrowBoxPanel(box){
   if(!profile||typeof vviRows==="undefined"||(!isHighest(profile)&&!isOfficialStaff(profile)))return;
   var f=el("div","frame safetyframe"); f.style.marginTop="14px";
-  f.appendChild(el("h3",null,isHighest(profile)?"✓ Official · throw a task box":"Official Staff · throw a task box"));
+  f.appendChild(el("h3",null,isHighest(profile)?"✓ Official · open a box for everyone":"Official Staff · open a box for everyone"));
   f.appendChild(el("p","formnote",isHighest(profile)
-    ?"Throw a task box into this room whenever you like. A banner comes across the top of the room, and everyone who comes through opens it for free gold coins. Gift task boxes to your Official Staff in Official Team."
-    :"ROXY assigned you Official Staff, so you may throw the task boxes she gifts you. A banner comes across the top of the room, and everyone who comes through opens it for a free gift. You have "+taskThrowBalance()+" task box"+(taskThrowBalance()===1?"":"es")+" to throw."));
-  var b=el("button","btn wide","◆ Throw a task box into this room");
+    ?"Open a box in this room whenever you like. It opens big in the middle of the screen with its prize on show, and anyone in the room — and anyone who comes in during the next two hours — grabs that gift free, straight into their Gift Baggage to gift to someone or to their own song cover. Gift task boxes to your Official Staff in Official Team."
+    :"ROXY assigned you Official Staff, so you may open the task boxes she gifts you. The box opens big in the middle of the room, and anyone here — and anyone who comes in during the next two hours — grabs the gift free into their Gift Baggage. You have "+taskThrowBalance()+" task box"+(taskThrowBalance()===1?"":"es")+" to open."));
+  var b=el("button","btn wide","◆ Open a box for everyone");
   b.onclick=throwTaskBox; f.appendChild(b); box.appendChild(f);
 }
 /* ---- entrance effects ---- */
@@ -10531,7 +10653,6 @@ function songCard(r,data,refresh){
   var gift=el("button","btn ghost","◆ Gift");
   gift.onclick=function(){
     if(!needProfile("gift a song"))return;
-    if(profile.id===r.user_id){ toast("This is your song — share it so the room can gift it"); return; }
     openGiftPicker({receiverId:r.user_id,recordingId:r.id,
       label:"“"+(r.title||"Recording")+"”",
       singer:(profilesById[r.user_id]&&profilesById[r.user_id].stage_name)||"this singer"});
@@ -13847,6 +13968,7 @@ function vviPC(conn,to,info){
 async function vviOnSignal(o){
   if(!o||!o.userId||o.from===vviMyVoiceId)return; /* live voice: signed-in singers only */
   if(o.t==="hello"){ if(vviLive)vviAnnounce(); return; }
+  if(o.t==="speaking"){ vviSpeaking(o.userId,!!o.on); return; }
   if(o.t==="botgift"){ showGiftFlight(o.gift||{name:"Golden Applause",icon:"diamond"},
     {sender:"VVI Guest",note:o.note||""}); return; }
   if(o.t==="pub"){
@@ -13864,6 +13986,7 @@ async function vviOnSignal(o){
     return;
   }
   if(o.t==="bye"){
+    vviSpeaking(o.userId,false);
     delete vviPubs[o.from];
     Object.keys(vviPeers).forEach(function(k){
       if(vviPeers[k].to===o.from&&k.indexOf(vviMyVoiceId+">")===0)vviClosePeer(k); });
@@ -13892,11 +14015,29 @@ async function vviOnSignal(o){
     else p2.pending.push(o.c);
   }
 }
+var vviSpeakingState={}, vviSpeakingUntil={}, vviSpeakingSentAt=0;
 function vviSpeaking(userId,on){
   if(!userId)return;
+  var seat=(typeof seats!=="undefined"?seats:[]).filter(function(x){return x.user_id===userId})[0];
+  if(seat&&seat.muted)on=false; /* muted never glows */
+  if(on)vviSpeakingUntil[userId]=Date.now()+380;
+  else if(vviSpeakingState[userId]&&Date.now()<(vviSpeakingUntil[userId]||0)
+      &&!(seat&&seat.muted))on=true; /* brief hold between syllables */
+  var changed=!!vviSpeakingState[userId]!==!!on;
+  vviSpeakingState[userId]=!!on;
   document.querySelectorAll('.seatcard[data-user="'+userId+'"]').forEach(function(x){
     x.classList.toggle("speaking",!!on); });
+  /* Real mic level, told to the room, so everyone sees the same glow
+     even where a phone blocks remote-audio analysis. */
+  if(profile&&userId===profile.id&&vviLive&&(changed||(on&&Date.now()-vviSpeakingSentAt>250))){
+    vviSpeakingSentAt=Date.now(); vviSend({t:"speaking",on:!!on}); }
 }
+setInterval(function(){ Object.keys(vviSpeakingState).forEach(function(id){
+  if(vviSpeakingState[id]&&Date.now()>(vviSpeakingUntil[id]||0)
+     &&!(profile&&id===profile.id))vviSpeaking(id,false); }); },200);
+document.addEventListener("pointerdown",function(){
+  if(vviRemoteCtx&&vviRemoteCtx.state==="suspended")vviRemoteCtx.resume();
+},{passive:true});
 function vviWatchSpeaking(blkStream,userId){
   if(!userId)return;
   try{
@@ -13908,7 +14049,7 @@ function vviWatchSpeaking(blkStream,userId){
       if(!blkStream.active){ vviSpeaking(userId,false); return; }
       an.getFloatTimeDomainData(d);
       var s=0; for(var i=0;i<d.length;i++)s+=d[i]*d[i];
-      vviSpeaking(userId,Math.sqrt(s/d.length)>.018);
+      if(Math.sqrt(s/d.length)>.018)vviSpeaking(userId,true); /* silence here may be a blocked analyser; the sender's real mic level decides off */
       setTimeout(loop,140);
     })();
   }catch(e){}
@@ -13918,13 +14059,23 @@ async function vviStartMic(kind){
   if(vviLive)return true;
   if(!navigator.mediaDevices||!window.AudioContext&&!window.webkitAudioContext){
     toast("A microphone is not available in this browser"); return false; }
+  if(kind==="chat"&&typeof mySeatMuted==="function"&&mySeatMuted()){
+    toast("You are muted in this room — the room owner or a moderator can unmute you"); return false; }
+  /* Create and resume the audio context inside the tap itself: phones
+     can leave a context created after the mic prompt suspended, which
+     is silent headphones. Headphones = no echo cancellation, so it
+     cannot cancel your own voice out of your ears. */
+  var ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  ctx.resume();
+  var phones=typeof headphoneMode==="undefined"||headphoneMode!=="speaker";
   var blk;
   try{
     blk=await navigator.mediaDevices.getUserMedia({audio:{
-      echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+      echoCancellation:kind==="sing"&&phones?false:true,
+      noiseSuppression:false,autoGainControl:false}});
   }catch(e){
+    try{ ctx.close(); }catch(e2){}
     toast("Allow the microphone, then tap Start singing again"); return false; }
-  var ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
   await ctx.resume();
   function g(v){ var x=ctx.createGain(); x.gain.value=v; return x; }
   var input=g(voiceSettings.mic_volume/100), vocal=g(1);
@@ -13936,7 +14087,8 @@ async function vviStartMic(kind){
   delay.connect(fb); fb.connect(delay);
   var an=ctx.createAnalyser(); an.fftSize=2048; input.connect(an);
   var dest=ctx.createMediaStreamDestination(); vocal.connect(dest);
-  var monitor=g(kind==="sing"?voiceSettings.monitor_volume/100:0);
+  var monVol=isFinite(+voiceSettings.monitor_volume)?+voiceSettings.monitor_volume:85;
+  var monitor=g(kind==="sing"&&phones?monVol/100:0);
   vocal.connect(monitor); monitor.connect(ctx.destination);
   vviLive={kind:kind,ctx:ctx,blk:blk,input:input,monitor:monitor,an:an,
     out:dest.stream,started:ctx.currentTime,startedWall:Date.now(),
@@ -13950,12 +14102,12 @@ async function vviStartMic(kind){
       src.connect(toRoom); toRoom.connect(dest);
       src.connect(toEars); toEars.connect(ctx.destination);
       src.start(); vviLive.backing=src; vviLive.started=ctx.currentTime;
-    }catch(e){}
+    }catch(e){ toast("That track file could not be played — your voice is live without it"); }
   }
   vviEnsureVoice(); vviAnnounce();
   vviLive.announce=setInterval(vviAnnounce,4000);
   vviStageSig=""; renderRoomFace(); vviLoop();
-  toast(kind==="sing"?"◆ You are live — your voice is in your headphones":"◆ Microphone on");
+  toast(kind==="sing"?(phones?"◆ You are live — your voice is in your headphones":"◆ You are live — speaker-safe, so your voice stays out of the speaker"):"◆ Microphone on — your pendant glows while you speak");
   return true;
 }
 function vviStopMic(){
@@ -14035,8 +14187,9 @@ function vviLyricsFor(q){
   if(!raw)return null;
   var timed=[],plain=[];
   String(raw).split(/\r?\n/).forEach(function(line){
-    var m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/);
-    if(m&&m[3].trim())timed.push({at:+m[1]*60+ +m[2],text:m[3].trim()});
+    var stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    var text=line.replace(/\[\d+:\d+(?:\.\d+)?\]/g,"").trim();
+    if(stamps.length&&text)stamps.forEach(function(m){ timed.push({at:+m[1]*60+ +m[2],text:text}); });
     else if(line.trim()&&!/^\[[a-z]+:/i.test(line.trim()))plain.push(line.trim());
   });
   return timed.length>=2?{timed:timed.sort(function(a,b){return a.at-b.at})}
@@ -14049,7 +14202,7 @@ function vviLyricsTick(sec){
   for(var j=0;j<rows.length;j++)rows[j].classList.toggle("on",j===cur);
   if(cur>-1&&box.dataset.cur!=String(cur)){
     box.dataset.cur=String(cur);
-    box.scrollTop=rows[cur].offsetTop-box.clientHeight/2+20;
+    box.scrollTop=rows[cur].offsetTop-box.clientHeight/2+rows[cur].offsetHeight/2;
   }
 }
 /* --- the stage --- */
@@ -14062,7 +14215,8 @@ renderFaceNow=function(){
     .filter(function(x){return x.userId===q.user_id&&x.kind==="sing"})[0];
   var lyr=vviLyricsFor(q);
   var sig=[q.id,mine,!!(vviLive&&vviLive.kind==="sing"),vviStageBrowse,!!pub,
-    lyr?(lyr.timed?lyr.timed.length:lyr.plain.length):0].join("|");
+    lyr?(lyr.timed?lyr.timed.length:lyr.plain.length):0,
+    typeof backingFile!=="undefined"&&backingFile?backingFile.name:""].join("|");
   rd.dataset.stage=vviStageBrowse?"":"on";
   if(sig===vviStageSig&&box.children.length)return;
   vviStageSig=sig; box.innerHTML="";
@@ -14095,8 +14249,8 @@ renderFaceNow=function(){
   }else if(lyr){
     lyr.plain.forEach(function(x){ lb.appendChild(el("p",null,x)); });
   }else{
-    lb.appendChild(el("div","nolyrics","Licensed lyrics for this song are not connected yet."
-      +(mine?" Lyrics you wrote, or are licensed to use, can be added from Sing — timed .lrc will light up line by line here.":"")));
+    lb.appendChild(el("div","nolyrics","The licensed track and lyrics for this song are not connected yet, so there is no music or moving words to play — nothing is faked."
+      +(mine?" You can still sing live and hear yourself, choose a track you own or are licensed to use with My track, or add your own timed .lrc lyrics from Sing and they will light up line by line here.":"")));
   }
   st.appendChild(lb);
   if(mine){
@@ -14126,6 +14280,15 @@ renderFaceNow=function(){
   var songs=el("button","smallbtn","Songs"); songs.type="button";
   songs.onclick=function(){ vviStageBrowse=true; vviStageSig=""; faceListSig=""; renderRoomFace(); };
   row.appendChild(songs);
+  if(mine&&!(vviLive&&vviLive.kind==="sing")){
+    var mt=el("button","smallbtn",typeof backingFile!=="undefined"&&backingFile?"♪ My track ready":"My track"); mt.type="button";
+    mt.setAttribute("aria-label","Choose a backing track you own or are licensed to use");
+    var fi=document.createElement("input"); fi.type="file"; fi.accept="audio/*"; fi.hidden=true;
+    fi.onchange=function(){ backingFile=fi.files[0]||null; vviStageSig=""; renderRoomFace();
+      toast(backingFile?"♪ "+backingFile.name+" will play when you tap Start singing":"No track chosen"); };
+    mt.onclick=function(){ fi.click(); };
+    row.appendChild(mt); row.appendChild(fi);
+  }
   if(mine){
     var vs=el("button","smallbtn","My voice"); vs.type="button";
     vs.onclick=function(){ $("roomvoicesettings").hidden=false; renderVoiceSettings(true); scrollToId("roomvoicesettings"); };
@@ -14133,7 +14296,7 @@ renderFaceNow=function(){
   }
   st.appendChild(row);
   st.appendChild(el("div","livestat",mine
-    ?(vviLive?"● Live · you can hear yourself in your headphones":"Wired headphones are best — no delay")
+    ?(vviLive?"● Live · you can hear yourself in your headphones"+(vviLive.backing?" · your track is playing":""):"Wired headphones are best — no delay")
     :pub?"● Live in this room":"Waiting for the singer to start"));
   box.appendChild(st);
 };
@@ -14169,34 +14332,202 @@ async function vviFinishSong(q,btn){
   }
   loadRoomData();
 }
-/* --- a sent gift, seen small in the room --- */
+/* --- every gift BIG in the middle, with a nice sound ---
+   The tray tucks away the moment a gift is tapped, and the gift itself
+   pops up big in the centre of the screen -- for the sender, and for
+   everyone else in the room when the saved gift lands. Gifts queue one
+   after another, so all of them are seen, and the effect never takes a
+   tap away from the room. The chime is our own, made here: it plays at
+   the singer's music volume once they have tapped the app (as browsers
+   require), and never when entrances are muted or music is at 0. */
+var vviFxQueue=[], vviFxBusy=false, vviFxCtx=null,
+    vviGiftSeenRows={}, vviGiftSeenMsgs={}, vviGiftFxRoom=null,
+    vviOpenBoxDismissed={}, vviOpenBoxShown=null;
+function vviFxAudio(){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null;
+    if(!vviFxCtx)vviFxCtx=new AC();
+    if(vviFxCtx.state==="suspended")vviFxCtx.resume();
+    return vviFxCtx;
+  }catch(e){ return null; }
+}
+document.addEventListener("pointerdown",function(){ vviFxAudio(); },{passive:true});
+function vviGiftSound(grand){
+  if(typeof entranceMuted!=="undefined"&&entranceMuted)return;
+  var vol=typeof voiceSettings!=="undefined"?(+voiceSettings.music_volume||0)/100:.7;
+  if(vol<=0)return;
+  var ctx=vviFxAudio(); if(!ctx||ctx.state!=="running")return;
+  try{
+    var t0=ctx.currentTime+.02;
+    var notes=grand?[523.25,659.25,783.99,1046.5,1318.5,1567.98,2093]
+                   :[783.99,1046.5,1318.5,1567.98];
+    notes.forEach(function(f,i){
+      var o=ctx.createOscillator(), o2=ctx.createOscillator(),
+          g=ctx.createGain(), g2=ctx.createGain();
+      o.type="sine"; o.frequency.value=f;
+      o2.type="triangle"; o2.frequency.value=f*2; g2.gain.value=.18;
+      var at=t0+i*.09, peak=(grand?.15:.12)*vol;
+      g.gain.setValueAtTime(0,at);
+      g.gain.linearRampToValueAtTime(peak,at+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,at+1.6);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+      o.start(at); o2.start(at); o.stop(at+1.8); o2.stop(at+1.8);
+    });
+  }catch(e){}
+}
+function vviSparkles(parent,n){
+  for(var i=0;i<n;i++){
+    var sp=el("span","vvibigspark","◆"), a=(i/n)*Math.PI*2+.35;
+    sp.style.left=(50+Math.cos(a)*52)+"%";
+    sp.style.top=(50+Math.sin(a)*52)+"%";
+    sp.style.animationDelay=(i*.11)+"s";
+    parent.appendChild(sp);
+  }
+}
+function vviNextFx(){
+  if(vviFxBusy||!vviFxQueue.length)return;
+  vviFxBusy=true;
+  var item=vviFxQueue.shift(), node=item.build();
+  document.querySelector(".phone").appendChild(node);
+  setTimeout(function(){
+    node.classList.add("out");
+    setTimeout(function(){
+      if(node.parentNode)node.remove();
+      vviFxBusy=false; vviNextFx();
+    },400);
+  },item.ms);
+}
+function vviQueueFx(build,ms){ vviFxQueue.push({build:build,ms:ms}); vviNextFx(); }
+function vviBoxStage(icon){
+  var st=el("div","vviboxstage");
+  var pr=el("div","vviboxprize"); pr.innerHTML=GIFT_ICONS[icon]||GIFT_ICONS.diamond;
+  vviSparkles(pr,8); st.appendChild(pr);
+  var bx=el("div","vviboxbox"); bx.innerHTML=GIFT_ICONS.taskbox; st.appendChild(bx);
+  return st;
+}
 showGiftFlight=function(g,info){
-  if(!g||!currentRoom)return;
+  if(!g)return;
   info=info||{};
-  var box=$("roomgiftfx"); if(!box)return;
-  while(box.children.length>=2)box.firstChild.remove();
-  var d=el("div","vvigift");
-  var ic=el("span","ic"); ic.innerHTML=GIFT_ICONS[g.icon]||GIFT_ICONS.diamond; d.appendChild(ic);
-  var mid=el("div");
-  mid.appendChild(el("b",null,(info.sender||"A singer")+" · "+g.name));
-  mid.appendChild(el("span",null,info.note||((info.coins?info.coins.toLocaleString()+" gold coins":"A gift")
-    +(info.free?" · free":"")+(info.to?" · to "+info.to:" · for the room"))));
-  d.appendChild(mid); box.appendChild(d);
-  setTimeout(function(){ d.classList.add("out");
-    setTimeout(function(){ if(d.parentNode)d.remove(); },450); },3400);
+  vviQueueFx(function(){
+    vviGiftSound(false);
+    var d=el("div","vvibigfx"); d.setAttribute("role","status");
+    var inner=el("div","vvibiginner");
+    inner.appendChild(el("div","vvibigkicker","◆ ◆ ◆  A gift  ◆ ◆ ◆"));
+    var medal=el("div","vvibigmedal");
+    medal.innerHTML=GIFT_ICONS[g.icon]||GIFT_ICONS.diamond;
+    vviSparkles(medal,10); inner.appendChild(medal);
+    inner.appendChild(el("div","vvibigtitle",g.name));
+    inner.appendChild(el("div","vvibigwho",(info.sender||"A singer")
+      +(info.to?"  →  "+info.to:"")));
+    var bits=[];
+    if(info.coins)bits.push(info.coins.toLocaleString()+" gold coins");
+    if(info.free)bits.push("free");
+    if(info.note)bits.push(info.note);
+    if(bits.length)inner.appendChild(el("div","vvibigsub",bits.join(" · ")));
+    d.appendChild(inner); return d;
+  },2500);
 };
+/* A box opening, and the prize in it, big in the middle. */
+function vviShowBoxPrize(title,prizeName,icon,line){
+  vviQueueFx(function(){
+    vviGiftSound(true);
+    var d=el("div","vvibigfx"); d.setAttribute("role","status");
+    var inner=el("div","vvibiginner");
+    inner.appendChild(el("div","vvibigkicker","◆ ◆ ◆  "+title+"  ◆ ◆ ◆"));
+    inner.appendChild(vviBoxStage(icon));
+    inner.appendChild(el("div","vvibigtitle",prizeName));
+    if(line)inner.appendChild(el("div","vvibigsub",line));
+    d.appendChild(inner); return d;
+  },3000);
+}
+/* ----- the open box anyone can grab ----- */
+function vviOpenBoxPrize(m){
+  var hit=/· Prize: (.+)$/.exec(String(m&&m.message||""));
+  return (hit&&giftByName(hit[1]))||giftByName("Rose")||{name:"Rose",icon:"rose"};
+}
+function vviOpenBoxKey(m){ return (currentRoom?currentRoom.id:"")+"|"+(m.id||m.created_at||m.message); }
+function vviCloseOpenBox(){
+  var old=$("vviopenbox"); if(old)old.remove();
+  vviOpenBoxShown=null;
+}
+function vviInRoomView(){
+  return !$("roomdetail").hidden&&$("rooms").classList.contains("on");
+}
+function vviShowOpenBox(m){
+  if(!m||!currentRoom||!profile||stealthMode||!vviInRoomView())return;
+  var key=vviOpenBoxKey(m);
+  if(vviOpenBoxDismissed[key]||vviOpenBoxShown===key)return;
+  vviCloseOpenBox();
+  vviOpenBoxShown=key;
+  var prize=vviOpenBoxPrize(m);
+  var who=(profilesById[m.user_id]&&profilesById[m.user_id].stage_name)||m.sender_name||"The Official team";
+  /* A box that has just opened chimes; one found on the way in waits
+     quietly until it is grabbed. */
+  if(m.created_at&&Date.now()-new Date(m.created_at)<90000)vviGiftSound(true);
+  var d=el("div","vviopenbox"); d.id="vviopenbox";
+  var card=el("div","vviopenboxcard");
+  card.setAttribute("role","dialog");
+  card.setAttribute("aria-label","Open box — grab the "+prize.name+" free");
+  var x=el("button","x","✕"); x.type="button"; x.setAttribute("aria-label","Not now");
+  x.onclick=function(){ vviOpenBoxDismissed[key]=true; vviCloseOpenBox(); };
+  card.appendChild(x);
+  card.appendChild(el("div","vvibigkicker","◆ An open box ◆"));
+  card.appendChild(vviBoxStage(prize.icon));
+  card.appendChild(el("h3",null,prize.name+" · free"));
+  var pp=el("p");
+  pp.appendChild(document.createTextNode(who+" opened this box for everyone. Grab the "));
+  pp.appendChild(el("b",null,prize.name));
+  pp.appendChild(document.createTextNode(" free — it goes straight into your Gift Baggage, to gift to someone or to your own song cover."));
+  card.appendChild(pp);
+  var grab=el("button","grab","◆ Grab it free · into my baggage"); grab.type="button";
+  grab.onclick=function(){ claimThrownBox(m,grab); };
+  card.appendChild(grab);
+  var later=el("button","later","Later — it stays in the banner at the top"); later.type="button";
+  later.onclick=x.onclick;
+  card.appendChild(later);
+  d.appendChild(card);
+  document.querySelector(".phone").appendChild(d);
+}
+/* ----- gifts other people send, all of them ----- */
+var VVI_EXCLUSIVE_FX={"BRAVO":{name:"Bravo",icon:"crown"},
+  "APPLAUSE":{name:"Applause",icon:"diamond"},
+  "BEAUTIFUL VOICE":{name:"Beautiful Voice",icon:"rose"},
+  "ENCORE":{name:"Encore",icon:"microphone"}};
+function vviExclusiveOf(m){
+  var hit=/^◆ (BRAVO|APPLAUSE|BEAUTIFUL VOICE|ENCORE)! ◆ for (.+)$/.exec(String(m.message||""));
+  return hit?{gift:VVI_EXCLUSIVE_FX[hit[1]],to:hit[2]}:null;
+}
 checkGiftFlight=function(){
-  var last=roomGiftRows[0]; if(!last||!currentRoom)return;
-  var key=currentRoom.id+"|"+(last.id||last.created_at);
-  if(lastGiftFlightId===null){ lastGiftFlightId=key; return; }
-  if(lastGiftFlightId===key)return;
-  lastGiftFlightId=key;
-  if(profile&&last.sender_id===profile.id)return; /* seen the moment it was sent */
-  var g=allGifts.filter(function(x){return x.id&&x.id===last.gift_id})[0]
-    ||{name:"A gift",icon:"diamond"};
-  showGiftFlight(g,{sender:profilesById[last.sender_id]?profilesById[last.sender_id].stage_name:"A singer",
-    coins:giftGoldCoins(g),
-    to:last.receiver_id&&profilesById[last.receiver_id]?profilesById[last.receiver_id].stage_name:null});
+  if(!currentRoom)return;
+  if(!vviInRoomView()){ vviGiftFxRoom=null; vviCloseOpenBox(); return; }
+  function rowKey(x){ return x.id||((x.created_at||"")+"|"+(x.sender_id||"")+"|"+(x.gift_id||"")); }
+  function msgKey(x){ return x.id||((x.created_at||"")+"|"+(x.message||"")); }
+  var exclusive=messages.filter(function(m){return vviExclusiveOf(m)});
+  if(vviGiftFxRoom!==currentRoom.id){
+    /* Coming into a room never replays its history. */
+    vviGiftFxRoom=currentRoom.id; vviGiftSeenRows={}; vviGiftSeenMsgs={};
+    roomGiftRows.forEach(function(x){ vviGiftSeenRows[rowKey(x)]=true; });
+    exclusive.forEach(function(x){ vviGiftSeenMsgs[msgKey(x)]=true; });
+    vviCloseOpenBox();
+    return;
+  }
+  roomGiftRows.slice().reverse().forEach(function(x){
+    if(vviGiftSeenRows[rowKey(x)])return;
+    vviGiftSeenRows[rowKey(x)]=true;
+    if(profile&&x.sender_id===profile.id)return; /* seen the moment it was tapped */
+    var g=allGifts.filter(function(y){return y.id&&y.id===x.gift_id})[0]
+      ||{name:"A gift",icon:"diamond"};
+    showGiftFlight(g,{sender:profilesById[x.sender_id]?profilesById[x.sender_id].stage_name:"A singer",
+      coins:giftGoldCoins(g),
+      to:x.receiver_id&&profilesById[x.receiver_id]?profilesById[x.receiver_id].stage_name:null});
+  });
+  exclusive.forEach(function(m){
+    if(vviGiftSeenMsgs[msgKey(m)])return;
+    vviGiftSeenMsgs[msgKey(m)]=true;
+    var x=vviExclusiveOf(m);
+    showGiftFlight(x.gift,{sender:m.sender_name||"A singer",
+      to:x.to==="the room"?null:x.to,note:x.to==="the room"?"for the room":null});
+  });
 };
 /* --- chat mic, room upkeep --- */
 function vviChatMic(){
@@ -14205,6 +14536,7 @@ function vviChatMic(){
   var seated=seats.filter(function(x){return x.user_id===profile.id}).length;
   if(!seated&&!isRoomOwner(currentRoom)&&!isHighest(profile))return;
   var row=el("div","vvimicrow"); row.id="vvimicrow";
+  if(typeof mySeatMuted==="function"&&mySeatMuted()&&vviLive&&vviLive.kind==="chat")vviStopMic();
   var on=vviLive&&vviLive.kind==="chat";
   var b=el("button",on?"on":"",on?"● Microphone on · tap to mute":"◆ Microphone on");
   b.type="button";
@@ -14222,6 +14554,8 @@ renderRoomFace=function(){
   if(vviLive&&currentRoom&&((vviLive.kind==="chat")!==(roomFaceMode(currentRoom)==="chat")))vviStopMic();
   vviRenderRoomFace();
   vviChatMic();
+  Object.keys(vviSpeakingState).forEach(function(id){
+    if(vviSpeakingState[id])vviSpeaking(id,true); });
 };
 setInterval(function(){
   if(vviLive||!queue[0])return;
@@ -14230,7 +14564,7 @@ setInterval(function(){
   if(pub&&pub.startedAt)vviLyricsTick((Date.now()-pub.startedAt)/1000);
 },250);
 var vviBack=$("backrooms").onclick;
-$("backrooms").onclick=function(){ vviStopMic(); vviStageBrowse=false; if(vviBack)vviBack(); };
+$("backrooms").onclick=function(){ vviStopMic(); vviStageBrowse=false; vviCloseOpenBox(); if(vviBack)vviBack(); };
 
 
 /* ---------- Start ---------- */
