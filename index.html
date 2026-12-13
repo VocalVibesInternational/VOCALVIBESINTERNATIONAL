@@ -1333,6 +1333,63 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
  #roomsingpanel{min-height:160px}
 }
 @media(prefers-reduced-motion:reduce){.modeflipcard{animation:none}}
+/* ===== Simple live room: stage, small gift tray, moving pendant ===== */
+#roomdetail[data-stage="on"] .songtabs,#roomdetail[data-stage="on"] #roomfacesearch,#roomdetail[data-stage="on"] #roomfacelist,#roomdetail[data-stage="on"] .facenote{display:none}
+#roomdetail[data-stage="on"] #roomsingpanel{flex:1.7 1 0}
+#roomnow{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.vvistage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px 4px}
+.vvistage .who{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+.vvistage .who .avatarbox{width:46px;height:46px;flex:0 0 46px;border:1.5px solid var(--gold2);border-radius:50%;overflow:visible;position:relative}
+.vvistage .who .avatarbox.haspendant{border:0}
+.vvistage .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.vvistage .who span{display:block;font-size:11.5px;color:var(--gold2);text-align:left}
+.vvistage h3{font-size:19px;line-height:1.3;margin:10px 4px 2px;color:#fff;font-family:Jost,sans-serif;letter-spacing:.2px;text-transform:none}
+.vvistage .artist{color:#a99f80;font-size:13px}
+.vvilyrics{flex:1;min-height:56px;width:100%;overflow-y:auto;scrollbar-width:none;padding:12px 10px;font-size:17px;line-height:1.75;color:#8d866e}
+.vvilyrics::-webkit-scrollbar{display:none}
+.vvilyrics p{margin:0;transition:color .2s,transform .2s}
+.vvilyrics p.on{color:#fff3c4;font-weight:600;transform:scale(1.04);text-shadow:0 0 16px rgba(239,213,142,.65)}
+.vvilyrics .nolyrics{color:#a99f80;font-size:13.5px;line-height:1.6;padding-top:14px}
+.vvipitch{width:min(300px,92%);margin:2px auto 6px}
+.vvipitch .track{height:8px;border-radius:99px;background:linear-gradient(90deg,#5a2b20,#145c42 38%,#efd58e 50%,#145c42 62%,#5a2b20);position:relative}
+.vvipitch .needle{position:absolute;left:50%;top:-4px;width:4px;height:16px;border-radius:4px;background:#fff;box-shadow:0 0 10px #fff;transform:translateX(-50%);opacity:0}
+.vvipitch .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--gold2);margin-top:5px;min-height:17px}
+.vvipitch .grade{font-family:Cinzel,serif;font-size:17px;color:#fff3c4}
+.vvistage .stagerow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding-bottom:4px}
+.vvistage .smallbtn{border:1px solid rgba(201,162,75,.55);background:rgba(4,7,6,.75);color:var(--gold2);border-radius:999px;padding:9px 15px;min-height:40px;font-size:13px}
+.vvistage .livestat{font-size:11px;color:#8fe6c6;min-height:15px;margin-top:3px}
+/* gift tray: a little section at the bottom only — seats stay in sight */
+#roomsheet.giftsmall{inset:auto 0 0 0;background:none;z-index:45}
+#roomsheet.giftsmall .roomsheetcard{max-height:40dvh;height:40dvh;padding:6px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 -14px 40px rgba(0,0,0,.6)}
+#roomsheet.giftsmall .dockgifthead,#roomsheet.giftsmall #giftstray{display:none!important}
+#roomsheet.giftsmall .exclusivegifts{display:flex;gap:6px;margin:4px 0}
+#roomsheet.giftsmall .exclusivegifts button{flex:1;min-height:34px;padding:4px 2px;font-size:9.5px}
+#roomsheet.giftsmall .exclusivegifts button span{display:inline;font-size:11px;margin-right:3px}
+#roomsheet.giftsmall .baggagehead{padding:5px 10px;margin:4px 0 6px;font-size:12px}
+#roomsheet.giftsmall label{font-size:10px;margin:2px 0}
+#roomsheet.giftsmall select{padding:6px 10px;font-size:13px}
+#roomsheet.giftsmall .dockgiftgrid{grid-template-columns:repeat(4,1fr);gap:6px;max-height:none}
+#roomsheet.giftsmall .giftitem{padding:7px 2px 6px;border-radius:12px}
+#roomsheet.giftsmall .giftitem svg{width:26px;height:26px}
+/* a sent gift, seen in the room — small banner, never the whole screen */
+#roomgiftfx{position:absolute;left:10px;right:10px;top:118px;z-index:70;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.vvigift{display:flex;align-items:center;gap:10px;max-width:94%;border:1px solid var(--gold2);border-radius:999px;background:linear-gradient(90deg,rgba(4,11,8,.96),rgba(18,61,48,.94));padding:6px 18px 6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 24px rgba(239,213,142,.3);animation:vvigiftin .45s cubic-bezier(.16,.84,.3,1)}
+.vvigift .ic{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 28%,#fff3c4,#c9a24b 70%,#8a6a24);color:#241a05;animation:vvigiftbounce .7s ease 2}
+.vvigift .ic svg{width:26px;height:26px}
+.vvigift b{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vvigift span{display:block;font-size:12px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes vvigiftin{from{transform:translateX(-110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes vvigiftbounce{40%{transform:translateY(-7px) scale(1.14) rotate(-6deg)}70%{transform:translateY(1px) scale(1.05)}}
+.vvigift.out{opacity:0;transition:opacity .4s}
+/* her pendant moves AROUND her in the seat — never clipped by the circle */
+#roomdetail #roomseatsblock .seatcard .framedava.haspendant{overflow:visible}
+#roomdetail #seatgrid .seatcard .framedava:has(>.officialfx),#roomdetail #roomhostseat .seatcard .framedava:has(>.officialfx){border:0;background:none;box-shadow:none;overflow:visible;margin-top:14px;margin-bottom:12px}
+#roomdetail #seatgrid .seatcard.speaking .framedava,#roomdetail #roomhostseat .seatcard.speaking .framedava{box-shadow:0 0 0 3px #5fe3c0,0 0 26px rgba(95,227,192,.95)}
+#roomdetail .seatcard.speaking .framedava:has(>.officialfx){box-shadow:0 0 0 3px #5fe3c0,0 0 30px rgba(95,227,192,.95);border-radius:50%}
+.vvimicrow{display:flex;justify-content:center;margin-top:8px}
+.vvimicrow button{border:1px solid #f7e6b2;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;font-weight:600;font-size:14px;padding:10px 22px;min-height:44px}
+.vvimicrow button.on{background:linear-gradient(180deg,#5fe3c0,#145c42);color:#fff;border-color:#5fe3c0}
+@media(prefers-reduced-motion:reduce){.vvigift,.vvigift .ic{animation:none}}
 </style>
 </head>
 <body>
@@ -1411,7 +1468,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
         <button class="btn wide" data-go="rewards">◆ Gifts &amp; Rewards</button>
       </div>
       <button class="btn wide" id="homeinvite">◆ Invite friends to sing</button>
-      <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
+      <div class="voicestatus"><b>Live voice · in the room</b><p data-live-voice-status></p></div>
       <div class="row" style="margin-top:16px"><button class="btn ghost" data-go="record">◆ Record</button><button class="btn ghost" data-go="support">Customer service</button></div>
       <footer class="foot">© 2026 VOCAL VIBES INTERNATIONAL. All rights reserved.<br>
       <button data-go="legal">Terms</button>◆<button data-go="legal">Privacy</button>◆<button data-go="legal">Community Rules</button>◆<button data-go="legal">Copyright</button></footer>
@@ -1437,7 +1494,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
       <p class="note" id="roomsnote">Loading the live rooms…</p>
       <h3>Join with an invite code</h3>
       <div class="chatbar" style="margin-top:0"><input type="text" id="invitecodein" placeholder="Invite code from a friend" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="joininvite">Join</button></div>
-      <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
+      <div class="voicestatus"><b>Live voice · in the room</b><p data-live-voice-status></p></div>
     </div>
     <div id="roomdetail" hidden>
       <div class="roomtop">
@@ -1474,7 +1531,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
           </div>
           <input type="text" id="roomfacesearch" placeholder="Search any artist or song…" autocomplete="off" aria-label="Search any artist or song">
           <div id="roomfacelist"></div>
-          <p class="facenote">Live voice and licensed tracks are still coming — the list, chat and gifts here are real now.</p>
+          <p class="facenote">Wired headphones are best. Licensed tracks and lyrics are still coming.</p>
         </div>
         <div id="roomqueue"></div>
 
@@ -1508,6 +1565,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
         <button id="dockgifts" type="button" aria-label="Send a gift" title="Gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v9h13v-9M12 8v13M12 8c-4 0-5-1.4-5-2.8C7 3.4 9 2.6 10.2 3.6 11.6 4.8 12 8 12 8zm0 0c4 0 5-1.4 5-2.8 0-1.8-2-2.6-3.2-1.6C12.4 4.8 12 8 12 8z"/></svg></button>
       </div>
 
+      <div id="roomgiftfx" aria-live="polite"></div>
       <div id="roomsheet" hidden>
         <div class="roomsheetcard" role="dialog" aria-label="Room panel">
           <div class="roomsheethead"><b id="roomsheettitle"></b><button id="roomsheetclose" type="button" aria-label="Close">✕</button></div>
@@ -1587,7 +1645,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
           </div>
           <button class="btn ghost wide" id="invitebtn">◆ Invite friends to this room</button>
           <div id="inviteout"></div>
-          <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
+          <div class="voicestatus"><b>Live voice · in the room</b><p data-live-voice-status></p></div>
         </details>
         <div id="roomgames" hidden></div>
         <div id="roomtaskboxes" hidden></div>
@@ -1642,7 +1700,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
       <textarea id="lyricsin" placeholder="Your own or licensed lyrics…"></textarea>
       <button class="btn wide" id="savesessionlyrics">◆ Put these lyrics on my stage</button>
     </details>
-    <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
+    <div class="voicestatus"><b>Live voice · in the room</b><p data-live-voice-status></p></div>
   </section>
 
   <!-- RECORD -->
@@ -2296,7 +2354,7 @@ function renderLiveVoiceStatus(){
   document.querySelectorAll("[data-live-voice-status]").forEach(function(x){
     x.textContent=LIVE_VOICE.connected
       ?"Agora live voice is connected for this room."
-      :"Rooms, mic seats, the song queue, chat, gifts and recording on your own device work now. Live voice and licensed backing tracks still need their providers connected, so nobody can hear room singing yet and no audio is faked.";
+      :"When your song is up, tap Start singing: you hear your own voice in your headphones and the room hears you live, phone to phone. Wired headphones are best. Licensed backing tracks and lyrics are still coming, and no audio is faked.";
   });
 }
 renderLiveVoiceStatus();
@@ -2953,11 +3011,11 @@ var VOICE_PRESETS={
   Room:{echo:8,reverb:18,delay_ms:120,eq_bass:0,eq_mid:2,eq_treble:1,pitch_correction:10},
   Live:{echo:18,reverb:48,delay_ms:240,eq_bass:3,eq_mid:2,eq_treble:4,pitch_correction:35},
   Karaoke:{echo:28,reverb:58,delay_ms:260,eq_bass:2,eq_mid:3,eq_treble:4,pitch_correction:40}};
-var voiceSettings=Object.assign({preset:"Studio",mic_volume:85,music_volume:70,
+var voiceSettings=Object.assign({preset:"Studio",mic_volume:85,music_volume:70,monitor_volume:85,
   denoise:true,echo_cancellation:true,latency:"balanced"},VOICE_PRESETS.Studio);
 var voiceStatus="", voiceSig={}, voiceAudio=null;
 var VOICE_GROUPS=[
-  ["Volume",[["mic_volume","My microphone",0,100,"%"],["music_volume","Music",0,100,"%"]]],
+  ["Volume",[["mic_volume","My microphone",0,100,"%"],["monitor_volume","My voice in my headphones",0,100,"%"],["music_volume","Music",0,100,"%"]]],
   ["Echo · reverb · delay",[["echo","Echo",0,100,"%"],["reverb","Reverb",0,100,"%"],
     ["delay_ms","Delay",0,600," ms"]]],
   ["Equaliser",[["eq_bass","Bass",-12,12," dB"],["eq_mid","Mid",-12,12," dB"],
@@ -3059,7 +3117,7 @@ function voicePanel(inRoom){
   row.appendChild(preview); row.appendChild(save); f.appendChild(row);
   var status=el("p","formnote voicestatus",voiceStatus); status.setAttribute("aria-live","polite");
   f.appendChild(status);
-  f.appendChild(el("p","formnote","The preview is your real microphone on this device only: microphone volume, echo, reverb, delay, and the equaliser change it at once, and music volume sets playback in the app. Pitch correction and latency are saved for the live voice service and do not change the local preview. Live singing voice is not connected yet, so nobody in the room can hear you until that provider is added."));
+  f.appendChild(el("p","formnote","The preview is your real microphone on this device only: microphone volume, echo, reverb, delay, and the equaliser change it at once, and music volume sets playback in the app. Wired headphones are best — no delay. When your song is up, tap Start singing in the room and you will hear your own voice in your headphones while the room hears you live."));
   return f;
 }
 function renderVoiceSettings(force){
@@ -3073,7 +3131,9 @@ function renderVoiceSettings(force){
   });
 }
 function applyVoiceAudio(){
-  document.querySelectorAll("audio").forEach(function(a){ a.volume=voiceSettings.music_volume/100; });
+  if(window.vviLive&&vviLive.monitor)vviLive.monitor.gain.setTargetAtTime(voiceSettings.monitor_volume/100,vviLive.ctx.currentTime,.03);
+  if(window.vviLive&&vviLive.input)vviLive.input.gain.setTargetAtTime(voiceSettings.mic_volume/100,vviLive.ctx.currentTime,.03);
+  document.querySelectorAll("audio").forEach(function(a){ if(!a.dataset.vvilive)a.volume=voiceSettings.music_volume/100; });
   if(!voiceAudio)return;
   var s=voiceSettings, n=voiceAudio, t=n.ctx.currentTime;
   n.input.gain.setTargetAtTime(s.mic_volume/100,t,.03);
@@ -3913,12 +3973,12 @@ function renderRoomChrome(){
   var line=el("div","stageline");
   var timer=el("div","songtimer","00:00"); timer.id="songtimer"; line.appendChild(timer);
   var turn=el("div","turnbar"); var turnFill=el("i"); turnFill.id="turnfill"; turn.appendChild(turnFill); line.appendChild(turn);
-  line.appendChild(el("span","voicenote","Live voice + licensed tracks not connected yet"));
+  line.appendChild(el("span","voicenote","Licensed tracks still coming"));
   d.appendChild(line);
   if(queue.length&&profile&&queue[0].user_id===profile.id){
     var fin=el("button","btn wide","◆ Finish song · get my experience points");
     fin.type="button"; fin.id="finishsongbtn";
-    fin.onclick=function(){ finishCurrentSong(queue[0],fin); };
+    fin.onclick=function(){ vviFinishSong(queue[0],fin); };
     d.appendChild(fin);
   }
   cs.appendChild(d); tickSongTimer();
@@ -3971,7 +4031,7 @@ $("tablive").onclick=function(){setRoomView("live")};
 function closeRoomSheet(){
   var body=$("roomsheetbody"), home=$("roompanels");
   while(body.firstChild)home.appendChild(body.firstChild);
-  $("roomsheet").hidden=true;
+  $("roomsheet").hidden=true; $("roomsheet").classList.remove("giftsmall");
 }
 function openRoomSheet(title,ids){
   closeRoomSheet();
@@ -3983,6 +4043,7 @@ function openRoomSheet(title,ids){
     if(x.tagName==="DETAILS")x.open=true;
     body.appendChild(x);
   });
+  $("roomsheet").classList.toggle("giftsmall",ids.indexOf("roomgiftpanel")>-1);
   $("roomsheet").hidden=false;
   body.scrollTop=0;
 }
@@ -4117,6 +4178,7 @@ function seatCard(s){
     b.classList.add("friendseat");
     b.appendChild(el("span","friendbadge","◆ Friends Lv "+friendshipProgress(s.user_id,fpartner).level));
   }
+  if(s.user_id)b.dataset.user=s.user_id;
   b.setAttribute("aria-label",isMine?"Your seat, tap to leave":taken?"Seat "+(s.seat_index+1)+" taken by "+label
     :locked?"Request seat "+(s.seat_index+1):"Take seat "+(s.seat_index+1));
   b.onclick=function(){tapSeat(s)};
@@ -4142,7 +4204,7 @@ function renderSeats(){
   var chat=roomMode(currentRoom)==="chat";
   $("stagetitle").textContent=mine?"You have seat "+(mine.seat_index+1)
     :roomSeatsLocked(currentRoom)?"Seats locked by the host":"The stage is open";
-  $("stagesub").textContent=mine?"Chat and gift here; the owner flips the room to Singing for songs. Live voice provider comes next."
+  $("stagesub").textContent=mine?"Chat and gift here; the owner flips the room to Singing for songs."
     :"Choose a song, and sing.";
 }
 async function tapSeat(s){
@@ -4384,11 +4446,13 @@ function renderMessages(){
         gd.appendChild(document.createTextNode("◆ "));
         gd.appendChild(nameNode(x.gift.sender_id,"A singer",true));
         gd.appendChild(document.createTextNode(" sent "+(gift?("the "+gift.name):"a gift")
+          +(gift&&giftGoldCoins(gift)?" · "+giftGoldCoins(gift).toLocaleString()+" gold coins":"")
           +(x.gift.receiver_id?" to ":" · XP for the room")));
         if(x.gift.receiver_id)gd.appendChild(nameNode(x.gift.receiver_id,"a singer",true));
         box.appendChild(gd); return;
       }
       var m=x.msg;
+      if(/^◆ (VVI Guest|Score) /.test(m.message||"")){ box.appendChild(el("div","msg giftline",m.message)); return; }
       var d=el("div","msg" +(profile&&m.user_id===profile.id?" me":""));
       d.appendChild(avatarBox(profilesById[m.user_id],m.sender_name,"tiny"));
       var body=el("div","msgbody"); d.appendChild(body);
@@ -5299,11 +5363,6 @@ async function loadGifts(keepNote){
   if(dock){ dock.innerHTML=""; dock.className="";
     var bh=el("div","baggagehead"); bh.appendChild(el("b",null,"Gift Baggage"));
     bh.appendChild(el("span",null,isOfficial(profile)?"OFFICIAL · everything free":((profile?(profile.coins||0):0).toLocaleString()+" gold coins"))); dock.appendChild(bh);
-    var free=allGifts.filter(function(g){return inventoryQty(g)>0||isOfficial(profile)});
-    dock.appendChild(el("h3",null,"My free gifts"));
-    if(!free.length)dock.appendChild(el("div","empty","Open Task Boxes to save free gifts and coins here."));
-    var fg=el("div","dockgiftgrid"); free.forEach(function(g){fg.appendChild(giftButton(g,function(x){sendGift(x)}))}); dock.appendChild(fg);
-    dock.appendChild(el("h3",null,"Coin gifts · tap to send here"));
     var cg=el("div","dockgiftgrid"); allGifts.forEach(function(g){cg.appendChild(giftButton(g,function(x){sendGift(x)}))}); dock.appendChild(cg); }
   if(!keepNote)$("giftnote").textContent="Gifts in your cabinet send free. The rest use gold coins — the same free gold coins you earn from daily tasks. The Official account sends gifts free. Every gift here earns XP for you, the singer who receives it, this room's Room Level, and both families — and its gold coins light up the stage: 100 Emerald Glow, 500 Golden Lights, 1,000 Diamond Sparkle, 2,500 Royal Spectrum, 5,000 Mega Stage Celebration.";
 }
@@ -5356,7 +5415,9 @@ async function sendGift(g,ctx){
     try{ await sb.from("recording_gifts").insert({recording_id:ctx.recordingId,sender_id:profile.id,receiver_id:to,gift_id:g.id,cost_coins:coins}); }catch(e){}
     if(typeof notifySinger==="function")notifySinger(to,"song_gift",profile.stage_name+" sent the "+g.name+" for "+ctx.label,ctx.recordingId);
   }
-  if(typeof showGiftFlight==="function")showGiftFlight(g);
+  if(typeof showGiftFlight==="function")showGiftFlight(g,{sender:profile.stage_name,
+    coins:giftGoldCoins(g),to:to&&profilesById[to]?profilesById[to].stage_name:null,
+    free:official||fromCabinet});
   if(fromCabinet)await consumeInventory(g);
   var value=giftValue(g), senderXp=giftSingerXp(value), singerSaved=null;
   try{ await applyRewards(-coins,0,senderXp); singerSaved=senderXp; }catch(e){}
@@ -5696,7 +5757,7 @@ function renderStealth(){
     var b=el("button","btn "+(stealthMode?"":"ghost")+" wide",stealthMode?"◆ Ghost Mode: ON · nobody can see you · tap to be seen":"◆ Ghost Mode: off · enter any closed room invisibly");
     b.onclick=function(){ setStealth(!stealthMode); };
     box.appendChild(b);
-    box.appendChild(el("p","formnote","ROXY only. With Ghost Mode on you are the only one who can go into any room even when it is closed — Family Members Only, Locked, Password or Invite Only — without anyone noticing: no entrance, no viewer count, no seat, no name in the room. You cannot sing, chat or gift until you turn it off, and every ghost entry is logged. This safety monitoring is disclosed in the Terms, Privacy and Community Rules. Live voice is not connected yet."));
+    box.appendChild(el("p","formnote","ROXY only. With Ghost Mode on you are the only one who can go into any room even when it is closed — Family Members Only, Locked, Password or Invite Only — without anyone noticing: no entrance, no viewer count, no seat, no name in the room. You cannot sing, chat or gift until you turn it off, and every ghost entry is logged. This safety monitoring is disclosed in the Terms, Privacy and Community Rules."));
   });
 }
 
@@ -6626,7 +6687,7 @@ function renderAdmin(){
   if(canStealth(profile)){
     box.appendChild(el("h3",null,"Stealth Monitor"));
     var sf=el("div","frame"); sf.appendChild(stealthButton());
-    sf.appendChild(el("p","formnote","Enter any party room invisibly — locked and family rooms too — to read chat and act on bullying, racism, harassment, threats, scams, or impersonation. You are not shown in listeners, seats, chat presence, entrance effects, or the member list. Entries and actions are logged, and the Terms tell every singer rooms are not private from Official safety moderation. Live voice is not connected yet."));
+    sf.appendChild(el("p","formnote","Enter any party room invisibly — locked and family rooms too — to read chat and act on bullying, racism, harassment, threats, scams, or impersonation. You are not shown in listeners, seats, chat presence, entrance effects, or the member list. Entries and actions are logged, and the Terms tell every singer rooms are not private from Official safety moderation."));
     box.appendChild(sf);
   }
   var team=adminProfiles.filter(function(p){return p.is_official&&!isHighest(p)});
@@ -10915,7 +10976,7 @@ function renderRoomGames(){
   renderGiftRecipients();
   box.innerHTML="";
   box.appendChild(el("h3",null,"Room Games · every mode"));
-  box.appendChild(el("p","formnote","Singing is songs with no seats; Chat is the host and the golden seats; the chat, gifts, tasks and XP stay in both. Live voice still needs the voice provider — games score only saved gifts, likes and votes."));
+  box.appendChild(el("p","formnote","Singing is songs with no seats; Chat is the host and the golden seats; the chat, gifts, tasks and XP stay in both. Games score only saved gifts, likes and votes."));
   var grid=el("div","gamegrid");
 
   /* Golden Mic Rush: our quick-turn game. */
@@ -11073,7 +11134,7 @@ function renderRoomGames(){
   /* Duet / chorus invite. */
   var duet=el("div","gamecard");
   duet.appendChild(el("h4",null,"◆ Duet · Chorus"));
-  duet.appendChild(el("p",null,"Invite a seated singer to a duet, or call the whole room into the chorus. Live voices join with the voice provider; invites and the queue are real now."));
+  duet.appendChild(el("p",null,"Invite a seated singer to a duet, or call the whole room into the chorus. Invites and the queue are real now."));
   var who=document.createElement("select");
   seats.filter(function(s){return s.user_id&&(!profile||s.user_id!==profile.id)}).forEach(function(s){
     var o=el("option",null,"Seat "+(s.seat_index+1)+" · "+((profilesById[s.user_id]&&profilesById[s.user_id].stage_name)||s.singer_name||"Singer"));
@@ -11840,7 +11901,7 @@ function duetCard(ctx,state,refresh){
     row.appendChild(duetButton("Remove my part",true,function(){ removeDuetPart(ctx,mine,note,refresh); }));
   }else{
     note.textContent=(theirs?partner+" already saved their part. ":"")
-      +"Only if you both want to. Live room voice is not connected yet, so each of you records your own part and the two voices are joined into one song. Say no, and nothing is saved.";
+      +"Only if you both want to. Each of you records your own part and the two voices are joined into one song. Say no, and nothing is saved.";
     row.appendChild(duetButton("◆ Yes · record my part",false,function(){ startDuetRecording(ctx); }));
     row.appendChild(duetButton("No · don't save",true,function(){
       duetDeclined[ctx.pairId]=true;
@@ -12145,7 +12206,7 @@ async function finishCurrentSong(q,btn){
   if(!fam)f.appendChild(el("p","formnote","Join a family and your songs, tasks and gifts will level your family up too — every member helps."));
   f.appendChild(el("p","formnote",isDuet
     ?"Keep this duet? Each of you records your own real part — live room voice is not connected yet, so nothing is secretly recorded or faked. When both parts are saved you can save it, post it to your Cover, or keep a draft to post later."
-    :"Keep this song? Live room voice is not connected yet, so no live take is faked: record your real take on your device, and it goes exactly where you choose."));
+    :"Keep this song? Record your real take on your device, and it goes exactly where you choose."));
   var choices=el("div","savechoices");
   [["save","◆ Save"],["post","◆ Post to Cover"],["draft","◆ Save Draft · post later"]].forEach(function(x){
     var b=el("button","btn"+(x[0]==="post"?"":" ghost"),x[1]); b.type="button";
@@ -12986,7 +13047,7 @@ function renderRoomInfo(){
     team.appendChild(document.createTextNode(" ("+String(m.role||"moderator").replace(/_/g," ")+")"));
   });
   f.appendChild(team);
-  f.appendChild(el("p","formnote","Be kind, applaud, and let the singer finish. The owner holds the whole room; co-owners and co-hosts run the stage with them; admins and moderators hold only what was delegated; everyone may chat and gift unless the host has restricted chat. Rooms are never private from Official safety moderation, and live voice is not connected yet — nobody can hear room singing until the voice provider is added."));
+  f.appendChild(el("p","formnote","Be kind, applaud, and let the singer finish. The owner holds the whole room; co-owners and co-hosts run the stage with them; admins and moderators hold only what was delegated; everyone may chat and gift unless the host has restricted chat. Rooms are never private from Official safety moderation."));
   var copy=el("button","btn ghost wide","◆ Copy Room ID "+roomShortId(rm));
   copy.onclick=function(){
     if(navigator.clipboard)navigator.clipboard.writeText(roomShortId(rm))
@@ -13437,7 +13498,7 @@ function faceRow(title,artist,genre,pickTitle){
   mid.appendChild(el("b",null,title));
   if(artist)mid.appendChild(el("span",null,artist));
   d.appendChild(mid);
-  var b=el("button","fadd",mine?"Up Next":picked?"Chosen":"Add"); b.type="button";
+  var b=el("button","fadd",mine?"Up Next":picked?"Chosen":"Request"); b.type="button";
   b.disabled=!!mine;
   b.setAttribute("aria-label","Add "+pickTitle+" to Up Next");
   b.onclick=function(){
@@ -13472,7 +13533,7 @@ function renderFaceList(){
     var t=el("div","tunercard");
     t.appendChild(el("div","d","◆ ◆ ◆"));
     t.appendChild(el("b",null,"Your voice"));
-    t.appendChild(el("p",null,"Set your microphone, echo and tone before you sing, with headphones or without. Live voice is not connected yet, so nobody can hear room singing until the voice provider is added — your settings and your own recordings are real now."));
+    t.appendChild(el("p",null,"Set your microphone, echo and tone before you sing, with headphones or without. Wired headphones are best. When your song is up, tap Start singing and hear your own voice while the room hears you."));
     var v=el("button","btn","◆ Voice settings"); v.type="button";
     v.onclick=function(){ $("roomvoicesettings").hidden=false; renderVoiceSettings(); scrollToId("roomvoicesettings"); };
     t.appendChild(v);
@@ -13526,7 +13587,7 @@ function renderFaceNow(){
   tickFaceTime();
 }
 function tickFaceTime(){
-  var t=$("facetime"); if(!t||!queue.length||!queue[0].created_at)return;
+  var t=$("facetime"); if(!t||vviLive||!queue.length||!queue[0].created_at)return;
   var sec=Math.max(0,Math.floor((Date.now()-new Date(queue[0].created_at).getTime())/1000));
   t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
 }
@@ -13576,14 +13637,14 @@ function renderQueueBar(){
   }else if(queue.length&&profile&&queue[0].user_id===profile.id){
     var fin=el("button","bigsing","Finish"); fin.type="button";
     fin.setAttribute("aria-label","Finish my song and get my experience points");
-    fin.onclick=function(){ finishCurrentSong(queue[0],fin); };
+    fin.onclick=function(){ vviFinishSong(queue[0],fin); };
     bar.appendChild(fin);
   }else{
     var sing=el("button","bigsing","Sing"); sing.type="button";
     sing.onclick=function(){
       if(!needProfile("sing"))return;
       var i=$("roomfacesearch"); if(i)i.focus();
-      toast("♪ Tap Add on your song, then Solo or Duet");
+      toast("♪ Tap Request on your song, then Solo or Duet");
     };
     bar.appendChild(sing);
   }
@@ -13618,6 +13679,466 @@ if($("roomlisteners"))$("roomlisteners").onclick=openRoomPeople;
 if($("roominvitebtn"))$("roominvitebtn").onclick=function(){
   openRoomMore(); scrollToId("invitebtn"); $("invitebtn").click();
 };
+
+
+/* ---------- The live room, simple ----------
+   One screen. Singing: songs, Up Next, chat — and when a song is up,
+   the stage takes the middle: the singer, the song, the lyrics, a
+   pitch meter, and one Start button. The singer hears their own voice
+   in their headphones (Web Audio monitor, echo cancellation on, noise
+   suppression and auto gain off so the voice stays true) and the room
+   hears them live, phone to phone (WebRTC, signalled over Supabase
+   Realtime broadcast; only the singer whose song is up publishes in
+   Singing, seated singers may open their mic in Chat). Lyrics are
+   never invented or copied: timed .lrc from the licensed catalogue
+   row, or lyrics the singer wrote / is licensed to use, highlight in
+   time; otherwise the title and an honest line. The score comes from
+   real pitch detection on the real microphone — no mic, no score.
+   Gifts open in a little tray at the bottom and are seen in the room.
+   VVI Guest is a quiet bot: never a seat, a small applause gift only
+   when a real finished song scores A, A+ or A++. Our own emerald and
+   gold, our own icons and words throughout. */
+var vviLive=null, vviPeers={}, vviChan=null, vviChanRoom=null, vviPubs={},
+    vviStageBrowse=false, vviStageSig="", vviRemoteCtx=null,
+    vviMyVoiceId="v"+Math.random().toString(36).slice(2,12);
+function vviSend(o){
+  if(!vviChan)return;
+  o.from=vviMyVoiceId; o.userId=profile?profile.id:null;
+  o.name=profile?profile.stage_name:"A guest";
+  try{ vviChan.send({type:"broadcast",event:"vvi",payload:o}); }catch(e){}
+}
+function vviClosePeer(k){
+  var p=vviPeers[k]; if(!p)return; delete vviPeers[k];
+  try{ p.pc.close(); }catch(e){}
+  if(p.audio)p.audio.remove();
+}
+function vviEnsureVoice(){
+  if(!sb||!currentRoom)return;
+  if(vviChan&&vviChanRoom===currentRoom.id)return;
+  Object.keys(vviPeers).forEach(vviClosePeer); vviPubs={};
+  if(vviChan){ try{ sb.removeChannel(vviChan); }catch(e){} vviChan=null; }
+  vviChanRoom=currentRoom.id;
+  vviChan=sb.channel("vvi-live-"+currentRoom.id,{config:{broadcast:{self:false}}});
+  vviChan.on("broadcast",{event:"vvi"},function(m){ vviOnSignal(m.payload||{}); });
+  vviChan.subscribe(function(st){
+    if(st==="SUBSCRIBED"){ vviSend({t:"hello"}); if(vviLive)vviAnnounce(); }
+  });
+}
+function vviAnnounce(){
+  if(!vviLive)return;
+  vviSend({t:"pub",kind:vviLive.kind,queueId:vviLive.queueId||null,
+    startedAt:vviLive.startedWall});
+}
+function vviPC(conn,to,info){
+  var pc=new RTCPeerConnection({iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+  var p={pc:pc,conn:conn,to:to,info:info||{},pending:[],audio:null};
+  vviPeers[conn]=p;
+  pc.onicecandidate=function(e){
+    if(e.candidate)vviSend({t:"ice",to:to,conn:conn,c:e.candidate.toJSON()});
+  };
+  pc.ontrack=function(e){
+    var a=document.createElement("audio");
+    a.autoplay=true; a.playsInline=true; a.dataset.vvilive="1";
+    a.srcObject=e.streams[0]; a.style.display="none";
+    document.body.appendChild(a); p.audio=a;
+    a.play().catch(function(){ vviStageSig=""; if(currentRoom)renderRoomFace(); });
+    vviWatchSpeaking(e.streams[0],info&&info.userId);
+    vviStageSig=""; if(currentRoom)renderRoomFace();
+  };
+  pc.onconnectionstatechange=function(){
+    if(/failed|closed/.test(pc.connectionState))vviClosePeer(conn);
+  };
+  return p;
+}
+async function vviOnSignal(o){
+  if(!o||o.from===vviMyVoiceId)return;
+  if(o.t==="hello"){ if(vviLive)vviAnnounce(); return; }
+  if(o.t==="botgift"){ showGiftFlight(o.gift||{name:"Golden Applause",icon:"diamond"},
+    {sender:"VVI Guest",note:o.note||""}); return; }
+  if(o.t==="pub"){
+    var vviNewPub=!vviPubs[o.from];
+    vviPubs[o.from]=o;
+    var conn=vviMyVoiceId+">"+o.from;
+    if(!vviPeers[conn]&&window.RTCPeerConnection){
+      var p=vviPC(conn,o.from,o);
+      p.pc.addTransceiver("audio",{direction:"recvonly"});
+      var offer=await p.pc.createOffer();
+      await p.pc.setLocalDescription(offer);
+      vviSend({t:"offer",to:o.from,conn:conn,sdp:p.pc.localDescription});
+    }
+    if(vviNewPub){ vviStageSig=""; if(currentRoom)renderRoomFace(); }
+    return;
+  }
+  if(o.t==="bye"){
+    delete vviPubs[o.from];
+    Object.keys(vviPeers).forEach(function(k){
+      if(vviPeers[k].to===o.from&&k.indexOf(vviMyVoiceId+">")===0)vviClosePeer(k); });
+    vviStageSig=""; if(currentRoom)renderRoomFace();
+    return;
+  }
+  if(o.to!==vviMyVoiceId)return;
+  if(o.t==="offer"&&vviLive){
+    vviClosePeer(o.conn);
+    var q=vviPC(o.conn,o.from,o);
+    vviLive.out.getTracks().forEach(function(tr){ q.pc.addTrack(tr,vviLive.out); });
+    await q.pc.setRemoteDescription(o.sdp);
+    q.pending.forEach(function(c){ q.pc.addIceCandidate(c).catch(function(){}); });
+    var ans=await q.pc.createAnswer();
+    await q.pc.setLocalDescription(ans);
+    vviSend({t:"answer",to:o.from,conn:o.conn,sdp:q.pc.localDescription});
+    return;
+  }
+  var p2=vviPeers[o.conn]; if(!p2)return;
+  if(o.t==="answer"){
+    await p2.pc.setRemoteDescription(o.sdp);
+    p2.pending.forEach(function(c){ p2.pc.addIceCandidate(c).catch(function(){}); });
+    p2.pending=[];
+  }else if(o.t==="ice"&&o.c){
+    if(p2.pc.remoteDescription)p2.pc.addIceCandidate(o.c).catch(function(){});
+    else p2.pending.push(o.c);
+  }
+}
+function vviSpeaking(userId,on){
+  if(!userId)return;
+  document.querySelectorAll('.seatcard[data-user="'+userId+'"]').forEach(function(x){
+    x.classList.toggle("speaking",!!on); });
+}
+function vviWatchSpeaking(blkStream,userId){
+  if(!userId)return;
+  try{
+    vviRemoteCtx=vviRemoteCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var an=vviRemoteCtx.createAnalyser(); an.fftSize=512;
+    vviRemoteCtx.createMediaStreamSource(blkStream).connect(an);
+    var d=new Float32Array(an.fftSize);
+    (function loop(){
+      if(!blkStream.active){ vviSpeaking(userId,false); return; }
+      an.getFloatTimeDomainData(d);
+      var s=0; for(var i=0;i<d.length;i++)s+=d[i]*d[i];
+      vviSpeaking(userId,Math.sqrt(s/d.length)>.018);
+      setTimeout(loop,140);
+    })();
+  }catch(e){}
+}
+/* --- microphone: hear yourself, be heard, be scored --- */
+async function vviStartMic(kind){
+  if(vviLive)return true;
+  if(!navigator.mediaDevices||!window.AudioContext&&!window.webkitAudioContext){
+    toast("A microphone is not available in this browser"); return false; }
+  var blk;
+  try{
+    blk=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  }catch(e){
+    toast("Allow the microphone, then tap Start singing again"); return false; }
+  var ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  await ctx.resume();
+  function g(v){ var x=ctx.createGain(); x.gain.value=v; return x; }
+  var input=g(voiceSettings.mic_volume/100), vocal=g(1);
+  ctx.createMediaStreamSource(blk).connect(input); input.connect(vocal);
+  /* a little of her own echo, dry voice first so there is no delay */
+  var delay=ctx.createDelay(1); delay.delayTime.value=Math.max(.01,voiceSettings.delay_ms/1000);
+  var echo=g(voiceSettings.echo/100*.5), fb=g(voiceSettings.echo/100*.3);
+  input.connect(delay); delay.connect(echo); echo.connect(vocal);
+  delay.connect(fb); fb.connect(delay);
+  var an=ctx.createAnalyser(); an.fftSize=2048; input.connect(an);
+  var dest=ctx.createMediaStreamDestination(); vocal.connect(dest);
+  var monitor=g(kind==="sing"?voiceSettings.monitor_volume/100:0);
+  vocal.connect(monitor); monitor.connect(ctx.destination);
+  vviLive={kind:kind,ctx:ctx,blk:blk,input:input,monitor:monitor,an:an,
+    out:dest.stream,started:ctx.currentTime,startedWall:Date.now(),
+    queueId:kind==="sing"&&queue[0]?queue[0].id:null,
+    samples:[],voiced:0,lastPitchAt:0,backing:null,announce:null};
+  if(kind==="sing"&&typeof backingFile!=="undefined"&&backingFile){
+    try{
+      var buf=await ctx.decodeAudioData(await backingFile.arrayBuffer());
+      var src=ctx.createBufferSource(); src.buffer=buf;
+      var toRoom=g(voiceSettings.music_volume/100), toEars=g(voiceSettings.music_volume/100);
+      src.connect(toRoom); toRoom.connect(dest);
+      src.connect(toEars); toEars.connect(ctx.destination);
+      src.start(); vviLive.backing=src; vviLive.started=ctx.currentTime;
+    }catch(e){}
+  }
+  vviEnsureVoice(); vviAnnounce();
+  vviLive.announce=setInterval(vviAnnounce,4000);
+  vviStageSig=""; renderRoomFace(); vviLoop();
+  toast(kind==="sing"?"◆ You are live — your voice is in your headphones":"◆ Microphone on");
+  return true;
+}
+function vviStopMic(){
+  if(!vviLive)return;
+  var l=vviLive; vviLive=null;
+  clearInterval(l.announce); vviSend({t:"bye"});
+  Object.keys(vviPeers).forEach(function(k){
+    if(k.indexOf(vviMyVoiceId+">")!==0)vviClosePeer(k); });
+  try{ if(l.backing)l.backing.stop(); }catch(e){}
+  l.blk.getTracks().forEach(function(t){ t.stop(); });
+  try{ l.ctx.close(); }catch(e){}
+  if(profile)vviSpeaking(profile.id,false);
+  vviStageSig="";
+}
+function vviPitch(an,ctx){
+  var d=new Float32Array(an.fftSize); an.getFloatTimeDomainData(d);
+  var s=0,i; for(i=0;i<d.length;i++)s+=d[i]*d[i];
+  var rms=Math.sqrt(s/d.length);
+  if(rms<.012)return {rms:rms,f:0};
+  var sr=ctx.sampleRate, min=Math.floor(sr/1100), max=Math.min(Math.floor(sr/65),d.length-2);
+  var best=0,bestV=0,vals=[];
+  for(var lag=min;lag<=max;lag++){
+    var c=0,n=d.length-lag;
+    for(i=0;i<n;i++)c+=d[i]*d[i+lag];
+    c/=n; vals[lag]=c;
+    if(c>bestV){ bestV=c; best=lag; }
+  }
+  if(!best||bestV<s/d.length*.35)return {rms:rms,f:0};
+  /* the first strong peak, so an octave below does not win */
+  for(var l2=min+1;l2<best;l2++)
+    if(vals[l2]>bestV*.9&&vals[l2]>=vals[l2-1]&&vals[l2]>=vals[l2+1]){ best=l2; break; }
+  var a=vals[best-1]||0,b=vals[best],c2=vals[best+1]||0;
+  var shift=(a-c2)/(2*(a-2*b+c2)||1);
+  return {rms:rms,f:sr/(best+(isFinite(shift)?shift:0))};
+}
+var VVI_NOTES=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+function vviNote(f){
+  var m=69+12*Math.log2(f/440), r=Math.round(m);
+  return {name:VVI_NOTES[((r%12)+12)%12],cents:Math.round((m-r)*100)};
+}
+function vviGrade(score){
+  return score>=88?"A++":score>=80?"A+":score>=70?"A":score>=58?"B":"C";
+}
+function vviScoreOf(l){
+  if(!l||l.samples.length<35)return null;
+  var avg=l.samples.reduce(function(a,b){return a+b},0)/l.samples.length;
+  var score=Math.round(Math.max(0,Math.min(100,avg)));
+  return {score:score,grade:vviGrade(score),seconds:Math.round(l.samples.length*.09)};
+}
+function vviLoop(){
+  if(!vviLive)return;
+  var l=vviLive, now=performance.now();
+  if(now-l.lastPitchAt>90){
+    l.lastPitchAt=now;
+    var r=vviPitch(l.an,l.ctx);
+    if(profile)vviSpeaking(profile.id,r.rms>.018);
+    var needle=$("vvineedle"), lab=$("vvipitchlab"), gr=$("vvigrade");
+    if(r.f){
+      var n=vviNote(r.f);
+      if(l.kind==="sing")l.samples.push(Math.max(0,100-Math.abs(n.cents)*1.25));
+      if(needle){ needle.style.opacity="1";
+        needle.style.left=(50+Math.max(-50,Math.min(50,n.cents)))+"%"; }
+      if(lab)lab.textContent=n.name+(Math.abs(n.cents)<=25?" · in tune ◆":n.cents>0?" · a little high":" · a little low");
+    }else if(needle)needle.style.opacity="0";
+    if(gr){ var sc=vviScoreOf(l); gr.textContent=sc?sc.grade+" · "+sc.score:""; }
+    vviLyricsTick(l.ctx.currentTime-l.started);
+    var t=$("facetime");
+    if(t){ var sec=Math.max(0,Math.floor(l.ctx.currentTime-l.started));
+      t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+  }
+  requestAnimationFrame(vviLoop);
+}
+/* --- lyrics: timed .lrc when licensed, never invented --- */
+function vviLyricsFor(q){
+  var raw=q&&(q.lyrics_lrc||q.lrc||q.lyrics)||"";
+  if(!raw&&profile&&q&&q.user_id===profile.id&&typeof sessionLyrics!=="undefined")raw=sessionLyrics||"";
+  if(!raw)return null;
+  var timed=[],plain=[];
+  String(raw).split(/\r?\n/).forEach(function(line){
+    var m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/);
+    if(m&&m[3].trim())timed.push({at:+m[1]*60+ +m[2],text:m[3].trim()});
+    else if(line.trim()&&!/^\[[a-z]+:/i.test(line.trim()))plain.push(line.trim());
+  });
+  return timed.length>=2?{timed:timed.sort(function(a,b){return a.at-b.at})}
+    :plain.length?{plain:plain}:null;
+}
+function vviLyricsTick(sec){
+  var box=$("vvilyrics"); if(!box||!box.dataset.timed)return;
+  var rows=box.children, cur=-1;
+  for(var i=0;i<rows.length;i++)if(sec>=+rows[i].dataset.at)cur=i;
+  for(var j=0;j<rows.length;j++)rows[j].classList.toggle("on",j===cur);
+  if(cur>-1&&box.dataset.cur!=String(cur)){
+    box.dataset.cur=String(cur);
+    box.scrollTop=rows[cur].offsetTop-box.clientHeight/2+20;
+  }
+}
+/* --- the stage --- */
+renderFaceNow=function(){
+  var box=$("roomnow"); if(!box)return;
+  var rd=$("roomdetail"), q=currentRoom&&roomFaceMode(currentRoom)==="singing"?queue[0]:null;
+  if(!q){ rd.dataset.stage=""; box.innerHTML=""; vviStageSig=""; return; }
+  var mine=!!(profile&&q.user_id===profile.id);
+  var pub=Object.keys(vviPubs).map(function(k){return vviPubs[k]})
+    .filter(function(x){return x.userId===q.user_id&&x.kind==="sing"})[0];
+  var lyr=vviLyricsFor(q);
+  var sig=[q.id,mine,!!(vviLive&&vviLive.kind==="sing"),vviStageBrowse,!!pub,
+    lyr?(lyr.timed?lyr.timed.length:lyr.plain.length):0].join("|");
+  rd.dataset.stage=vviStageBrowse?"":"on";
+  if(sig===vviStageSig&&box.children.length)return;
+  vviStageSig=sig; box.innerHTML="";
+  var title=typeof cleanSongTitle==="function"?cleanSongTitle(q.title):q.title;
+  if(vviStageBrowse){
+    var b=el("button","nowstrip"); b.type="button";
+    b.appendChild(avatarBox(profilesById[q.user_id],q.added_by_name,"small"));
+    var mid=el("div","nowmid");
+    mid.appendChild(el("b",null,"♪ "+title));
+    mid.appendChild(el("span",null,"Now singing · tap for the stage"));
+    b.appendChild(mid);
+    b.onclick=function(){ vviStageBrowse=false; vviStageSig=""; renderRoomFace(); };
+    box.appendChild(b); return;
+  }
+  var st=el("div","vvistage");
+  var who=el("div","who");
+  who.appendChild(avatarBox(profilesById[q.user_id],q.added_by_name,"medium"));
+  var wm=el("div");
+  var nm=el("b"); nm.appendChild(nameNode(q.user_id,q.added_by_name,true));
+  wm.appendChild(nm);
+  wm.appendChild(el("span",null,mine?"Your song is up":pub?"● Live now":"Up now"));
+  who.appendChild(wm); st.appendChild(who);
+  var parts=String(title).split(" — ");
+  st.appendChild(el("h3",null,"♪ "+parts[0]));
+  if(parts[1])st.appendChild(el("div","artist",parts.slice(1).join(" — ")));
+  var lb=el("div","vvilyrics"); lb.id="vvilyrics";
+  if(lyr&&lyr.timed){
+    lb.dataset.timed="1";
+    lyr.timed.forEach(function(x){ var p=el("p",null,x.text); p.dataset.at=x.at; lb.appendChild(p); });
+  }else if(lyr){
+    lyr.plain.forEach(function(x){ lb.appendChild(el("p",null,x)); });
+  }else{
+    lb.appendChild(el("div","nolyrics","Licensed lyrics for this song are not connected yet."
+      +(mine?" Lyrics you wrote, or are licensed to use, can be added from Sing — timed .lrc will light up line by line here.":"")));
+  }
+  st.appendChild(lb);
+  if(mine){
+    var pm=el("div","vvipitch");
+    var tr=el("div","track"); var nd=el("i","needle"); nd.id="vvineedle"; tr.appendChild(nd);
+    pm.appendChild(tr);
+    var lab=el("div","lab");
+    var pl=el("span",null,vviLive?"Sing…":""); pl.id="vvipitchlab";
+    var gr=el("span","grade",""); gr.id="vvigrade";
+    var tm=el("span",null,"00:00"); tm.id="facetime";
+    lab.appendChild(pl); lab.appendChild(gr); lab.appendChild(tm);
+    pm.appendChild(lab); st.appendChild(pm);
+  }
+  var row=el("div","stagerow");
+  if(mine&&!(vviLive&&vviLive.kind==="sing")){
+    var start=el("button","bigsing","◆ Start singing"); start.type="button";
+    start.onclick=function(){ vviStartMic("sing"); };
+    row.appendChild(start);
+  }else if(!mine&&pub){
+    var listen=el("button","smallbtn","◆ Listen live"); listen.type="button";
+    listen.onclick=function(){
+      if(vviRemoteCtx)vviRemoteCtx.resume();
+      document.querySelectorAll("audio[data-vvilive]").forEach(function(a){ a.play().catch(function(){}); });
+    };
+    row.appendChild(listen);
+  }
+  var songs=el("button","smallbtn","Songs"); songs.type="button";
+  songs.onclick=function(){ vviStageBrowse=true; vviStageSig=""; faceListSig=""; renderRoomFace(); };
+  row.appendChild(songs);
+  if(mine){
+    var vs=el("button","smallbtn","My voice"); vs.type="button";
+    vs.onclick=function(){ $("roomvoicesettings").hidden=false; renderVoiceSettings(true); scrollToId("roomvoicesettings"); };
+    row.appendChild(vs);
+  }
+  st.appendChild(row);
+  st.appendChild(el("div","livestat",mine
+    ?(vviLive?"● Live · you can hear yourself in your headphones":"Wired headphones are best — no delay")
+    :pub?"● Live in this room":"Waiting for the singer to start"));
+  box.appendChild(st);
+};
+/* --- finish: real score, then the quiet guest --- */
+async function vviFinishSong(q,btn){
+  var l=vviLive&&vviLive.kind==="sing"?vviLive:null;
+  var sc=l?vviScoreOf(l):null;
+  if(l)vviStopMic();
+  await finishCurrentSong(q,btn);
+  if(!q||!finishedQueueIds[q.id])return;
+  vviStageBrowse=false; vviStageSig="";
+  var card=document.querySelector("#songfinish .finishcard");
+  if(card){
+    var d=el("div","selectedsong",sc
+      ?"◆ Pitch score "+sc.grade+" · "+sc.score+" / 100"
+      :"No pitch score — the microphone was not on long enough");
+    card.insertBefore(d,card.children[2]||null);
+  }
+  if(!sc||!sb||!currentRoom||!profile)return;
+  var song=typeof cleanSongTitle==="function"?cleanSongTitle(q.title):q.title;
+  await sb.from("room_messages").insert({room_id:currentRoom.id,user_id:profile.id,
+    sender_name:profile.stage_name,
+    message:"◆ Score "+sc.grade+" · "+sc.score+" / 100 — "+profile.stage_name+" · "+song});
+  if(/^A/.test(sc.grade)){
+    var small=(allGifts||[]).filter(function(g){return giftGoldCoins(g)>0&&!g.officialOnly})
+      .sort(function(a,b){return giftGoldCoins(a)-giftGoldCoins(b)})[0]
+      ||{name:"Golden Applause",icon:"diamond"};
+    var note="sent the "+small.name+" to "+profile.stage_name+" · "+sc.grade+" ◆";
+    await sb.from("room_messages").insert({room_id:currentRoom.id,user_id:profile.id,
+      sender_name:profile.stage_name,message:"◆ VVI Guest "+note});
+    showGiftFlight(small,{sender:"VVI Guest",note:note});
+    vviSend({t:"botgift",gift:{name:small.name,icon:small.icon},note:note});
+  }
+  loadRoomData();
+}
+/* --- a sent gift, seen small in the room --- */
+showGiftFlight=function(g,info){
+  if(!g||!currentRoom)return;
+  info=info||{};
+  var box=$("roomgiftfx"); if(!box)return;
+  while(box.children.length>=2)box.firstChild.remove();
+  var d=el("div","vvigift");
+  var ic=el("span","ic"); ic.innerHTML=GIFT_ICONS[g.icon]||GIFT_ICONS.diamond; d.appendChild(ic);
+  var mid=el("div");
+  mid.appendChild(el("b",null,(info.sender||"A singer")+" · "+g.name));
+  mid.appendChild(el("span",null,info.note||((info.coins?info.coins.toLocaleString()+" gold coins":"A gift")
+    +(info.free?" · free":"")+(info.to?" · to "+info.to:" · for the room"))));
+  d.appendChild(mid); box.appendChild(d);
+  setTimeout(function(){ d.classList.add("out");
+    setTimeout(function(){ if(d.parentNode)d.remove(); },450); },3400);
+};
+checkGiftFlight=function(){
+  var last=roomGiftRows[0]; if(!last||!currentRoom)return;
+  var key=currentRoom.id+"|"+(last.id||last.created_at);
+  if(lastGiftFlightId===null){ lastGiftFlightId=key; return; }
+  if(lastGiftFlightId===key)return;
+  lastGiftFlightId=key;
+  if(profile&&last.sender_id===profile.id)return; /* seen the moment it was sent */
+  var g=allGifts.filter(function(x){return x.id&&x.id===last.gift_id})[0]
+    ||{name:"A gift",icon:"diamond"};
+  showGiftFlight(g,{sender:profilesById[last.sender_id]?profilesById[last.sender_id].stage_name:"A singer",
+    coins:giftGoldCoins(g),
+    to:last.receiver_id&&profilesById[last.receiver_id]?profilesById[last.receiver_id].stage_name:null});
+};
+/* --- chat mic, room upkeep --- */
+function vviChatMic(){
+  var old=$("vvimicrow"); if(old)old.remove();
+  if(!currentRoom||roomFaceMode(currentRoom)!=="chat"||!profile)return;
+  var seated=seats.filter(function(x){return x.user_id===profile.id}).length;
+  if(!seated&&!isRoomOwner(currentRoom)&&!isHighest(profile))return;
+  var row=el("div","vvimicrow"); row.id="vvimicrow";
+  var on=vviLive&&vviLive.kind==="chat";
+  var b=el("button",on?"on":"",on?"● Microphone on · tap to mute":"◆ Microphone on");
+  b.type="button";
+  b.onclick=async function(){
+    if(vviLive)vviStopMic(); else await vviStartMic("chat");
+    renderRoomFace();
+  };
+  row.appendChild(b);
+  $("roomseatsblock").appendChild(row);
+}
+var vviRenderRoomFace=renderRoomFace;
+renderRoomFace=function(){
+  vviEnsureVoice();
+  if(vviLive&&vviLive.kind==="sing"&&(!queue[0]||queue[0].id!==vviLive.queueId))vviStopMic();
+  if(vviLive&&currentRoom&&((vviLive.kind==="chat")!==(roomFaceMode(currentRoom)==="chat")))vviStopMic();
+  vviRenderRoomFace();
+  vviChatMic();
+};
+setInterval(function(){
+  if(vviLive||!queue[0])return;
+  var pub=Object.keys(vviPubs).map(function(k){return vviPubs[k]})
+    .filter(function(x){return x.userId===queue[0].user_id&&x.kind==="sing"})[0];
+  if(pub&&pub.startedAt)vviLyricsTick((Date.now()-pub.startedAt)/1000);
+},250);
+var vviBack=$("backrooms").onclick;
+$("backrooms").onclick=function(){ vviStopMic(); vviStageBrowse=false; if(vviBack)vviBack(); };
+
 
 /* ---------- Start ---------- */
 renderProfile(); renderSeats(); renderQueue(); renderMessages();
