@@ -1445,10 +1445,8 @@ details.more summary{font-family:Cinzel,serif;letter-spacing:2px;color:var(--gol
       <input type="email" id="resetemail" placeholder="you@gmail.com" autocomplete="email">
       <button class="btn wide" id="sendresetbtn" style="margin-top:18px">◆ Email me a reset link</button>
       <button class="btn ghost wide" id="resendresetbtn">Resend reset email</button>
-      <p class="formnote" id="resetcountdown" aria-live="polite"></p>
-      <p class="formnote" id="resetattempts" aria-live="polite"></p>
-      <button class="btn wide" id="resetsupportbtn" hidden>◆ Contact Customer Service</button>
-      <p class="formnote" id="resetnote">Enter the email you used for your VOCAL VIBES INTERNATIONAL account. If an account uses that email, we will send a secure link to choose a new password. Singers may ask up to 10 times; after that, Customer Service can help and unlock more tries. The Highest Official account has no app-side restriction. The email provider has its own security limit for everyone, so if it asks for a short wait, a countdown will show here; meanwhile check your spam / junk folder for the last reset email.</p>
+      <button class="btn ghost wide" id="resetsupportbtn">◆ Contact Customer Service</button>
+      <p class="formnote" id="resetnote">Enter the email you used for your VOCAL VIBES INTERNATIONAL account. If an account uses that email, we will send a secure link to choose a new password. You may try and resend as many times as you need — there is no limit on reset tries here. Please also check your spam / junk folder for the last reset email.</p>
     </div>
     <ol class="resetsteps">
       <li>Check your <b>inbox and spam / junk folder</b> for the reset email.</li>
@@ -2278,7 +2276,7 @@ $("signupbtn").onclick=async function(){
   var block=await deviceSignupBlock(email);
   if(block){ setAuthMode("login"); authNote(block,"err"); toast("One account per device — please sign in"); return; }
   authNote("Creating your free account…");
-  var r=await sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{stage_name:name,date_of_birth:dob,age_confirmed:true,region_country:region,app_language:(navigator.language||"en")}}});
+  var r=await sb.auth.signUp({email:email,password:pass,options:{data:{stage_name:name,date_of_birth:dob,age_confirmed:true,region_country:region,app_language:(navigator.language||"en")}}});
   if(r.error){authNote(r.error.message,"err");return}
   /* This device now belongs to this one account, even before the
      verification email is confirmed. Only hashes are kept. */
@@ -2328,7 +2326,7 @@ function openForgot(){
   var e=$("authemail").value.trim();
   if(e)$("resetemail").value=e;
   go("forgot");
-  if(typeof resetButtons==="function"&&!resetCountdownT)resetButtons(0);
+  if(typeof resetButtons==="function")resetButtons();
 }
 $("forgotbtn").onclick=openForgot;
 $("requestanotherreset").onclick=function(){
@@ -2336,84 +2334,37 @@ $("requestanotherreset").onclick=function(){
   if(user&&user.email)$("resetemail").value=user.email;
   openForgot();
 };
-/* ROXY, Highest Official, has no app-side restriction on reset tries.
-   Other singers may ask up to 10 times in this visit; then the path is
-   Customer Service, whose ticket lets ROXY or an Admin trigger a fresh
-   recovery email and unlock the tries from Admin -- never by seeing a
-   password or opening anyone's email. The email provider keeps its own
-   security rate limit for everyone, ROXY included, and only when it
-   rate-limits a request does a countdown show, for the wait it names.
-   Nothing here fakes a bypass of that limit, and log-in stays open. */
-var resetCountdownT=null, resetSending=false, resetAttemptsByEmail={};
-var ROXY_ACCOUNT_EMAIL="vocalvibesinternational.llc@gmail.com";
-function resetKey(email){ return String(email||"").trim().toLowerCase(); }
-function resetExempt(email){ return resetKey(email)===ROXY_ACCOUNT_EMAIL; }
-function resetAttempts(email){ return resetAttemptsByEmail[resetKey(email)]||0; }
-function resetBlocked(email){ return !resetExempt(email)&&resetAttempts(email)>=10; }
-function renderResetAttempts(){
-  var email=$("resetemail").value.trim(), n=$("resetattempts"), sup=$("resetsupportbtn");
-  if(!n)return;
-  if(!email){ n.textContent="Up to 10 reset tries, then Customer Service can help. The Highest Official account has no app-side restriction; the email provider's own security limit may still apply."; sup.hidden=true; return; }
-  if(resetExempt(email)){ n.textContent="◆ Highest Official account: no app-side restriction on reset tries. The email provider's own security limit may still ask for a short wait."; sup.hidden=true; return; }
-  var used=resetAttempts(email), left=Math.max(0,10-used);
-  n.textContent=left
-    ?used+" of 10 reset tries used · "+left+" remaining. The email provider's own security limit may still apply."
-    :"All 10 reset tries are used. Contact Customer Service below — the Official Team can trigger a fresh recovery email and unlock more tries, without ever seeing your password or opening your email. Log-in stays open, and the last reset link in your inbox or spam / junk folder may still work.";
-  n.className="formnote"+(left?"":" err");
-  sup.hidden=left>0;
-}
-function resetButtons(waitSeconds){
-  var send=$("sendresetbtn"), resend=$("resendresetbtn"), note=$("resetcountdown");
-  var waiting=waitSeconds>0;
-  var blocked=resetBlocked($("resetemail").value);
-  send.disabled=resetSending||waiting||blocked;
-  resend.disabled=resetSending||waiting||blocked;
-  renderResetAttempts();
-  resend.textContent=waiting?"Resend reset email · "+waitSeconds+"s":"Resend reset email";
-  note.textContent=waiting
-    ?"The email provider's security limit asks for a short wait: you can resend in "+waitSeconds+" second"+(waitSeconds===1?"":"s")+". Log-in stays open, and please check your inbox and spam / junk folder for the last reset email while you wait."
-    :"";
-  note.className="formnote"+(waiting?" err":"");
-}
-function startResetCountdown(seconds){
-  clearInterval(resetCountdownT);
-  var until=Date.now()+Math.max(1,seconds)*1000;
-  function tick(){
-    var left=Math.ceil((until-Date.now())/1000);
-    if(left<=0){
-      clearInterval(resetCountdownT); resetCountdownT=null; resetButtons(0);
-      resetNote("You may resend the reset email now. If the last one has not arrived, check your spam / junk folder first, then tap Resend reset email.","ok");
-      return;
-    }
-    resetButtons(left);
-  }
-  tick(); resetCountdownT=setInterval(tick,250);
+/* No limit on reset tries, for anyone. ROXY took the limitation out on
+   2026-12-13: every singer may try and resend as many times as they
+   want. There is no counter, no countdown, and no lockout in this app,
+   and log-in stays open. The buttons pause only while one request is
+   actually sending, so a double tap does not fire twice. If the email
+   service itself refuses a send, that is said plainly and the buttons
+   stay open to try again -- no bypass of the service is faked. */
+var resetSending=false;
+function resetButtons(){
+  var send=$("sendresetbtn"), resend=$("resendresetbtn");
+  send.disabled=resetSending;
+  resend.disabled=resetSending;
+  resend.textContent="Resend reset email";
 }
 async function sendPasswordReset(){
-  if(resetSending||resetCountdownT)return;
+  if(resetSending)return;
   if(!sb){resetNote("The connection did not load in this browser. Please reopen the app and try again.","err");return}
   var email=$("resetemail").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){resetNote("Please enter the email address you used for your account.","err");return}
-  if(resetBlocked(email)){
-    resetButtons(0);
-    resetNote("All 10 reset tries are used for that email. Tap Contact Customer Service — the Official Team can trigger a fresh recovery email and unlock more tries, without ever seeing your password.","err");
-    return;
-  }
-  if(!resetExempt(email))resetAttemptsByEmail[resetKey(email)]=resetAttempts(email)+1;
-  resetSending=true; resetButtons(0);
+  resetSending=true; resetButtons();
   resetNote("Sending your reset email…");
   try{
     /* No redirect override: the account service sends the singer to
        the app address configured for VOCAL VIBES INTERNATIONAL, where
        the email link lands on the New Password screen below. */
-    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+    var r=await sb.auth.resetPasswordForEmail(email);
     if(r.error){
       var msg=r.error.message||"";
       if(/rate|too many|security purposes|only request this after/i.test(msg)||r.error.status===429){
         var named=msg.match(/(\d+)\s*(?:seconds?|secs?|s)\b/i);
-        resetNote("The email provider's security limit paused new reset emails for a moment — that limit is the provider's own and cannot be bypassed here. Check your inbox and spam / junk folder for the last reset email; its link may still work.","err");
-        resetSending=false;
-        startResetCountdown(named?+named[1]:60);
+        resetNote("VOCAL VIBES INTERNATIONAL does not limit your reset tries, and these buttons stay open — but the email service did not send a new email this time"+(named?" and asked for "+named[1]+" seconds before it sends another":"")+". You may keep trying here. Please also check your inbox and spam / junk folder for the last reset email; its link may still work.","err");
         return;
       }
       resetNote("The reset email could not be sent: "+msg+". You may try again right away.","err");
@@ -2426,18 +2377,17 @@ async function sendPasswordReset(){
     resetNote("The reset email could not be sent just now. Please check your connection and try again.","err");
   }finally{
     resetSending=false;
-    if(!resetCountdownT)resetButtons(0);
+    resetButtons();
   }
 }
 $("sendresetbtn").onclick=sendPasswordReset;
 $("resendresetbtn").onclick=sendPasswordReset;
 $("resetemail").addEventListener("keydown",function(e){if(e.key==="Enter")sendPasswordReset()});
-$("resetemail").addEventListener("input",function(){ if(!resetCountdownT)resetButtons(0); });
 $("resetsupportbtn").onclick=function(){
   var email=$("resetemail").value.trim();
   $("supemail").value=email;
-  $("supsubject").value="Password reset help · unlock reset tries";
-  $("supmsg").value="I used my 10 password reset tries and still cannot get in. Please trigger a fresh recovery email and unlock my reset tries. I checked my inbox and spam / junk folder.";
+  $("supsubject").value="Password reset help";
+  $("supmsg").value="I still cannot get in with a password reset email. Please trigger a fresh recovery email. I checked my inbox and spam / junk folder.";
   go("support");
   toast("◆ Send this to Customer Service");
 };
@@ -7777,12 +7727,13 @@ function renderThread(box){
   row.appendChild(refresh);
   box.appendChild(row);
 }
-/* Password reset help for ROXY and her Admins: a singer who used their
-   10 tries sends a Customer Service ticket, and from here a fresh
-   recovery email can be triggered and their tries unlocked. The
-   contact address is masked, and nobody here can see a password or
-   open a singer's email -- the account service sends the link, and its
-   own security rate limit may still apply. No bypass is faked. */
+/* Password reset help for ROXY and her Admins: reset tries are not
+   limited in this app, but a singer who still cannot get in may send a
+   Customer Service ticket, and from here a fresh recovery email can be
+   triggered. The contact address is masked, and nobody here can see a
+   password or open a singer's email -- the account service sends the
+   link, and if it refuses a send that is said plainly. No bypass is
+   faked. */
 function maskEmail(email){
   var e=String(email||""), at=e.indexOf("@");
   if(at<1)return "the singer's contact email";
@@ -7795,7 +7746,7 @@ function renderResetHelp(box){
   });
   box.appendChild(el("h3",null,"Password reset help · "+rows.length));
   var f=el("div","frame");
-  f.appendChild(el("p","formnote","Singers get 10 reset tries, then Customer Service. The Highest Official account has no app-side restriction. From a ticket you may trigger a fresh recovery email and unlock their tries — you never see their password and never open their email, and the email provider's own security limit may still ask for a short wait."));
+  f.appendChild(el("p","formnote","Reset tries are not limited here — every singer may try and resend as many times as they want. If someone still cannot get in, from a ticket you may trigger a fresh recovery email. You never see their password and never open their email."));
   box.appendChild(f);
   if(!rows.length){ box.appendChild(el("div","empty","No password reset tickets waiting.")); return; }
   rows.slice(0,30).forEach(function(t){
@@ -7810,11 +7761,11 @@ function renderResetHelp(box){
     send.onclick=async function(){
       if(!t.contact_email){ toast("That ticket has no contact email"); return; }
       send.disabled=true;
-      var r=await sb.auth.resetPasswordForEmail(t.contact_email,{redirectTo:window.location.origin+window.location.pathname});
+      var r=await sb.auth.resetPasswordForEmail(t.contact_email);
       send.disabled=false;
       if(r.error){
         toast(/rate|too many|security purposes|only request this after/i.test(r.error.message||"")||r.error.status===429
-          ?"The email provider's security limit is pausing reset emails — wait, then try again. It cannot be bypassed here"
+          ?"The email service did not send a new reset email this time — you may try again"
           :"The recovery email could not be triggered: "+r.error.message);
         return;
       }
@@ -7822,18 +7773,6 @@ function renderResetHelp(box){
       toast("◆ Recovery email triggered — the singer should check inbox and spam / junk");
     };
     row.appendChild(send);
-    var unlock=el("button","btn ghost","Unlock reset tries");
-    unlock.onclick=async function(){
-      if(t.contact_email)delete resetAttemptsByEmail[resetKey(t.contact_email)];
-      if(t.id&&"status" in t){
-        var r=await sb.from("support_tickets").update({status:"reset_unlocked"}).eq("id",t.id);
-        if(!r.error)t.status="reset_unlocked";
-      }
-      recordModeration("unlock_reset_attempts",t.user_id||null,null,"Customer Service reset help");
-      toast("◆ Reset tries unlocked here — trigger a recovery email above so the singer can get in");
-      loadAdmin();
-    };
-    row.appendChild(unlock);
     d.appendChild(row); box.appendChild(d);
   });
 }
