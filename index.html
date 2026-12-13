@@ -1390,9 +1390,16 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
 .vvimicrow button{border:1px solid #f7e6b2;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;font-weight:600;font-size:14px;padding:10px 22px;min-height:44px}
 .vvimicrow button.on{background:linear-gradient(180deg,#5fe3c0,#145c42);color:#fff;border-color:#5fe3c0}
 @media(prefers-reduced-motion:reduce){.vvigift,.vvigift .ic{animation:none}}
+/* Sign in to go in: signed out, the landing shows only Join and Sign in.
+   No tabs, no Discover, no rooms to browse, no sheets over the app. */
+.lockednote{display:none}
+body.vvi-locked .side,body.vvi-locked .bottom,body.vvi-locked .sheet,body.vvi-locked #modeflipmodal{display:none!important}
+body.vvi-locked #home .planhead,body.vvi-locked #homewallet,body.vvi-locked #home .sectiongrid,body.vvi-locked #home .homesection,body.vvi-locked #home .bonusframe,body.vvi-locked #homeinvite,body.vvi-locked #home .voicestatus,body.vvi-locked #home .homepad>.row,body.vvi-locked #home .foot{display:none!important}
+body.vvi-locked .lockednote{display:block;margin:20px 6px 6px;padding:16px 18px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:300;font-size:15px;line-height:1.6}
+body.vvi-locked .lockednote b{display:block;font-family:Cinzel,serif;letter-spacing:2px;font-size:12.5px;color:var(--gold2);text-transform:uppercase;margin-bottom:6px}
 </style>
 </head>
-<body>
+<body class="vvi-locked">
 <div class="wrap">
   <aside class="side">
     <div class="fan">◆ ◆ ◆</div>
@@ -1419,6 +1426,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
         <button class="btn" id="joinbtn">Join free · 21+</button>
         <button class="btn" id="signinbtn">SIGN IN</button>
       </div>
+      <p class="lockednote"><b>◆ Sign in to go in ◆</b>The rooms and the app are for signed-in singers only. Signed out, nobody can browse the rooms, slip into a room, or ghost one.</p>
       <div id="homewallet"></div>
       <nav class="sectiongrid" aria-label="Discover">
         <button data-go="rooms"><b>Rooms</b><small>Singing and chat rooms, live now</small></button>
@@ -1881,7 +1889,8 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
 
   <!-- AUTH -->
   <section class="screen" id="auth">
-    <div class="head"><div class="orn">◆ ◆ ◆</div><h2 id="authtitle">Join VOCAL VIBES</h2><p id="authsub">Free, for singers 21 and older.</p></div>
+    <button class="back" data-go="home">‹ Back</button>
+    <div class="head" style="padding-top:10px"><div class="orn">◆ ◆ ◆</div><h2 id="authtitle">Join VOCAL VIBES</h2><p id="authsub">Free, for singers 21 and older.</p></div>
     <div class="rule">◆</div>
     <div class="authswitch" role="tablist" aria-label="Join free or sign in">
       <button type="button" id="showjoin" class="on" role="tab" aria-selected="true">Join free · 21+</button>
@@ -1959,7 +1968,8 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
 
   <!-- CUSTOMER SERVICE -->
   <section class="screen" id="support">
-    <div class="head"><div class="orn">◆ ◆ ◆</div><h2>Customer Service</h2><p>We are here if anything goes wrong.</p></div>
+    <button class="back" id="supportback">‹ Back</button>
+    <div class="head" style="padding-top:10px"><div class="orn">◆ ◆ ◆</div><h2>Customer Service</h2><p>We are here if anything goes wrong.</p></div>
     <div class="rule">◆</div>
     <div class="frame" style="text-align:center">
       <div style="color:#fff;text-shadow:0 0 12px var(--gold2)">◆ ◆ ◆</div>
@@ -2151,7 +2161,8 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
 
   <!-- LEGAL -->
   <section class="screen legal" id="legal">
-    <div class="head"><div class="orn">◆ ◆ ◆</div><h2>Terms &amp; Privacy</h2><p>The rules that protect the app and its singers.</p></div>
+    <button class="back" id="legalback">‹ Back</button>
+    <div class="head" style="padding-top:10px"><div class="orn">◆ ◆ ◆</div><h2>Terms &amp; Privacy</h2><p>The rules that protect the app and its singers.</p></div>
     <div class="rule">◆</div>
     <h3>© Copyright &amp; ownership</h3>
     <p>© 2026 VOCAL VIBES INTERNATIONAL. All rights reserved. The VOCAL VIBES INTERNATIONAL name, logo and app photo, Art Deco design, text, graphics, room names, badges, and original app content belong to the owner and may not be copied, reproduced, distributed, or used without written permission.</p>
@@ -2159,6 +2170,7 @@ main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
     <h3>Terms of Use</h3>
     <ul>
       <li><b>21 and older only.</b> Anyone under 21 may not create an account or use the app.</li>
+      <li><b>Sign in to go in — no signed-out entry, no signed-out ghosting.</b> Signed out, the app shows only Join and Sign in: nobody may browse the rooms, enter or listen in a room, or use the app without logging in with their 21+ account, and an invite or room link still asks for log-in first. There is no guest mode. The only Ghost Mode in VOCAL VIBES INTERNATIONAL is the Highest Official's, and only while she is logged in.</li>
       <li><b>One account per device — no duplicates.</b> A device may create only one VOCAL VIBES INTERNATIONAL account. If a device already belongs to an account, a second sign-up from that device will not go through; the same singer may log out and log back in, and every singer may reset a forgotten password through their account email. Duplicate accounts made to evade a ban, a limit, or these rules may be suspended or terminated. A hashed device code is used for this check; your raw IP address is not shown in the app.</li>
       <li><b>No VPNs or proxies.</b> Do not use a VPN, proxy, or other service to hide your connection or evade a ban or a limit. Automatic VPN detection requires an IP-intelligence provider and a server check; until that provider is connected, the app does not claim every VPN is detected. Once connected, a VPN, proxy, or high-risk connection may be stopped at sign-up, log-in, and room entry.</li>
       <li><b>VOCAL VIBES INTERNATIONAL OFFICIAL ROOM.</b> The only ready-made room is the Official Room. It belongs to the Highest Official, who creates its events and decides who may come in: everyone may join when it is open, and she may restrict entry at any time, subject to these rules and to account or room bans. Being welcome there never removes Official safety moderation.</li>
@@ -2301,7 +2313,61 @@ TABS.forEach(function(t){
   s.innerHTML=t[1].toUpperCase()+'<span>◆</span>';s.onclick=function(){go(t[0])};
   $("sidenav").appendChild(s);
 });
+/* ---------- Sign in to go in ----------
+   Signed out, nobody goes in the app at all: the landing shows only
+   Join and Sign in, the rooms cannot be browsed or entered, no room
+   presence, peek or live voice ever starts, and no app data is loaded
+   until a 21+ profile is signed in. The public screens below are the
+   door itself -- landing, Join/Sign in, password reset, the Terms a
+   new singer must accept, and customer service. There is no guest
+   mode: the only Ghost Mode is ROXY, Highest Official, logged in
+   (canStealth), and signing out turns it off with everything else. */
+var VVI_PUBLIC_SCREENS={home:1,auth:1,forgot:1,newpassword:1,legal:1,support:1};
+function vviSignedIn(){ return typeof profile!=="undefined"&&!!profile; }
+function updateAppGate(){
+  var locked=!vviSignedIn();
+  document.body.classList.toggle("vvi-locked",locked);
+  if(locked)["createsheet","giftsheet","roompasssheet","modeflipmodal"].forEach(function(id){
+    var x=$(id); if(x)x.hidden=true; });
+  return !locked;
+}
+function requireSignedIn(){
+  if(vviSignedIn())return true;
+  updateAppGate();
+  toast("Sign in first — the rooms and the app are for signed-in singers only");
+  openAuth("login");
+  return false;
+}
+function clearSignedOutAppState(){
+  /* Nothing of the app stays open behind a log-out: no room, no
+     presence, no live voice, no peek, no Ghost Mode, no loaded rooms
+     or singers left on the screens. */
+  if(typeof vviStopMic==="function")try{ vviStopMic(); }catch(e){}
+  if(typeof sb!=="undefined"&&sb){
+    if(typeof roomChannel!=="undefined"&&roomChannel){ try{ sb.removeChannel(roomChannel); }catch(e){} roomChannel=null; }
+    if(typeof vviChan!=="undefined"&&vviChan){ try{ sb.removeChannel(vviChan); }catch(e){} vviChan=null; vviChanRoom=null; }
+    if(typeof presencePeeks!=="undefined")Object.keys(presencePeeks).forEach(clearPresencePeek);
+  }
+  stealthMode=false;
+  rooms=[]; currentRoom=null; seats=[]; queue=[]; messages=[];
+  roomViewers=null; roomEntries=[]; roomAudience=[]; roomGiftRows=[]; stageGiftRows=[];
+  profilesById={}; families=[]; familyMembers=[]; familyApplications=[]; familyPointRows=[];
+  safetyRows=[]; roomEntryGrants={}; roomCounts={};
+  ["roomsbox","homerooms","officialhero","homeevents","homefamilies","trendingsingers",
+   "trendingrecs","roomdenied","roomtaskboxes"].forEach(function(id){
+    var x=$(id); if(x)x.innerHTML=""; });
+  if($("roomdetail"))$("roomdetail").hidden=true;
+  if($("roomlist"))$("roomlist").hidden=false;
+  updateAppGate();
+}
+if($("legalback"))$("legalback").onclick=function(){ go(vviSignedIn()?"profile":"auth"); };
+if($("supportback"))$("supportback").onclick=function(){ go(vviSignedIn()?"profile":"auth"); };
 function go(id){
+  if(!vviSignedIn()&&!VVI_PUBLIC_SCREENS[id]){
+    /* Every door in the app -- tabs, cards, links, sheets -- lands here. */
+    updateAppGate(); setAuthMode("login"); id="auth";
+    toast("Sign in first — the rooms and the app are for signed-in singers only");
+  }
   if(id==="admin"&&!canAdmin(profile)){ toast("The Official Team controls are for the Official Team alone"); id="profile"; }
   document.querySelectorAll(".screen").forEach(function(x){x.classList.toggle("on",x.id===id)});
   var tab={record:"songs",duets:"songs",chat:"rooms",home:"rooms",auth:"profile",forgot:"profile",newpassword:"profile",support:"profile",legal:"profile",report:"profile",admin:"profile",banned:"profile",families:"profile",familyprofiles:"profile",friendship:"profile",settings:"profile",singerpage:"rooms",pendants:"profile",store:"profile",earnings:"profile",balances:"profile",rewards:"profile",teamroles:"profile",groupchats:"messages"}[id]||id;
@@ -2313,7 +2379,7 @@ function go(id){
   if(id==="rewards")loadRewards();
   if(id==="report")fillReportSingers();
   if(id==="profile")refreshGiftData();
-  if(id==="home")renderDiscover();
+  if(id==="home"&&vviSignedIn())renderDiscover();
   if(id==="admin")loadAdmin();
   if(id==="families")loadFamilies(true);
   if(id==="messages"){ loadPrivateMessages(true); if(typeof loadNotifications==="function")loadNotifications(); }
@@ -2341,7 +2407,7 @@ if($("msgprivatebtn"))$("msgprivatebtn").onclick=function(){showMessagesTab(fals
 if($("msgnotificationsbtn"))$("msgnotificationsbtn").onclick=function(){showMessagesTab(true); if(typeof loadNotifications==="function")loadNotifications();};
 if($("rankingsbtn"))$("rankingsbtn").onclick=function(){scrollToId("rankingsbox")};
 if($("tasksbtn"))$("tasksbtn").onclick=function(){scrollToId("tasksection")};
-var toastT, inviteXpRooms={}, roomViewers=null, roomGiftRows=[], stageGiftRows=[], stageLightSeen=null, roomEntries=[], roomView="party", guestKey="guest-"+Math.random().toString(36).slice(2,10);
+var toastT, inviteXpRooms={}, roomViewers=null, roomGiftRows=[], stageGiftRows=[], stageLightSeen=null, roomEntries=[], roomView="party";
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},3200)}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 /* Live voice plan: the party room is laid out for Agora, but no SDK,
@@ -2424,6 +2490,12 @@ var passwordRecovery=hashParams.get("type")==="recovery"||queryParams.get("type"
 var recoveryLinkError=hashParams.get("error_description")||queryParams.get("error_description")||hashParams.get("error")||queryParams.get("error")||"";
 var recoveryReady=false, recoverySessionError="";
 if(sb&&sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(function(event,session){
+  if(event==="SIGNED_OUT"){
+    user=null; profile=null; clearSignedOutAppState();
+    var on=document.querySelector(".screen.on");
+    if(!on||!VVI_PUBLIC_SCREENS[on.id]){ setAuthMode("login"); go("auth"); }
+    return;
+  }
   if(event!=="PASSWORD_RECOVERY")return;
   passwordRecovery=true; recoveryReady=!!session;
   if(session)user=session.user;
@@ -2703,7 +2775,7 @@ function authNote(msg,kind){var n=$("authnote");n.textContent=msg;n.className="f
   /* The answer to a tap is never left below the fold. */
   if($("auth").classList.contains("on"))n.scrollIntoView({block:"nearest"});}
 async function loadProfiles(){
-  if(!sb)return;
+  if(!sb||!profile)return;
   var r=await selectProfiles();
   if(r.data)r.data.forEach(function(p){profilesById[p.id]=p});
   if(typeof loadPublicSettings==="function")await loadPublicSettings();
@@ -2735,7 +2807,7 @@ async function deviceProfileBlock(){
 }
 async function stopSession(msg){
   try{ await sb.auth.signOut(); }catch(e){}
-  user=null; profile=null; renderProfile(); setAuthMode("login"); go("auth"); authNote(msg,"err");
+  user=null; profile=null; clearSignedOutAppState(); renderProfile(); setAuthMode("login"); go("auth"); authNote(msg,"err");
 }
 async function ensureProfile(){
   if(!user)return;
@@ -2764,11 +2836,14 @@ async function ensureProfile(){
   await loadProfiles(); profilesById[profile.id]=profile; await loadSafetyState(); await loadFamilies(false);
   await loadMyFollows(); await loadMyRoomBans();
   if(typeof loadVviRows==="function"){ await loadVviRows(true); await loadFriendshipData(true); await checkFirstRecharge(); }
+  updateAppGate();
   if(accountBanned(profile)){ renderProfile(); showBanned(); return; }
+  /* Only now, signed in, does the app load its banners and rooms. */
+  loadAppBanners(); await loadRooms();
   renderProfile(); renderSeats(); renderQueue(); renderMessages(); loadMyStats(); loadBlocks(); refreshGiftData(); loadPrivateMessages(false);
   toast("◆ Welcome, "+profile.stage_name+(isOfficial(profile)?" — OFFICIAL":"")); bumpTask("daily_login"); bumpTask("weekly_streak");
   if(pendingInvite){ var c=pendingInvite; pendingInvite=null; joinByCode(c); }
-  else if(pendingRoom){ var rm=rooms.filter(function(x){return x.id===pendingRoom})[0]; pendingRoom=null; if(rm){go("rooms");openRoom(rm);} }
+  else if(pendingRoom){ var rm=rooms.filter(function(x){return x.id===pendingRoom})[0]; pendingRoom=null; go("rooms"); if(rm)openRoom(rm); }
   else go("rooms"); /* land on the room list, never dropped inside a room */
 }
 $("signupbtn").onclick=async function(){
@@ -2790,7 +2865,14 @@ $("signupbtn").onclick=async function(){
     try{ try{ await sb.auth.updateUser({data:{region_country:region}}); }catch(e2){}
       profile=await createProfile(name,dob,region); profilesById[profile.id]=profile;
       await registerDevice(); await loadVoiceSettings();
-      renderProfile(); toast("◆ Your 21+ profile is ready"); go("rooms"); }
+      updateAppGate();
+      await loadProfiles(); profilesById[profile.id]=profile;
+      await loadSafetyState(); await loadFamilies(false);
+      loadAppBanners(); await loadRooms();
+      renderProfile(); toast("◆ Your 21+ profile is ready");
+      if(pendingInvite){ var c2=pendingInvite; pendingInvite=null; joinByCode(c2); }
+      else if(pendingRoom){ var rm2=rooms.filter(function(x){return x.id===pendingRoom})[0]; pendingRoom=null; go("rooms"); if(rm2)openRoom(rm2); }
+      else go("rooms"); }
     catch(e){ authNote("Your profile could not be saved: "+e.message,"err"); }
     return;
   }
@@ -3428,8 +3510,10 @@ var roomEntryGrants={};
 async function checkRoomEntry(rm,opts){
   opts=opts||{};
   var access=roomAccess(rm);
-  if(access==="open")return {allowed:true,access:access};
+  /* Signed in first, whatever the door says: an open room is open to
+     signed-in singers, never to a signed-out ghost. */
   if(!profile)return {allowed:false,access:access,needsLogin:true};
+  if(access==="open")return {allowed:true,access:access};
   if(canAdmin(profile)||isRoomOwner(rm)||isRoomCoOwner(rm)||familyManagerForRoom(rm))
     return {allowed:true,access:access};
   var mod=null;
@@ -3507,7 +3591,7 @@ function renderRoomMode(){
   if(roomSeatsLocked(rm))lines.push("The host has locked the seats.");
   if(roomQueueLocked(rm))lines.push("The host has locked the song queue.");
   if(roomChatRestricted(rm))lines.push("Chat is restricted to seated singers, the host, and moderators.");
-  if(access==="open")lines.push("Anyone may come in, with no restrictions, subject to the rules and bans.");
+  if(access==="open")lines.push("Any signed-in singer may come in, with no restrictions, subject to the rules and bans. Signed out, nobody can browse or enter a room.");
   else lines.push(roomDeniedText(rm,access)+" Rooms are never private from Official safety moderation.");
   d.appendChild(document.createTextNode(lines.join(" ")));
   box.appendChild(d);
@@ -3537,6 +3621,7 @@ function showRoomPassword(rm){
 }
 $("roompassclose").onclick=function(){ $("roompasssheet").hidden=true; pendingRoomPassword=null; };
 async function enterRoomPassword(){
+  if(!requireSignedIn())return;
   var rm=pendingRoomPassword; if(!rm)return;
   var given=$("roompassin").value;
   if(!given){ $("roompassnote").textContent="Please enter the room password its host gave you."; return; }
@@ -3551,6 +3636,7 @@ async function enterRoomPassword(){
 $("roompassenter").onclick=enterRoomPassword;
 $("roompassin").addEventListener("keydown",function(e){ if(e.key==="Enter")enterRoomPassword(); });
 async function loadRooms(){
+  if(!profile)return; /* signed out, the rooms are not even loaded */
   if(!sb){ $("roomsnote").textContent="The live connection did not load in this browser. Please reopen the app."; return; }
   var r=await sb.from("rooms").select("*").order("created_at",{ascending:true});
   if(r.error||!r.data||!r.data.length){ $("roomsnote").textContent="The rooms could not be loaded just now. Tap Refresh in a moment, or contact customer service."; return; }
@@ -3625,6 +3711,7 @@ async function loadRooms(){
 }
 async function openRoom(rm,opts){
   opts=opts||{};
+  if(!profile){ if(rm&&rm.id)pendingRoom=rm.id; requireSignedIn(); return; }
   if((await checkNetworkRisk("room")).blocked){ toast(VPN_BLOCK); go("rooms"); $("roomdetail").hidden=true; $("roomlist").hidden=false; return; }
   if(profile&&accountBanned(profile)){ showBanned(); return; }
   if(profile&&roomBanFor(rm.id)&&!canAdmin(profile)){ toast("You are banned from "+rm.title+" — contact customer service if you believe this is a mistake"); go("rooms"); $("roomdetail").hidden=true; $("roomlist").hidden=false; return; }
@@ -3663,25 +3750,28 @@ async function openRoom(rm,opts){
 $("backrooms").onclick=function(){$("roomdetail").hidden=true;$("roomlist").hidden=false;loadRooms()};
 $("refreshroom").onclick=function(){loadRoomData();toast("◆ Room refreshed")};
 function subscribeRoom(){
-  if(!sb||!currentRoom)return;
+  if(!sb||!profile||!currentRoom)return;
   if(typeof clearPresencePeek==="function")clearPresencePeek(currentRoom.id);
   if(roomChannel){ sb.removeChannel(roomChannel); roomChannel=null; }
   try{
     roomViewers=null; roomEntries=[]; roomAudience=[];
     roomChannel=sb.channel("room-"+currentRoom.id,
-      {config:{presence:{key:profile?profile.id:guestKey}}});
+      {config:{presence:{key:profile.id}}});
     roomChannel.on("presence",{event:"sync"},function(){
       try{
         var state=roomChannel.presenceState();
-        roomViewers=Object.keys(state).length;
-        roomAudience=Object.keys(state).map(function(k){return (state[k]||[])[0]}).filter(Boolean);
+        /* Signed-in singers only: a presence with no account behind
+           it is never counted or shown in the room. */
+        roomAudience=Object.keys(state).map(function(k){return (state[k]||[])[0]})
+          .filter(function(a){return a&&a.user_id;});
+        roomViewers=roomAudience.length;
         renderRoomChrome();
         if(typeof renderRoomFlow==="function")renderRoomFlow();
       }catch(e){}
     });
     roomChannel.on("presence",{event:"join"},function(x){
       (x.newPresences||[]).forEach(function(y){
-        if(y.stage_name&&(!profile||y.stage_name!==profile.stage_name)){
+        if(y.user_id&&y.stage_name&&y.stage_name!==profile.stage_name){
           roomEntries.push(y.stage_name); roomEntries=roomEntries.slice(-6);
           var entered=y.user_id?profilesById[y.user_id]:null;
           if(entered&&typeof showEntrance==="function")showEntrance(entered);
@@ -3697,12 +3787,12 @@ function subscribeRoom(){
     roomChannel.subscribe(function(status){
       /* Stealth is never tracked: ROXY is not in viewers or entries. */
       if(status==="SUBSCRIBED"&&!(stealthMode&&canStealth(profile)))
-        roomChannel.track({stage_name:profile?profile.stage_name:"A guest",user_id:profile?profile.id:null});
+        roomChannel.track({stage_name:profile.stage_name,user_id:profile.id});
     });
   }catch(e){ roomChannel=null; }
 }
 async function loadRoomData(){
-  if(!sb||!currentRoom)return;
+  if(!sb||!profile||!currentRoom)return;
   var id=currentRoom.id;
   /* The door is checked again on every refresh, so a room its team
      just closed does not stay open behind the change. */
@@ -4643,18 +4733,16 @@ async function logOut(){
   voiceSettings=Object.assign({preset:"Studio",mic_volume:85,music_volume:70,
     denoise:true,echo_cancellation:true,latency:"balanced"},VOICE_PRESETS.Studio);
   $("authpass").value="";
-  /* A locked room does not stay open behind a log-out. */
-  var open=rooms.filter(function(x){return roomAccess(x)==="open"&&!x.is_banned});
-  currentRoom=open.filter(function(x){return x.is_official})[0]||open[0]||null;
-  seats=[]; queue=[]; messages=[];
-  $("roomdetail").hidden=true; $("roomlist").hidden=false;
+  /* No room stays open behind a log-out -- not an open one either.
+     Presence, live voice and Ghost Mode end here, and the app locks
+     back to Join and Sign in. */
+  clearSignedOutAppState();
   renderProfile(); renderSeats(); renderQueue(); renderMessages(); renderRoomTaskBoxes();
-  if(currentRoom){ subscribeRoom(); loadRoomData(); }
   setAuthMode("login"); go("auth");
   authNote("◆ You are logged out. Sign in here with the same account whenever you are ready — this device holds your one account, and “Forgot password? Reset through your email” is there for every singer.","ok");
   toast("Logged out — see you on stage");
 }
-function renderProfile(){ if(window.renderPublicStats)renderPublicStats(); renderWallets(); renderCabinet(); renderMyRooms(); renderVoiceSettings();
+function renderProfile(){ updateAppGate(); if(window.renderPublicStats)renderPublicStats(); renderWallets(); renderCabinet(); renderMyRooms(); renderVoiceSettings();
   if(typeof renderProfileFriendship==="function")renderProfileFriendship();
   var box=$("profileactions"); box.innerHTML=""; $("profileofficial").innerHTML=""; $("profilefamily").innerHTML="";
   if(!profile){
@@ -5130,6 +5218,7 @@ function renderRankings(){
   }),"Family rankings will shine here when the first family is created.");
 }
 function renderDiscover(){
+  if(!profile)return;
   renderHomeFamilies();
   if(!rooms.length){ loadHomeEvents(null); loadDiscoverRecs(); return; }
   var off=officialRoom(), hero=$("officialhero"); hero.innerHTML="";
@@ -6944,6 +7033,7 @@ function renderBanners(){
   }
 }
 async function loadAppBanners(){
+  if(!profile)return;
   renderBanners();
   if(!sb)return;
   var r=await sb.from("app_banners").select("*").eq("is_active",true).order("created_at",{ascending:true});
@@ -7395,6 +7485,7 @@ function captainLastActive(f){
 function familyRoleRank(role){ return {member:1,admin:2,co_captain:3,captain:4}[familyRole(role)]||1; }
 function canManageFamily(m,need){ return !!(m&&familyRoleRank(m.role)>=(need||2)); }
 async function loadFamilies(render){
+  if(!profile)return;
   if(!sb){ familyError="The live connection did not load in this browser."; if(render)renderFamilies(); return; }
   var res=await Promise.all([
     sb.from("families").select("*").order("created_at",{ascending:true}),
@@ -7949,7 +8040,7 @@ function parseSafetyReport(r){
     severity:grab("Severity")||"review",details:details,created_at:r.created_at};
 }
 async function loadSafetyState(){
-  if(!sb)return;
+  if(!sb||!profile)return;
   var table=await discoverSafetyTable();
   if(!table){ safetyRows=[]; return; }
   var r=await sb.from(table).select("*").order("created_at",{ascending:false}).limit(300);
@@ -13273,7 +13364,7 @@ if($("dockmicbtn"))$("dockmicbtn").onclick=function(){
 
 /* ---------- The simple app shell: Create, room search, songs in the
    room, and privileges where everyone can see them ---------- */
-function openCreateSheet(){ $("createsheet").hidden=false; }
+function openCreateSheet(){ if(!requireSignedIn())return; $("createsheet").hidden=false; }
 function closeCreateSheet(){ $("createsheet").hidden=true; }
 $("create-close").onclick=closeCreateSheet;
 $("createsheet").addEventListener("click",function(e){ if(e.target===this)closeCreateSheet(); });
@@ -13394,7 +13485,7 @@ function clearPresencePeek(id){
   try{ sb.removeChannel(ch); }catch(e){}
 }
 function peekRoomPresence(list){
-  if(!sb||Date.now()-presencePeekAt<20000)return;
+  if(!sb||!profile||Date.now()-presencePeekAt<20000)return;
   presencePeekAt=Date.now();
   (list||[]).slice(0,16).forEach(function(rm){
     function paint(n){
@@ -13406,7 +13497,9 @@ function peekRoomPresence(list){
     try{
       var ch=sb.channel("room-"+rm.id);
       ch.on("presence",{event:"sync"},function(){
-        try{ paint(Object.keys(ch.presenceState()).length); }catch(e){}
+        try{ var st=ch.presenceState();
+          paint(Object.keys(st).filter(function(k){return (st[k]||[])[0]&&(st[k][0].user_id);}).length);
+        }catch(e){}
       });
       presencePeeks[rm.id]=ch;
       ch.subscribe();
@@ -13713,7 +13806,7 @@ function vviClosePeer(k){
   if(p.audio)p.audio.remove();
 }
 function vviEnsureVoice(){
-  if(!sb||!currentRoom)return;
+  if(!sb||!profile||!currentRoom)return;
   if(vviChan&&vviChanRoom===currentRoom.id)return;
   Object.keys(vviPeers).forEach(vviClosePeer); vviPubs={};
   if(vviChan){ try{ sb.removeChannel(vviChan); }catch(e){} vviChan=null; }
@@ -13752,7 +13845,7 @@ function vviPC(conn,to,info){
   return p;
 }
 async function vviOnSignal(o){
-  if(!o||o.from===vviMyVoiceId)return;
+  if(!o||!o.userId||o.from===vviMyVoiceId)return; /* live voice: signed-in singers only */
   if(o.t==="hello"){ if(vviLive)vviAnnounce(); return; }
   if(o.t==="botgift"){ showGiftFlight(o.gift||{name:"Golden Applause",icon:"diamond"},
     {sender:"VVI Guest",note:o.note||""}); return; }
@@ -14141,14 +14234,17 @@ $("backrooms").onclick=function(){ vviStopMic(); vviStageBrowse=false; if(vviBac
 
 
 /* ---------- Start ---------- */
+/* The landing first, locked: Join and Sign in only. No rooms, singers,
+   families, banners or presence are loaded until a 21+ profile is
+   signed in -- ensureProfile loads the app then, and only then. */
 renderProfile(); renderSeats(); renderQueue(); renderMessages();
+updateAppGate();
 if(passwordRecovery)showNewPassword("Checking your secure reset link…");
 else if(recoveryLinkError){
   go("forgot");
   resetNote("That email link is invalid or has expired. Enter your account email below and we will send a new password reset link.","err");
 }
-else go("rooms");
-loadAppBanners();
+else go("home");
 (async function(){
   if(passwordRecovery){
     /* The email reset link comes first: never auto-log a recovery session
@@ -14157,19 +14253,14 @@ loadAppBanners();
     if(passwordRecovery)showNewPassword(ok
       ?"Your secure email link worked. Choose a new password below."
       :"This reset link could not be used — it may have expired or already been used. Tap “Link expired?” below and we will email you a new one.",ok?"ok":"err");
-    await loadProfiles(); await loadSafetyState(); await loadFamilies(false); await loadRooms();
     return;
   }
-  await loadProfiles();
-  await loadSafetyState();
-  await loadFamilies(false);
-  await loadRooms();
   if(recoveryLinkError)return;
   if(sb){
     var s=await sb.auth.getSession();
     if(s.data&&s.data.session){ user=s.data.session.user; await ensureProfile(); return; }
   }
-  if(pendingInvite||pendingRoom){ toast("Join or log in first (21+), and we will take you to the room"); go("auth"); }
+  if(pendingInvite||pendingRoom){ toast("Join or log in first (21+), and we will take you to the room"); openAuth("login"); }
 })();
 </script>
 </body>
