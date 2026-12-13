@@ -1010,6 +1010,7 @@ h3{letter-spacing:1.6px;font-size:13.5px;margin:20px 2px 10px}
 .lyricsbox{min-height:148px;max-height:190px;display:grid;place-items:center;text-align:center;font-size:18px;line-height:1.8;color:#fff6d8;border-radius:16px;padding:18px}
 .seatgrid{grid-template-columns:repeat(4,1fr);gap:9px 7px}
 .seatcard{border-radius:16px}
+@media(max-width:440px){.bannermic{display:none}}
 @media(max-width:380px){.seatgrid{grid-template-columns:repeat(3,1fr)}}
 .roomsongbox{border:1px solid var(--gold);border-radius:18px;background:linear-gradient(180deg,#0b2a20,#050d0a);padding:14px;margin-top:4px}
 .roomsongbox .librow{border-radius:14px}
@@ -1043,6 +1044,295 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
 #createroombox{margin:12px 0 2px}
 #createroombox .btn.wide{min-height:54px;font-size:13px}
 @media(max-width:380px){.appbar button{padding:7px 10px;font-size:12px}.appbar .brand{font-size:12px}}
+
+/* ===== One-screen room: everything in the room fits a single phone
+   screen, no page scrolling. Compact top bar, mic seats, the singer and
+   lyrics in the centre, Up Next, a chat stream that scrolls inside
+   itself only, and the dock always in reach. Everything else (songs,
+   gifts, host controls, task boxes, games, voice settings) opens in a
+   sheet over the room and closes back to it. Our own emerald and gold. */
+main:has(#rooms.on #roomdetail:not([hidden])){overflow:hidden}
+.phone:has(#rooms.on #roomdetail:not([hidden])) .bottom{display:none}
+#rooms.on:has(#roomdetail:not([hidden])){height:100%;padding:0;animation:none}
+#roomdetail:not([hidden]){height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(420px 260px at 50% -60px,rgba(239,213,142,.16),transparent 70%),linear-gradient(180deg,#0a2a20,#040706 46%)}
+.roomtop{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px 2px}
+.roomtop #backrooms{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;border:1px solid var(--line);border-radius:50%;background:rgba(4,7,6,.65);color:var(--gold2);font-size:22px;line-height:1}
+.roomtitlebox{flex:1;min-width:0}
+.roomtitlebox h2{font-family:Cinzel,serif;font-size:14px;letter-spacing:1.1px;line-height:1.22;margin:0;color:var(--gold2);text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.roomtitlebox p{margin:1px 0 0;color:var(--muted);font-size:11.5px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roomtitlebox .accessbadge{margin-left:6px}
+#hostcontrolsbtn{flex:0 0 auto;border:1px solid var(--gold);background:rgba(201,162,75,.14);color:var(--gold2);font-family:Cinzel,serif;font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:8px 13px;min-height:36px;border-radius:999px}
+.roomsubbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:4px 10px 2px;min-height:38px}
+#roommodeflip{margin-top:0;flex:0 1 auto;min-width:0}
+#roommodeflip .voicegroup{display:none}
+#roommodeflip .seg{display:flex;gap:0;margin:0!important;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(4,7,6,.65)}
+#roommodeflip .seg button{border:0;background:none;min-height:32px;padding:6px 11px;font-size:10px;letter-spacing:.8px;white-space:nowrap}
+#roommodeflip .seg button.on{background:linear-gradient(180deg,#f3dc9a,#c9a24b);color:#171106}
+#roommodeflip .modepill{display:inline-block;border:1px solid var(--line);border-radius:999px;background:rgba(4,7,6,.65);color:var(--gold2);font-family:Cinzel,serif;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;padding:8px 12px;white-space:nowrap}
+#roomtaskstrip{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid var(--gold3);border-radius:999px;background:rgba(4,7,6,.7);color:var(--gold2);padding:4px 11px 4px 8px;min-height:34px;font-size:11px}
+#roomtaskstrip svg{width:17px;height:17px;color:var(--gold)}
+#roomtaskstrip .tb{opacity:.45}
+#roomtaskstrip .tb.ready{opacity:1;color:#fff3c4;filter:drop-shadow(0 0 6px rgba(239,213,142,.9))}
+#roomtaskstrip .tb.opened{opacity:.85;color:#8fe6c6}
+#roomtaskstrip b{font-family:Cinzel,serif;font-size:10.5px;letter-spacing:.6px;white-space:nowrap}
+#partyview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 10px}
+/* the same order in Singing and Chat: seats, singer, Up Next, chat */
+#roomdetail #roomseatsblock,#roomdetail[data-mode=chat] #roomseatsblock{order:1}
+#roomdetail #roomstageblock,#roomdetail[data-mode=chat] #roomstageblock{order:2}
+#roomdetail .queuestrip{order:3}
+#roomdetail #roomchatblock,#roomdetail[data-mode=chat] #roomchatblock{order:4}
+#roomseatsblock{flex:0 0 auto}
+#roomseatsblock #seatheading{display:none}
+#seatgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px 2px;margin-top:4px}
+#seatgrid .seatcard{border:0;background:none;box-shadow:none;border-radius:0;padding:2px 0 0;min-height:0}
+#seatgrid .seatcard:before{display:none}
+#seatgrid .seatcard .meta,#seatgrid .seatcard .micst{display:none}
+#seatgrid .seatcard .num{font-size:7.5px;letter-spacing:.6px;line-height:1.2;color:var(--gold)}
+#seatgrid .seatcard .framedava{width:min(44px,100%);aspect-ratio:1;margin:1px auto 0;border:1.5px solid rgba(201,162,75,.55);border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#174737,#050d0a 78%);display:grid;place-items:center;color:var(--gold)}
+#seatgrid .seatcard .framedava svg{width:17px;height:17px}
+#seatgrid .seatcard .framedava .avatarface{border-radius:50%}
+#seatgrid .seatcard .framedava:has(>.officialfx){width:min(44px,100%);margin:1px auto 0;overflow:visible}
+#seatgrid .seatcard.taken .framedava{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(201,162,75,.25),0 0 14px rgba(239,213,142,.3)}
+#seatgrid .seatcard.singing .framedava{border-color:#fff3c4;box-shadow:0 0 0 2px rgba(239,213,142,.85),0 0 20px rgba(239,213,142,.75)}
+#seatgrid .seatcard .nm{font-size:9.5px;margin-top:2px;line-height:1.25;color:var(--diamond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+#seatgrid .seatcard:not(.taken) .nm{color:#8d866e}
+#seatgrid .seatcard .nm .official,#seatgrid .seatcard .nm .lv,#seatgrid .seatcard .nm .vip,#seatgrid .seatcard .nm .familytag{display:none}
+#seatgrid .seatcard .friendbadge{display:none}
+#roomdetail[data-mode=chat] #seatgrid .seatcard .framedava{border-color:var(--gold2);background:radial-gradient(circle at 50% 22%,#f3dc9a,#b98c33 62%,#6e5316);color:#171106;box-shadow:0 0 12px rgba(239,213,142,.4)}
+#roomdetail[data-mode=chat] #seatgrid .seatcard.taken .framedava{background:#05100c}
+#roomstageblock{flex:0 1 auto;min-height:0;margin-top:6px;display:flex}
+#partystage{flex:1;min-height:0;display:flex;flex-direction:column}
+#currentsong{flex:1;min-height:0;display:flex}
+#partystage .currentsong{flex:1;min-height:0;display:flex;flex-direction:column}
+#seatgrid.many .seatcard .framedava{width:min(34px,100%)}
+#partystage{margin-top:0;padding:10px 12px 9px;border-radius:18px}
+#partystage:before,#partystage:after{width:16px}
+#partystage .currentsong{border:0;background:none;margin:0;padding:0;position:relative;z-index:1}
+.singernow{display:flex;align-items:center;gap:11px;text-align:left;justify-content:center}
+.singernow .avatarbox{width:52px;height:52px;flex:0 0 52px;border:1.5px solid var(--gold2);box-shadow:0 0 0 3px rgba(201,162,75,.2),0 0 20px rgba(239,213,142,.4)}
+.singernow .micopen{width:52px;height:52px;flex:0 0 52px;border:1.5px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);background:radial-gradient(circle at 50% 30%,#174737,#050d0a 78%)}
+.singernow .micopen svg{width:24px;height:24px}
+.singernow .who{min-width:0}
+.singernow .who b{font-family:Cinzel,serif;color:var(--gold2);font-size:15px;letter-spacing:.8px;display:block;margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.singernow .who span{color:var(--diamond);font-size:13px;font-weight:300;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#partystage .lyricsbox{flex:0 1 auto;min-height:34px;height:clamp(52px,13dvh,118px);max-height:none;margin-top:8px;padding:9px 14px;font-size:15.5px;line-height:1.65;border-radius:14px;overflow-y:auto;scrollbar-width:none}
+#partystage .lyricsbox::-webkit-scrollbar{display:none}
+.stageline{display:flex;align-items:center;gap:10px;margin-top:6px}
+.stageline .songtimer{font-family:Cinzel,serif;font-size:13px;letter-spacing:2.5px;color:#fff;flex:0 0 auto}
+.stageline .turnbar{flex:1;margin:0}
+.stageline .voicenote{color:#8d866e;font-size:10px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#partystage #finishsongbtn{margin-top:8px;padding:9px 10px}
+.queuestrip{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-top:7px;min-height:34px}
+.queuestrip .qlabel{flex:0 0 auto;font-family:Cinzel,serif;font-size:9.5px;letter-spacing:1.6px;color:var(--gold);text-transform:uppercase}
+#roomqueue{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}
+#roomqueue .qchip{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--line);border-radius:999px;background:rgba(7,35,28,.75);padding:3px 11px 3px 4px;color:var(--diamond);font-size:12px}
+#roomqueue .qchip.up{border-color:var(--gold2);background:rgba(201,162,75,.16)}
+#roomqueue .qchip .avatarbox{width:24px;height:24px;flex:0 0 24px}
+#roomqueue .qchip .qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#roomqueue .qchip .qn{font-family:Cinzel,serif;color:var(--gold);font-size:10px}
+#roomqueue .qempty{color:#8d866e;font-size:12.5px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomqueue .qmore{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:none;color:var(--gold2);font-size:11.5px;padding:5px 10px;min-height:30px}
+#roomchatblock{flex:1 1 auto;min-height:44px;display:flex;margin-top:7px}
+#roomchatblock .roomstream{flex:1;max-height:none;min-height:0;overflow-y:auto;border:0;background:none;padding:2px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18px);mask-image:linear-gradient(180deg,transparent,#000 18px)}
+#roomchatblock .roomstream::-webkit-scrollbar{display:none}
+#roomchatblock .msgs{gap:6px;align-content:end;min-height:100%}
+#roomchatblock .msg{max-width:92%;padding:7px 11px;border-radius:14px;font-size:14px;background:rgba(8,28,22,.82)}
+#roomchatblock .msg.sys{background:none;font-size:12px;padding:3px 6px}
+#roomdetail .roomdock{flex:0 0 auto;position:static;margin:6px 0 0;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,rgba(10,36,28,.97),#040706);border-top:1px solid var(--gold3)}
+#roomdetail .roomdock .chatbar{display:flex;gap:7px;margin:0}
+#roomdetail .roomdock .chatbar input{flex:1;min-width:0;border-radius:999px;padding:10px 16px}
+#roomdetail .roomdock .chatbar .btn{border-radius:999px;padding:10px 16px}
+#roomdetail .dockgrid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:7px;margin-top:8px}
+#roomdetail .dockgrid button{min-height:46px;font-size:11px;letter-spacing:.6px;border-radius:13px}
+/* top banners stay a slim strip under the top bar, never over the lyrics */
+#roomdetail .roomevent{position:absolute;left:10px;right:10px;top:106px;z-index:18;margin:0}
+#roomdetail .roomevent .eventbanner{padding:8px 12px;border-radius:14px}
+#roomdetail .roomevent .burst{display:none}
+#roomdetail #roomannouncement{position:absolute;left:10px;right:10px;top:106px;z-index:17}
+#roomdetail #roomannouncement:empty{display:none}
+#roomdetail #roomannouncement .roombanner{margin:0;padding:8px 12px;border-radius:14px}
+#roomdetail #roomannouncement .burst,#roomdetail #roomannouncement svg{display:none}
+#roomdetail #roomannouncement .roombanner b{font-size:12.5px;margin-top:0}
+#roomdetail #roomannouncement .roombanner p{font-size:12px;margin:2px 0 0}
+/* the room sheet: songs, gifts, host, tasks and more, over the room */
+#roomsheet{position:absolute;inset:0;z-index:40;background:rgba(2,5,4,.66);display:flex;align-items:flex-end}
+#roomsheet[hidden]{display:none}
+.roomsheetcard{width:100%;max-height:86%;display:flex;flex-direction:column;background:linear-gradient(180deg,#0b2a20,#040706);border-top:1px solid var(--gold);border-radius:20px 20px 0 0;padding:10px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.roomsheethead{flex:0 0 auto;display:flex;align-items:center;gap:10px}
+.roomsheethead b{flex:1;font-family:Cinzel,serif;letter-spacing:2px;font-size:13px;color:var(--gold2);text-transform:uppercase}
+#roomsheetclose{width:36px;height:36px;min-height:36px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--gold2);font-size:15px}
+#roomsheetbody{overflow-y:auto;min-height:0;padding-bottom:6px;scrollbar-width:none}
+#roomsheetbody::-webkit-scrollbar{display:none}
+#roomsheetbody h3{margin-top:16px}
+#roomsheetbody .dockgiftgrid{max-height:none}
+#roomsheetbody #roommore{border:0;padding:0}
+#roomsheetbody #roommore>summary{display:none}
+#roompanels{display:none}
+@media(max-height:700px){
+ #seatgrid .seatcard .framedava{width:min(38px,100%)}
+ #partystage .lyricsbox{height:clamp(44px,10dvh,80px);font-size:14.5px}
+ .singernow .avatarbox,.singernow .micopen{width:44px;height:44px;flex-basis:44px}
+ #roomdetail .dockgrid button{min-height:42px}
+}
+/* Messages: a simple inbox */
+#messages .head{padding:18px 4px 2px}
+#messages .subnav{margin-top:10px}
+#messages .subnav button.on{background:linear-gradient(180deg,#f3dc9a,#c9a24b);color:#171106;font-weight:700;border-color:var(--gold2)}
+#pmbox h3{margin:18px 2px 9px}
+#pmbox .person{border-radius:14px}
+
+/* ===== The room, the simple way: one screen, few buttons =====
+   Singing has no seats -- songs to choose, Up Next with one big Sing
+   button, the welcome chat, and the dock. Chat has the host and the
+   golden numbered seats. The owner flips the same room between them.
+   Our own emerald and gold Art Deco throughout. */
+#roomdetail:not([hidden]){background:repeating-conic-gradient(from 180deg at 50% -12%,rgba(239,213,142,.075) 0deg 3.5deg,transparent 3.5deg 11deg),radial-gradient(460px 280px at 50% -70px,rgba(239,213,142,.2),transparent 70%),radial-gradient(520px 340px at 50% 112%,rgba(18,82,64,.55),transparent 72%),linear-gradient(180deg,#0a2e22,#05130d 42%,#030605)}
+#roomdetail .roomtop{display:flex;align-items:center;gap:6px;padding:9px 10px 0}
+.roombannerpill{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:9px;border:1px solid var(--gold);border-radius:999px;background:linear-gradient(90deg,rgba(4,11,8,.94),rgba(11,53,41,.88));box-shadow:inset 0 0 0 2px rgba(4,11,8,.9),inset 0 0 0 3px rgba(239,213,142,.3),0 0 20px rgba(201,162,75,.14);padding:4px 12px 4px 4px}
+.roomlvbadge{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 28%,#fff3c4,#efd58e 38%,#c9a24b 68%,#7d5f1c);color:#171106;font-family:Cinzel,serif;font-weight:700;font-size:16px;border:1px solid #f7e6b2;box-shadow:0 0 0 2px rgba(138,106,36,.8),0 0 14px rgba(239,213,142,.45)}
+#roomdetail .roomtitlebox{flex:1;min-width:0}
+#roomdetail .roomtitlebox h2{font-size:12.5px;letter-spacing:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#roomdetail .roomtitlebox p{font-size:10.5px;margin:0;color:#cfc7a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomdetail .roomtitlebox p .official{font-size:7.5px;padding:1px 5px 2px}
+.bannermic{flex:0 0 auto;width:26px;height:26px;color:var(--gold2);filter:drop-shadow(0 0 6px rgba(239,213,142,.7))}
+.bannermic svg{width:100%;height:100%}
+#roomlisteners{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid rgba(201,162,75,.4);border-radius:999px;background:rgba(4,7,6,.78);color:var(--diamond);padding:6px 11px;min-height:34px;font-size:12.5px}
+#roomlisteners svg{width:15px;height:15px;color:var(--gold2)}
+#roomdetail .roomtop>#hostcontrolsbtn,#roomdetail .roomtop>#roominvitebtn,#roomdetail .roomtop>#backrooms{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--diamond);font-size:17px}
+#roomdetail .roomtop>#hostcontrolsbtn svg,#roomdetail .roomtop>#roominvitebtn svg{width:21px;height:21px}
+#roompills{flex:0 0 auto;display:flex;gap:6px;padding:7px 10px 0;min-width:0}
+.rpill{display:inline-flex;align-items:center;gap:5px;min-width:0;border:1px solid rgba(201,162,75,.5);border-radius:999px;background:rgba(4,7,6,.78);color:var(--diamond);padding:4px 11px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpill b{font-family:Cinzel,serif;color:var(--gold2);font-size:11.5px;letter-spacing:.4px}
+.rpill .dia{color:#fff;text-shadow:0 0 8px var(--gold2);font-size:9px}
+.rpill.xp{flex:0 1 auto}
+.rpill.tag{flex:1 1 auto;color:#cfc7a8}
+#roomdetail .roomsubbar{padding:7px 10px 0;min-height:36px}
+#roommodeflip .formnote{display:none}
+#roommodeflip .seg button{min-height:34px;padding:7px 16px;font-size:11px;letter-spacing:1.2px}
+#roommodeflip .modepill{padding:9px 14px}
+/* which face shows */
+#roomdetail[data-mode=singing] #roomseatsblock{display:none}
+#roomdetail[data-mode=chat] #roomsingpanel,#roomdetail[data-mode=chat] #roomqueue{display:none}
+#roomdetail #roomstageblock{display:none}
+#roomdetail #roomsingpanel{order:1}
+#roomdetail #roomqueue{order:2}
+#roomdetail #roomseatsblock{order:1}
+#roomdetail #roomchatblock{order:4}
+/* singing panel */
+#roomsingpanel{flex:1.5 1 0;min-height:190px;display:flex;flex-direction:column;margin-top:8px;border:1px solid rgba(201,162,75,.55);border-radius:18px;background:linear-gradient(180deg,rgba(11,53,41,.72),rgba(4,9,7,.94) 30%);box-shadow:inset 0 0 0 3px rgba(4,9,7,.85),inset 0 0 0 4px rgba(201,162,75,.18),0 18px 44px rgba(0,0,0,.45);padding:8px 14px 7px;overflow:hidden}
+#roomnow:empty{display:none}
+.nowstrip{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--gold2);border-radius:13px;background:radial-gradient(220px 70px at 50% 0%,rgba(239,213,142,.3),transparent 75%),rgba(7,35,28,.9);color:var(--diamond);padding:6px 12px 6px 7px;min-height:50px;margin-bottom:6px}
+.nowstrip .avatarbox{width:38px;height:38px;flex:0 0 38px;border:1.5px solid var(--gold2);box-shadow:0 0 14px rgba(239,213,142,.55)}
+.nowstrip .nowmid{flex:1;min-width:0}
+.nowstrip .nowmid b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowstrip .nowmid span{display:block;font-size:11.5px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowstrip .nowtime{font-family:Cinzel,serif;color:#fff;font-size:12px;letter-spacing:2px;flex:0 0 auto}
+.facelyrics{max-height:104px;overflow-y:auto;scrollbar-width:none;text-align:center;white-space:pre-line;color:var(--gold2);font-size:14.5px;line-height:1.65;padding:8px 10px 10px;border-bottom:1px solid rgba(201,162,75,.25);margin-bottom:4px}
+.facelyrics::-webkit-scrollbar{display:none}
+.songtabs{flex:0 0 auto;display:flex;gap:2px;border-bottom:1px solid rgba(201,162,75,.22)}
+.songtabs button{flex:1 1 auto;background:none;border:0;color:#a99f80;font-size:15px;font-weight:500;padding:8px 2px 9px;min-height:40px;position:relative;white-space:nowrap}
+.songtabs button.on{color:#fff}
+.songtabs button.on:after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,#8a6a24,#efd58e,#8a6a24);box-shadow:0 0 9px rgba(239,213,142,.9)}
+#roomfacesearch{flex:0 0 auto;margin-top:8px;border-radius:999px;padding:8px 16px;font-size:14.5px;background:rgba(4,7,6,.8)}
+#roomfacelist{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;margin-top:2px}
+#roomfacelist::-webkit-scrollbar{display:none}
+.facerow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(201,162,75,.14)}
+.facerow .fnote{color:var(--gold2);font-size:14px;flex:0 0 auto}
+.facerow .fmid{flex:1;min-width:0}
+.facerow .fmid b{display:block;font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facerow .fmid span{display:block;font-size:12.5px;color:#a99f80;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.facerow .fadd{flex:0 0 auto;border:1px solid rgba(201,162,75,.45);border-radius:999px;background:rgba(201,162,75,.13);color:var(--gold2);padding:7px 17px;min-height:36px;font-size:13.5px}
+.facerow .fadd:disabled{opacity:.55}
+.facerow.picked{background:rgba(201,162,75,.12);border-radius:12px;padding-left:8px;padding-right:8px}
+.faceempty{color:var(--muted);font-weight:300;font-size:14px;line-height:1.6;text-align:center;padding:26px 16px}
+.faceempty .d{color:#fff;text-shadow:0 0 12px var(--gold2);display:block;margin-bottom:8px}
+.facenote{flex:0 0 auto;margin:6px 2px 0;color:#8d866e;font-size:10.5px;font-weight:300;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tunercard{text-align:center;padding:22px 14px 10px}
+.tunercard .d{color:#fff;text-shadow:0 0 14px var(--gold2);font-size:18px}
+.tunercard b{font-family:Cinzel,serif;letter-spacing:2px;color:var(--gold2);display:block;margin-top:9px;font-size:14px;text-transform:uppercase}
+.tunercard p{color:var(--muted);font-weight:300;font-size:14px;line-height:1.6;margin:9px 6px 14px}
+/* Up Next bar + the one big Sing button */
+#roomqueue{flex:0 0 auto;display:block;margin-top:8px}
+.queuebar{display:flex;align-items:center;gap:11px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(90deg,rgba(11,53,41,.96),rgba(5,17,12,.96));box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 2px rgba(4,9,7,.8),inset 0 0 0 3px rgba(239,213,142,.2);padding:8px 8px 8px 10px;min-height:66px}
+.queuebar .qhost{position:relative;flex:0 0 auto}
+.queuebar .qhost .avatarbox{width:46px;height:46px;border:1.5px solid var(--gold2)}
+.queuebar .qhost .hosttag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);background:linear-gradient(180deg,#f3dc9a,#c9a24b);color:#171106;font-size:8.5px;font-weight:700;letter-spacing:.6px;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.queuebar .qmid{flex:1;min-width:0;background:none;border:0;color:var(--diamond);text-align:left;padding:2px 0}
+.queuebar .qmid b{display:block;font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queuebar .qmid b .chev{color:var(--gold2)}
+.queuebar .qmid span{display:block;font-size:12.5px;color:#a99f80;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bigsing{flex:0 0 auto;border:1px solid #f7e6b2;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;font-size:17px;font-weight:600;letter-spacing:.4px;padding:12px 34px;min-height:50px;box-shadow:0 8px 24px rgba(201,162,75,.4),inset 0 1px 0 #fffbe9}
+.bigsing:active{transform:translateY(1px)}
+.queuebar .qchoice{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.queuebar .qchoice .bigsing{padding:11px 15px;font-size:14.5px}
+.queuebar .qchoice .duetbtn{border:1px solid var(--gold);border-radius:999px;background:rgba(7,35,28,.9);color:var(--gold2);font-size:14.5px;font-weight:600;padding:11px 13px;min-height:50px}
+.queuebar .qchoice .qclear{border:0;background:none;color:#a99f80;font-size:15px;width:30px;min-height:40px;padding:0}
+/* chat seats */
+#roomseatsblock{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;margin-top:6px;padding:4px 2px 2px;background:radial-gradient(340px 90px at 50% 104%,rgba(239,213,142,.16),transparent 72%)}
+#roomhostseat{display:flex;justify-content:center}
+#roomdetail #roomseatsblock .seatcard{display:flex;flex-direction:column;align-items:center;border:0;background:none;box-shadow:none;padding:1px 0 0;min-height:0;width:100%}
+#roomdetail #roomseatsblock .seatcard:before{display:none}
+#roomdetail #roomseatsblock .seatcard .framedava{order:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:0 auto}
+#roomdetail #roomseatsblock .seatcard .nm{order:2}
+#roomdetail #roomseatsblock .seatcard .num{order:3}
+#roomdetail #roomseatsblock .seatcard .meta,#roomdetail #roomseatsblock .seatcard .micst,#roomdetail #roomseatsblock .seatcard .friendbadge{display:none}
+#roomhostseat .seatcard .framedava{width:76px;height:76px;border:2px solid var(--gold2);background:radial-gradient(circle at 50% 26%,#1d5c46,#071a14 76%);color:var(--gold2);box-shadow:0 0 0 4px rgba(201,162,75,.16),0 0 30px rgba(239,213,142,.4)}
+#roomhostseat .seatcard .framedava svg{width:32px;height:32px}
+#roomhostseat .seatcard .num{font-size:11px;letter-spacing:2px;color:#cfc7a8;margin-top:4px;font-family:Jost,sans-serif}
+#roomhostseat .seatcard .nm{font-size:12px;color:var(--gold2);margin-top:4px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomhostseat .seatcard:not(.taken) .nm{display:none}
+#roomdetail #seatgrid{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:14px}
+#roomdetail #seatgrid .seatcard .framedava{width:min(64px,92%);aspect-ratio:1;border:1.5px solid var(--gold2);background:radial-gradient(circle at 50% 22%,#f7e6b2,#c9a24b 58%,#7d5f1c);color:#3a2a08;box-shadow:0 0 16px rgba(239,213,142,.32),inset 0 -8px 16px rgba(90,66,14,.45)}
+#roomdetail #seatgrid .seatcard .framedava svg{width:24px;height:24px}
+#roomdetail #seatgrid .seatcard.taken .framedava{background:#05100c;border-color:#fff3c4;box-shadow:0 0 0 2px rgba(201,162,75,.45),0 0 20px rgba(239,213,142,.5)}
+#roomdetail #seatgrid .seatcard.singing .framedava{box-shadow:0 0 0 2px #fff3c4,0 0 28px rgba(239,213,142,.9)}
+#roomdetail #seatgrid .seatcard.locked .framedava,#roomdetail #seatgrid .seatcard.closedseat .framedava{opacity:.5;filter:saturate(.55)}
+#roomdetail #seatgrid .seatcard .num{font-size:10.5px;letter-spacing:1.2px;color:#b6ad8f;margin-top:3px;font-family:Jost,sans-serif}
+#roomdetail #seatgrid .seatcard .nm{font-size:11.5px;color:var(--diamond);margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomdetail #seatgrid .seatcard:not(.taken) .nm{display:none}
+#roomdetail #seatgrid .seatcard .nm .official,#roomdetail #seatgrid .seatcard .nm .lv,#roomdetail #seatgrid .seatcard .nm .vip,#roomdetail #seatgrid .seatcard .nm .familytag{display:none}
+#roomdetail #seatgrid.many{gap:7px 3px;margin-top:10px}
+#roomdetail #seatgrid.many .seatcard .framedava{width:min(50px,92%)}
+#roomdetail #seatgrid.mega{gap:6px 2px;margin-top:9px}
+#roomdetail #seatgrid.mega .seatcard .framedava{width:min(44px,94%)}
+#roomdetail #roomseatsblock.many #roomhostseat .seatcard .framedava{width:62px;height:62px}
+/* chat stream */
+#roomchatblock{flex:1 1 0;min-height:64px;margin-top:8px}
+#roomchatblock .msg{max-width:94%;border-radius:15px}
+#roomchatblock .msg.sys{margin:0 auto 0 0;text-align:left;background:rgba(7,35,28,.82);border:1px solid rgba(201,162,75,.3);color:#9fe8c9;font-size:13px;line-height:1.5;padding:8px 13px;max-width:94%}
+#roomchatblock .msg.giftline{background:rgba(201,162,75,.14);border-color:var(--gold3);color:var(--gold2)}
+/* one-row dock: type, mic, people, menu, gift */
+#roomdetail .roomdock{display:flex;align-items:center;gap:5px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#roomdetail .roomdock #roomchatinput{flex:1 1 auto;min-width:0;border-radius:999px;padding:11px 17px;font-size:15.5px;background:rgba(4,7,6,.88)}
+#roomdetail .roomdock>button{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center;border:1px solid rgba(201,162,75,.35);border-radius:50%;background:rgba(4,7,6,.78);color:var(--diamond)}
+#roomdetail .roomdock>button svg{width:21px;height:21px}
+#roomdetail .roomdock #roomsendchat{color:var(--gold2)}
+#roomdetail .roomdock #dockgifts{border-color:#f7e6b2;background:radial-gradient(circle at 50% 28%,#fff3c4,#c9a24b 66%,#8a6a24);color:#241a05;box-shadow:0 6px 20px rgba(201,162,75,.45)}
+#roomdetail .roomevent,#roomdetail #roomannouncement{top:150px}
+/* mode flip confirmation, centre of the screen */
+#modeflipmodal{position:absolute;inset:0;z-index:60;background:rgba(2,5,4,.72);display:grid;place-items:center;padding:26px}
+#modeflipmodal[hidden]{display:none}
+.modeflipcard{width:min(340px,100%);border:1px solid var(--gold);border-radius:20px;background:linear-gradient(180deg,#0d3527,#051009);box-shadow:inset 0 0 0 3px rgba(4,9,7,.9),inset 0 0 0 4px rgba(239,213,142,.28),0 30px 80px rgba(0,0,0,.75);padding:22px 22px 18px;text-align:center;animation:roombanner .45s ease}
+.modefliporn{color:#fff;text-shadow:0 0 12px var(--gold2);letter-spacing:8px;font-size:11px}
+.modeflipcard p{font-size:17px;line-height:1.55;margin:14px 2px 20px;color:var(--diamond)}
+.modefliprow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modefliprow button{border-radius:999px;min-height:52px;font-size:15px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
+#modeflipcancel{border:1px solid rgba(201,162,75,.5);background:rgba(4,7,6,.7);color:var(--diamond)}
+#modeflipok{border:1px solid #f7e6b2;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;box-shadow:0 8px 24px rgba(201,162,75,.4)}
+@media(max-width:380px){
+ .songtabs button{font-size:13.5px}
+ #roomdetail .roomdock>button{flex-basis:38px;width:38px;height:38px;min-height:38px}
+ .bigsing{padding:12px 26px}
+ #roomlisteners{padding:6px 9px}
+}
+@media(max-height:720px){
+ #roomhostseat .seatcard .framedava{width:62px;height:62px}
+ #roomdetail #seatgrid .seatcard .framedava{width:min(54px,92%)}
+ #roomdetail #seatgrid{gap:7px 4px;margin-top:10px}
+ .facerow{padding:7px 2px}
+ #roomsingpanel{min-height:160px}
+}
+@media(prefers-reduced-motion:reduce){.modeflipcard{animation:none}}
 </style>
 </head>
 <body>
@@ -1138,7 +1428,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
       </div>
       <input class="searchpill" type="text" id="roomsearch" placeholder="Search rooms, hosts, songs…" autocomplete="off" aria-label="Search rooms">
       <div class="herochoices">
-        <button type="button" id="joinroomhero"><b>Join a room</b><small>Tap a room below — mic seats, chat and gifts</small></button>
+        <button type="button" id="joinroomhero"><b>Join a room</b><small>Tap a room below — songs, chat and gifts</small></button>
         <button type="button" data-go="songs"><b>Sing a song</b><small>Search any artist or title, solo or duet</small></button>
       </div>
       <div id="roomdenied" aria-live="polite"></div>
@@ -1150,48 +1440,98 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
       <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
     </div>
     <div id="roomdetail" hidden>
-      <button class="back" id="backrooms">‹ Rooms</button>
-      <div class="roomevent" id="roomeventbanner" aria-live="polite"></div>
-      <div class="roombanner2">
-        <h2 id="roomname"></h2>
-        <p id="roomdesc"></p>
-        <div id="roomstats"></div>
+      <div class="roomtop">
+        <div class="roombannerpill">
+          <span class="roomlvbadge" id="roomlevelbadge" aria-label="Room level">1</span>
+          <div class="roomtitlebox">
+            <h2 id="roomname"></h2>
+            <p id="roomdesc"></p>
+          </div>
+          <span class="bannermic" id="roommodemic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
+        </div>
+        <button id="roomlisteners" type="button" aria-label="People in this room"></button>
+        <button id="hostcontrolsbtn" type="button" aria-label="Host and room menu" title="Host"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg></button>
+        <button id="roominvitebtn" type="button" aria-label="Invite friends" title="Invite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 4.5A8 8 0 1 1 4 13"/><path d="M20.5 3.5v5h-5M20.5 3.5 12 12"/></svg></button>
+        <button id="backrooms" aria-label="Leave the room" title="Leave">✕</button>
+      </div>
+      <div id="roompills" aria-label="Room level progress, coins and tags"></div>
+      <div class="roomsubbar">
         <div id="roommodeflip"></div>
+        <button id="roomtaskstrip" type="button" aria-label="Room task boxes"></button>
       </div>
-      <div id="roomprivileges"></div>
-      <div class="viewtabs" role="tablist" aria-label="Room view" hidden>
-        <button id="tabparty" class="on" role="tab" aria-selected="true">Singing</button>
-        <button id="tablive" role="tab" aria-selected="false">Chat</button>
-      </div>
-      <div class="roomtoolrow">
-        <button class="btn ghost" id="hostcontrolsbtn">Host controls</button>
-        <button class="btn ghost" id="roomdoorbtn">Room door</button>
-        <button class="btn ghost" id="roominfobtn">Room info</button>
-      </div>
-      <div id="roominfo" hidden></div>
+      <div class="roomevent" id="roomeventbanner" aria-live="polite"></div>
       <div id="roomannouncement" aria-live="polite"></div>
-      <div id="roombanners"></div>
 
       <div id="partyview">
-        <div id="roomstageblock">
-          <div class="stage" id="partystage" data-lights="0" style="margin-top:12px">
-            <div id="stagecards"></div>
-            <h3 id="stagetitle">The stage is open</h3>
-            <p id="stagesub">Take a seat, choose a song, and sing.</p>
+        <!-- Singing: no seats. Songs to choose, Up Next, then the chat. -->
+        <div id="roomsingpanel">
+          <div id="roomnow"></div>
+          <div class="songtabs" role="tablist" aria-label="Songs">
+            <button type="button" role="tab" data-songtab="recommended" class="on">Recommended</button>
+            <button type="button" role="tab" data-songtab="history">History</button>
+            <button type="button" role="tab" data-songtab="hot">Hot</button>
+            <button type="button" role="tab" data-songtab="tuner">Tuner</button>
           </div>
-          <div id="currentsong"></div>
-          <div id="songfinish" aria-live="polite"></div>
-          <div id="roomduetsave" aria-live="polite"></div>
+          <input type="text" id="roomfacesearch" placeholder="Search any artist or song…" autocomplete="off" aria-label="Search any artist or song">
+          <div id="roomfacelist"></div>
+          <p class="facenote">Live voice and licensed tracks are still coming — the list, chat and gifts here are real now.</p>
         </div>
+        <div id="roomqueue"></div>
 
+        <!-- Chat: the host, then the golden numbered seats. -->
         <div id="roomseatsblock">
           <h3 id="seatheading">Mic seats</h3>
+          <div id="roomhostseat"></div>
           <div class="seatgrid" id="seatgrid"></div>
-          <div id="roomflow"></div>
         </div>
 
+        <div id="roomstageblock" hidden>
+          <div class="stage" id="partystage" data-lights="0">
+            <div id="stagecards" hidden></div>
+            <h3 id="stagetitle" hidden>The stage is open</h3>
+            <p id="stagesub" hidden>Choose a song, and sing.</p>
+            <div id="currentsong"></div>
+          </div>
+        </div>
+
+        <div id="roomchatblock">
+          <div class="roomstream"><div class="msgs" id="roommsgs"></div></div>
+        </div>
+      </div>
+
+      <div class="roomdock">
+        <input type="text" id="roomchatinput" placeholder="Type here…" autocomplete="off" aria-label="Room chat message">
+        <button id="roomsendchat" type="button" aria-label="Send chat" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+        <button id="dockmicbtn" type="button" aria-label="Microphone and voice settings" title="Mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+        <button id="dockpeople" type="button" aria-label="People in this room" title="People"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8.5" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.6-3.2 2.8-5 6-5s5.4 1.8 6 5M15.5 15.3c2.8-.3 5.2 1.4 6 4.7"/></svg></button>
+        <button id="dockchat" type="button" aria-label="More in this room" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button id="dockgifts" type="button" aria-label="Send a gift" title="Gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v9h13v-9M12 8v13M12 8c-4 0-5-1.4-5-2.8C7 3.4 9 2.6 10.2 3.6 11.6 4.8 12 8 12 8zm0 0c4 0 5-1.4 5-2.8 0-1.8-2-2.6-3.2-1.6C12.4 4.8 12 8 12 8z"/></svg></button>
+      </div>
+
+      <div id="roomsheet" hidden>
+        <div class="roomsheetcard" role="dialog" aria-label="Room panel">
+          <div class="roomsheethead"><b id="roomsheettitle"></b><button id="roomsheetclose" type="button" aria-label="Close">✕</button></div>
+          <div id="roomsheetbody"></div>
+        </div>
+      </div>
+
+      <!-- Everything that opens over the room, never under it. -->
+      <div id="roompanels">
+        <div id="roomstats"></div>
+        <div id="roomprivileges"></div>
+        <div class="viewtabs" role="tablist" aria-label="Room view" hidden>
+          <button id="tabparty" class="on" role="tab" aria-selected="true">Singing</button>
+          <button id="tablive" role="tab" aria-selected="false">Chat</button>
+        </div>
+        <div class="roomtoolrow" id="hosttoolrow">
+          <button class="btn ghost" id="roomdoorbtn">Room door</button>
+          <button class="btn ghost" id="roominfobtn">Room info</button>
+        </div>
+        <div id="roominfo" hidden></div>
+        <div id="roombanners"></div>
+        <div id="roomflow"></div>
+        <div id="songfinish" aria-live="polite"></div>
         <div id="roomsongsblock">
-          <h3>Songs · search and sing</h3>
           <div class="roomsongbox">
             <input class="searchpill" type="text" id="roomsongsearch" placeholder="Search any artist or song…" autocomplete="off" aria-label="Search songs in this room">
             <div id="roomsongresults"></div>
@@ -1199,93 +1539,68 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
               <div class="picked" id="roomsongpicked"></div>
               <div class="row"><button class="btn" id="roomsolo" type="button">Solo</button><button class="btn ghost" id="roomduet" type="button">Duet</button></div>
             </div>
-            <p class="formnote">Type an artist or a title, tap the song, then Solo or Duet. No links and nothing to copy and paste. Licensed backing tracks are not connected yet, so no audio is faked.</p>
+            <p class="formnote">Tap the song, then Solo or Duet. No links, nothing to copy and paste. Licensed backing tracks are not connected yet, so no audio is faked.</p>
           </div>
           <h3>Up Next</h3>
-          <div id="roomqueue"></div>
-        </div>
-
-        <div id="roomchatblock">
-          <h3>Room chat</h3>
-          <div class="roomstream"><div class="msgs" id="roommsgs"></div></div>
-          <div class="exclusivegifts" aria-label="Exclusive room gifts">
-            <button type="button" data-exclusive="Bravo"><span>◆</span>Bravo</button>
-            <button type="button" data-exclusive="Applause"><span>◆</span>Applause</button>
-            <button type="button" data-exclusive="Beautiful voice"><span>◆</span>Beautiful</button>
-            <button type="button" data-exclusive="Encore"><span>◆</span>Encore</button>
-          </div>
+          <div id="roomsheetqueue"></div>
+          <div id="roomduetsave" aria-live="polite"></div>
           <div class="queuecommentbar">
             <input type="text" id="queuechatinput" placeholder="Make a comment…" autocomplete="off" aria-label="Comment in the room">
             <button class="btn" id="queuechatsend">Send</button>
           </div>
-          <div class="row" style="margin-top:14px">
-            <button class="btn" id="followhost">◆ Follow host</button>
-            <button class="btn ghost" id="liveinvite">Invite</button>
-            <button class="btn ghost" data-go="report">Report</button>
+        </div>
+        <div id="roomgiftpanel">
+          <button class="dockgifthead" id="dockgifttoggle" aria-expanded="false">Pink Gift Baggage · send without leaving</button>
+          <div id="dockgiftstray" hidden><div class="exclusivegifts" aria-label="Exclusive room gifts"><button type="button" data-exclusive="Bravo"><span>◆</span>Bravo</button><button type="button" data-exclusive="Applause"><span>◆</span>Applause</button><button type="button" data-exclusive="Beautiful voice"><span>◆</span>Beautiful</button><button type="button" data-exclusive="Encore"><span>◆</span>Encore</button></div><div id="dockgiftrecipient"></div><div class="dockgiftgrid" id="dockgiftbox"></div></div>
+          <div id="giftstray" hidden>
+            <h3>Gift Section</h3>
+            <div id="giftrecipient"></div>
+            <div class="giftgrid" id="giftbox"></div>
+            <p class="note" id="giftnote">Gifts use gold coins — the same free gold coins you earn from daily tasks. The Official account sends gifts free.</p>
           </div>
         </div>
-      </div>
-
-      <div id="liveview" hidden>
-        <div class="stage" id="livestagewrap" data-lights="0"><div id="livestage"></div></div>
-        <div id="livestagelights"></div>
-        <div id="livegiftbanner" aria-live="polite"></div>
-        <div class="seatgrid" id="liveseatgrid"></div>
-        <div id="livequeue"></div>
-        <div class="msgs" id="livemsgs"></div>
-      </div>
-
-      <details class="filters" id="roommore"><summary>Stage lights · level · more in this room</summary>
-        <div id="stagelights"></div>
-        <div id="roomlevel"></div>
-        <div id="roommodebanner"></div>
-        <div class="row" style="margin-top:16px">
-          <button class="btn ghost" id="applaud">Applause · <span id="applausen">0</span></button>
-          <button class="btn ghost" id="gift">◆ Diamond · <span id="giftn">0</span></button>
-          <button class="btn ghost" id="refreshroom">Refresh</button>
-        </div>
-        <button class="btn ghost wide" id="invitebtn">◆ Invite friends to this room</button>
-        <div id="inviteout"></div>
-        <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
-      </details>
-      <div id="roomgames" hidden></div>
-      <div id="roomtaskboxes" hidden></div>
-      <div id="roomvoicesettings" hidden></div>
-      <div id="giftstray" hidden>
-        <h3>Gift Section</h3>
-        <div id="giftrecipient"></div>
-        <div class="giftgrid" id="giftbox"></div>
-        <p class="note" id="giftnote">Gifts use gold coins — the same free gold coins you earn from daily tasks. The Official account sends gifts free.</p>
-      </div>
-      <div id="roomcontrolcenter"></div>
-      <div id="roomcontrols" hidden></div>
-
-      <div class="roomdock">
-        <button class="dockgifthead" id="dockgifttoggle" aria-expanded="false">Pink Gift Baggage · send without leaving</button>
-        <div id="dockgiftstray" hidden><div class="exclusivegifts" aria-label="Exclusive room gifts"><button type="button" data-exclusive="Bravo"><span>◆</span>Bravo</button><button type="button" data-exclusive="Applause"><span>◆</span>Applause</button><button type="button" data-exclusive="Beautiful voice"><span>◆</span>Beautiful</button><button type="button" data-exclusive="Encore"><span>◆</span>Encore</button></div><div id="dockgiftrecipient"></div><div class="dockgiftgrid" id="dockgiftbox"></div></div>
-        <div class="chatbar">
-          <input type="text" id="roomchatinput" placeholder="Let's talk…" autocomplete="off" aria-label="Room chat message">
-          <button class="btn" id="roomsendchat">Send</button>
-        </div>
-        <div class="dockgrid">
-          <button id="dockmicbtn">Mic</button>
-          <button id="docksongs">Songs</button>
-          <button id="docktalk">Chat</button>
-          <button id="dockgifts">Gift</button>
-          <button id="dockchat">More</button>
-        </div>
-        <div id="roommenu" hidden>
+        <div id="roommenu">
           <div class="modrow">
+            <button id="docksongs" class="btn ghost">Songs · Up Next</button>
             <button id="dockqueue" class="btn ghost">Song library</button>
             <button id="docktasks" class="btn ghost">Task boxes</button>
             <button id="dockmic" class="btn ghost">Games · PK</button>
             <button id="dockvoice" class="btn ghost">Coins &amp; tasks</button>
             <button id="dockinvite" class="btn ghost">Invite</button>
+            <button id="docktalk" class="btn ghost">Chat</button>
             <button class="btn ghost" data-go="messages">Messages</button>
+            <button class="btn ghost" id="followhost">◆ Follow host</button>
+            <button class="btn ghost" id="liveinvite">Invite friends</button>
             <button class="btn ghost" data-go="report">Report / Block</button>
             <button class="btn ghost" id="menuvoice">Voice settings</button>
             <button class="btn ghost" id="menucontrols">Room controls</button>
           </div>
+        </div>
+        <details class="filters" id="roommore"><summary>Stage lights · level · more in this room</summary>
+          <div id="stagelights"></div>
+          <div id="roomlevel"></div>
+          <div id="roommodebanner"></div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn ghost" id="applaud">Applause · <span id="applausen">0</span></button>
+            <button class="btn ghost" id="gift">◆ Diamond · <span id="giftn">0</span></button>
+            <button class="btn ghost" id="refreshroom">Refresh</button>
+          </div>
+          <button class="btn ghost wide" id="invitebtn">◆ Invite friends to this room</button>
+          <div id="inviteout"></div>
+          <div class="voicestatus"><b>Live voice · coming next</b><p data-live-voice-status></p></div>
+        </details>
+        <div id="roomgames" hidden></div>
+        <div id="roomtaskboxes" hidden></div>
+        <div id="roomvoicesettings" hidden></div>
+        <div id="roomcontrolcenter"></div>
+        <div id="roomcontrols" hidden></div>
+        <div id="liveview" hidden>
+          <div class="stage" id="livestagewrap" data-lights="0"><div id="livestage"></div></div>
+          <div id="livestagelights"></div>
+          <div id="livegiftbanner" aria-live="polite"></div>
+          <div class="seatgrid" id="liveseatgrid"></div>
+          <div id="livequeue"></div>
+          <div class="msgs" id="livemsgs"></div>
         </div>
       </div>
     </div>
@@ -1385,30 +1700,21 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
 
   <!-- PRIVATE MESSAGES -->
   <section class="screen" id="messages">
-    <div class="head"><div class="orn">◆ ◆ ◆</div><h2>Messages</h2><p>Private messages, private group chats, and notifications — all in one place.</p></div>
-    <div class="rule">◆</div>
+    <div class="head"><h2>Messages</h2></div>
     <nav class="subnav" aria-label="Messages sections">
-      <button type="button" id="msgprivatebtn">Private</button>
+      <button type="button" id="msgprivatebtn" class="on">Inbox</button>
       <button type="button" data-go="groupchats">Group chats</button>
       <button type="button" id="msgnotificationsbtn">Notifications</button>
     </nav>
-    <h3 id="privatemessages">Private messages</h3>
-    <p class="sectionintro">Every singer may message every other singer — regular users too, whether they are singing, chatting, in a party room, or anywhere in the app. Family invites arrive here as well.</p>
     <div id="pmbox"><div class="empty"><span class="d">◆</span>Loading your messages…</div></div>
-    <h3>Private group chats</h3>
-    <p class="sectionintro">Make your own group and add only the people you choose.</p>
-    <button class="btn wide" data-go="groupchats">◆ My private group chats · only people I choose</button>
-    <div id="notificationsbox"></div>
-    <p class="note">Be kind, and never share money, codes, passwords, or personal information. Report or block anyone who misbehaves.</p>
+    <div id="notificationsbox" hidden></div>
   </section>
 
   <!-- PRIVATE GROUP CHATS -->
   <section class="screen" id="groupchats">
     <button class="back" data-go="messages">‹ Messages</button>
-    <div class="head" style="padding-top:10px"><div class="orn">◆ ◆ ◆</div><h2>Private Group Chats</h2><p>Make your own group and add only the people you choose. Nobody else can see it or join it.</p></div>
-    <div class="rule">◆</div>
-    <div id="groupbox"><div class="empty"><span class="d">◆</span>Loading your private groups…</div></div>
-    <p class="note">Never share money, codes, passwords, or personal information. Report or block anyone who misbehaves.</p>
+    <div class="head" style="padding-top:8px"><h2>Group Chats</h2></div>
+    <div id="groupbox"><div class="empty"><span class="d">◆</span>Loading your groups…</div></div>
   </section>
 
   <!-- SINGER PAGE -->
@@ -1811,7 +2117,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
       <li><b>What the Official Team can never see.</b> VOCAL VIBES INTERNATIONAL and the Official Team have no access to credit or debit cards, payment details, passwords, or private credentials, and sensitive payment or password data is never shown to the Official team. When recharge opens, the payment provider handles cards at its own checkout; card details are never collected or stored inside this app. Passwords stay with the account service, and a forgotten password is reset only through your own account email — nobody in the app can read it or ask you for it.</li>
       <li>The owner may also ban or delete an account, ban or close a room, ban or delete a family, revoke official or VIP status, and remove chat, songs, recordings, or other content for misconduct.</li>
       <li><b>VOCAL VIBES INTERNATIONAL Families.</b> VOCAL VIBES INTERNATIONAL is the app and brand; it is not the name of any singer's family. Each Captain chooses their own family name, crest tag, and description, and the family is shown by that chosen name. A singer may belong to one family at a time. The creator is Captain and may appoint a Co-Captain and Admins &mdash; the family roles are Captain, Co-Captain, Admin, and Family Members &mdash; approve or reject applications, invite or remove members, and link a family room. Leaving or being removed may bring a cooldown before joining another family. If a Captain is inactive for seven days, members may request an Official review of captain transfer. Family levels, XP, rolling seven-day points, tasks, treasure boxes, tags, and leaderboards are virtual, have no cash value, and may be changed or removed for safety or abuse.</li>
-      <li><b>Party rooms, seats, and room teams.</b> Every singer may create their own party room with their own name, in the same ready-made room format; inside that same room the owner or co-owner may flip between Singing and Chat without anyone leaving or a second room being made, and the people, seats, chat, queue, tasks, and gifts stay. The owner, co-owners, room admins, and moderators manage it, and a linked family's Captain, Co-Captain, and Admin manage that family room's door, seats, and queue. Mic seats grow with the Room Level: 6 at Levels 1–2, 8 at 3–4, 10 at 5–6, 12 at 7–9, 16 in a Level 10 Mega Room, 20 at Level 15, and 24 at Level 20. The room team decides who comes up — seat requests, invites and moves, queue order, skips, locks, mutes, kicks, and bans — and the Highest Official may override and act in every room, in stealth too. Chat Mode, Singing Mode, Both, and the Live Room all keep mic seats, singing, the queue, lyrics, chat, gifts, tasks, XP, and friendship seat glow; flipping the mode changes only the emphasis and layout, never removes a feature.</li>
+      <li><b>Party rooms, seats, and room teams.</b> Every singer may create their own party room with their own name, in the same ready-made room format; inside that same room the owner or co-owner may flip between Singing and Chat without anyone leaving or a second room being made, and the people, seats, chat, queue, tasks, and gifts stay. The owner, co-owners, room admins, and moderators manage it, and a linked family's Captain, Co-Captain, and Admin manage that family room's door, seats, and queue. Mic seats grow with the Room Level: 6 at Levels 1–2, 8 at 3–4, 10 at 5–6, 12 at 7–9, 16 in a Level 10 Mega Room, 20 at Level 15, and 24 at Level 20. The room team decides who comes up — seat requests, invites and moves, queue order, skips, locks, mutes, kicks, and bans — and the Highest Official may override and act in every room, in stealth too. Singing has no seats — songs to choose, the Up Next list, and the chat and gifts below. Chat has the host and the golden numbered seats over the same chat, gifts, tasks and XP. If songs are waiting, the owner is asked before switching, because switching clears the list.</li>
       <li><b>XP and levels, 1 to 20.</b> Party rooms and families both climb Levels 1 to 20, and 20 is the highest. Gifts in a party room earn the most: singer XP for the sender and the receiver, Room XP toward that room's own Room Level, and Family XP toward both singers' families' own Family Levels. Songs and the queue, chat, tasks, recordings, duets, visits, and invites add smaller XP. Every singer's new party room starts at Level 1 and earns its way up; The VOCAL VIBES INTERNATIONAL OFFICIAL ROOM is the only room that starts high, at Level 10 Mega Room, as the Highest Official's room. The tag beside a name is the exclusive family tag its Captain created, under the family name the Captain chose, with a Captain, Co-Captain, Admin, or Family Member marker, and its colour changes as the family levels up in this app's own colours: emerald, teal, sapphire, amethyst, ruby, rose gold, diamond platinum, and the royal gold crown at Level 20. Room Level and Family Level are separate, virtual, and have no cash value; The Highest Official may adjust a room's level and XP and act in every room for safety and fairness.</li>
       <li><b>Content safety — absolutely not allowed.</b> Child sexual exploitation, child sexual abuse material (CSAM), sexualised minors, nudity or sexual content, gore, blood or graphic violence, hate, bullying, threats, and harassment are prohibited in profile photos, recordings and covers, room chat, images, video, and live media when connected. Content may be flagged and hidden pending review, removed, and used as lawful moderation metadata. CSAM, child exploitation, and severe nudity or gore may terminate or ban the account immediately; other violations may bring strikes, suspension, or termination. Suspected child exploitation will be escalated and reported to the authorities / NCMEC as required by law. Suspected illegal content must not be downloaded, copied, stored, or shared beyond lawful reporting metadata and legally required preservation or reporting.</li>
       <li><b>Detection limits.</b> Text flags, upload safety-check records, singer reports, blocking, and Official review operate in the app. A specialist automated detection provider must be connected for real image, video, live-media, and audio scanning; until then, and even after connection, detection is not perfect and the app does not promise that every violation will be caught before someone sees it. Report and block at once, and contact local emergency services if anyone is in immediate danger.</li>
@@ -1883,6 +2189,16 @@ input[type=text],input[type=email],input[type=password],input[type=date],input[t
         <button type="button" id="create-family"><span class="ic">♛</span><span><b>Family</b><small>Create or join a family with its own Captain and team.</small></span></button>
       </div>
       <button class="btn ghost wide" id="create-close" style="margin-top:14px">Not now</button>
+    </div>
+  </div>
+  <div id="modeflipmodal" hidden>
+    <div class="modeflipcard" role="alertdialog" aria-labelledby="modefliptext">
+      <div class="modefliporn">◆ ◆ ◆</div>
+      <p id="modefliptext"></p>
+      <div class="modefliprow">
+        <button id="modeflipcancel" type="button">Cancel</button>
+        <button id="modeflipok" type="button">OK</button>
+      </div>
     </div>
   </div>
   <nav class="bottom" id="bottom"></nav>
@@ -1957,8 +2273,14 @@ function go(id){
   if(id==="duets"&&window.duetModuleReady)loadMyDuets();
 }
 document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){if(b.dataset.auth)setAuthMode(b.dataset.auth);go(b.dataset.go)}});
-if($("msgprivatebtn"))$("msgprivatebtn").onclick=function(){scrollToId("privatemessages")};
-if($("msgnotificationsbtn"))$("msgnotificationsbtn").onclick=function(){scrollToId("notificationsbox")};
+function showMessagesTab(notifications){
+  $("pmbox").hidden=!!notifications;
+  $("notificationsbox").hidden=!notifications;
+  $("msgprivatebtn").classList.toggle("on",!notifications);
+  $("msgnotificationsbtn").classList.toggle("on",!!notifications);
+}
+if($("msgprivatebtn"))$("msgprivatebtn").onclick=function(){showMessagesTab(false)};
+if($("msgnotificationsbtn"))$("msgnotificationsbtn").onclick=function(){showMessagesTab(true); if(typeof loadNotifications==="function")loadNotifications();};
 if($("rankingsbtn"))$("rankingsbtn").onclick=function(){scrollToId("rankingsbox")};
 if($("tasksbtn"))$("tasksbtn").onclick=function(){scrollToId("tasksection")};
 var toastT, inviteXpRooms={}, roomViewers=null, roomGiftRows=[], stageGiftRows=[], stageLightSeen=null, roomEntries=[], roomView="party", guestKey="guest-"+Math.random().toString(36).slice(2,10);
@@ -2938,6 +3260,7 @@ function roomMode(rm){
   if(/chat/.test(m))return "chat";
   return "singing";
 }
+function roomFaceMode(rm){ return roomMode(rm)==="chat"?"chat":"singing"; }
 function roomPasswordHash(rm){ return rm&&(rm.password_hash||rm.room_password_hash)||null; }
 /* The only ready-made room is ROXY's VOCAL VIBES INTERNATIONAL OFFICIAL
    ROOM. Every other room in the lists was created by a singer, under
@@ -3109,7 +3432,8 @@ function showRoomDenied(rm,access,needsLogin){
 function chatAllowedHere(){
   if(!currentRoom||!roomChatRestricted(currentRoom))return true;
   if(canModerateRoom())return true;
-  return !!(profile&&seats.filter(function(s){return s.user_id===profile.id}).length);
+  return !!(profile&&(seats.filter(function(s){return s.user_id===profile.id}).length
+    ||queue.filter(function(q){return q.user_id===profile.id}).length));
 }
 function renderRoomMode(){
   var box=$("roommodebanner"); if(!box)return; box.innerHTML="";
@@ -3117,10 +3441,9 @@ function renderRoomMode(){
   var rm=currentRoom, mode=roomMode(rm), access=roomAccess(rm);
   var d=el("div","roommodebanner");
   d.appendChild(el("b",null,"◆ "+roomModeLabel(rm)+" · "+roomAccessLabel(rm)));
-  var lines=[]; $("roomdetail").dataset.mode=mode;
-  if(mode==="chat")lines.push("Chat Mode: conversation first, and singing stays open — mic seats, current singer, lyrics, queue, chat, gifts, tasks, XP and friendship seat glow all count.");
-  else if(mode==="both")lines.push("Both: singing and chat together — take a seat, queue a song, and talk with the room.");
-  else lines.push("Singing Mode: the stage comes first, and chat, gifts, tasks, XP and friendship seat glow all stay open.");
+  var lines=[]; $("roomdetail").dataset.mode=roomFaceMode(rm);
+  if(roomFaceMode(rm)==="chat")lines.push("Chat: the host and the golden seats, with the chat, gifts and tasks below. The owner or co-owner flips this same room back to Singing whenever they like.");
+  else lines.push("Singing: no seats — choose a song, tap Sing, and everyone chats and gifts below while the list plays. The owner or co-owner flips this same room to Chat whenever they like.");
   if(roomSeatsLocked(rm))lines.push("The host has locked the seats.");
   if(roomQueueLocked(rm))lines.push("The host has locked the song queue.");
   if(roomChatRestricted(rm))lines.push("Chat is restricted to seated singers, the host, and moderators.");
@@ -3139,7 +3462,7 @@ function renderRoomMode(){
     var input=$(x[0]), send=$(x[1]); if(!input||!send)return;
     var chatOff=!chatAllowedHere();
     input.disabled=chatOff; send.disabled=chatOff;
-    input.placeholder=chatOff?"Chat is for seated singers in this room":"Write something kind…";
+    input.placeholder=chatOff?"Chat is restricted here":"Type here…";
   });
   renderVoiceSettings();
 }
@@ -3178,11 +3501,12 @@ async function loadRooms(){
   var s=await sb.from("room_seats").select("room_id,user_id");
   var counts={};
   (s.data||[]).forEach(function(x){ if(x.user_id)counts[x.room_id]=(counts[x.room_id]||0)+1; });
-  var nowSinging={};
+  var nowSinging={}, queueCounts={};
   try{
     var qq=await sb.from("song_queue").select("room_id,title,position,created_at,user_id,added_by_name")
       .order("position",{ascending:true}).order("created_at",{ascending:true}).limit(500);
-    (qq.data||[]).forEach(function(x){ if(!nowSinging[x.room_id])nowSinging[x.room_id]=x; });
+    (qq.data||[]).forEach(function(x){ if(!nowSinging[x.room_id])nowSinging[x.room_id]=x;
+      queueCounts[x.room_id]=(queueCounts[x.room_id]||0)+1; });
   }catch(e){}
   var box=$("roomsbox"); box.innerHTML="";
   var seenOfficial=false, seenParty=false;
@@ -3209,12 +3533,16 @@ async function loadRooms(){
       :"♪ Stage open — be the first to sing"));
     var takenSeats=counts[rm.id]||0;
     var freeSeats=Math.max(0,roomCapacity(rm)-takenSeats);
-    mid.appendChild(el("span","seatline","◆ "+freeSeats+" of "+roomCapacity(rm)+" mic seats open · "+takenSeats+" seated"));
+    mid.appendChild(el("span","seatline",roomFaceMode(rm)==="chat"
+      ?"◆ Chat · "+freeSeats+" of "+roomCapacity(rm)+" golden seats open"
+      :"♪ Singing · "+(queueCounts[rm.id]||0)+" Up Next · choose a song"));
     var listeners=el("span","listenersline","◆ "+takenSeats+" in the room");
     listeners.dataset.listeners=rm.id; mid.appendChild(listeners);
     mid.appendChild(roomXpBar(rm));
     b.appendChild(mid);
-    var n=el("div","seatsn"); n.appendChild(el("b",null,(counts[rm.id]||0)+"/"+roomCapacity(rm))); n.appendChild(document.createTextNode("SEATED"));
+    var n=el("div","seatsn");
+    if(roomFaceMode(rm)==="chat"){ n.appendChild(el("b",null,(counts[rm.id]||0)+"/"+roomCapacity(rm))); n.appendChild(document.createTextNode("SEATED")); }
+    else{ n.appendChild(el("b",null,String(queueCounts[rm.id]||0))); n.appendChild(document.createTextNode("UP NEXT")); }
     b.appendChild(n);
     b.onclick=function(){openRoom(rm)};
     box.appendChild(b);
@@ -3258,13 +3586,11 @@ async function openRoom(rm,opts){
   if(stealthMode&&canStealth(profile)){ logStealth("stealth_entry",rm.id,rm.title); recordModeration("stealth_entry",null,rm.id,rm.title); }
   currentRoom=rm; controlsSig=""; applause=0; gifts=0; $("applausen").textContent=0; $("giftn").textContent=0; $("inviteout").innerHTML="";
   $("roomname").textContent=rm.title;
-  var rd=$("roomdesc"); rd.innerHTML="";
-  rd.appendChild(document.createTextNode("Level "+roomLevel(rm)+" · "+(rm.is_official?"owned by ":((rm.tag||"Live room")+" · hosted by "))));
-  rd.appendChild(roomHostNode(rm,rm.is_official?"ROXY":"VOCAL VIBES INTERNATIONAL"));
-  if(rm.is_official)rd.appendChild(document.createTextNode(", Highest Official"));
-  rd.appendChild(el("span","accessbadge","◆ "+roomAccessLabel(rm)));
+  renderRoomBanner(rm);
   $("roomlist").hidden=true; $("roomdetail").hidden=false; $("main").scrollTop=0;
-  setRoomView(roomMode(rm)==="chat"?"live":"party",true);
+  pickedFaceSong=null; faceLyricsOpen=false; faceListSig="";
+  if($("roomfacesearch"))$("roomfacesearch").value="";
+  setRoomView(roomMode(rm)==="chat"?"live":"party",true); renderRoomFace();
   $("roomannouncement").innerHTML=""; roomTaskRows={}; roomTaskRoomId=rm.id; roomGiftSeenRoom=null; stageGiftRows=[]; stageLightSeen=null; setDockGifts(false);
   renderBanners(); renderRoomTaskBoxes();
   subscribeRoom(); loadRoomData(); loadGifts(); loadRoomTaskState(rm,true);
@@ -3379,8 +3705,9 @@ setInterval(function(){ if(currentRoom)loadRoomData(); },30000);
    a chat stream with entries, gifts and system lines, and a bottom
    control dock. No other app's branding, icons, or layout assets. */
 function seatList(){
+  /* Seat 0 is the host; the Room Level's mic seats are NO.1 and up. */
   var cap=roomCapacity(currentRoom), out=[];
-  for(var i=0;i<cap;i++)
+  for(var i=0;i<=cap;i++)
     out.push(seats.filter(function(x){return x.seat_index===i})[0]
       ||{seat_index:i,user_id:null,missing:true});
   return out;
@@ -3511,6 +3838,8 @@ function setDockGifts(open){
   if(!tray)return;
   tray.hidden=!open;
   if(toggle)toggle.setAttribute("aria-expanded",!!open);
+  if(open)openRoomSheet("Gift Baggage",["roomgiftpanel"]);
+  else if($("roomsheetbody").contains($("roomgiftpanel")))closeRoomSheet();
 }
 function renderRoomChrome(){
   if(!currentRoom)return;
@@ -3518,11 +3847,7 @@ function renderRoomChrome(){
   var banner=document.querySelector(".roombanner2");
   if(banner)banner.classList.toggle("mega",isMegaRoom(rm));
   $("roomname").textContent=rm.title;
-  var rd=$("roomdesc"); rd.innerHTML="";
-  rd.appendChild(document.createTextNode("Level "+roomLevel(rm)+" · "+(rm.is_official?"owned by ":((rm.tag||"Live room")+" · hosted by "))));
-  rd.appendChild(roomHostNode(rm,rm.is_official?"ROXY":"VOCAL VIBES INTERNATIONAL"));
-  if(rm.is_official)rd.appendChild(document.createTextNode(", Highest Official"));
-  rd.appendChild(el("span","accessbadge","◆ "+roomAccessLabel(rm)));
+  renderRoomBanner(rm);
   var stats=$("roomstats"); stats.innerHTML="";
   if(isMegaRoom(rm)){
     var mega=el("div","megabadge");
@@ -3547,7 +3872,7 @@ function renderRoomChrome(){
     flip.appendChild(modeFlipPanel(rm,function(){
       controlsSig=""; renderSeats(); renderRoomLevel(); renderRoomControls(); renderRoomMode(); renderRoomChrome();
     }));
-  else flip.appendChild(el("div","modepill","◆ "+roomModeLabel(rm)+" · the host flips this same room between Singing and Chat"));
+  else flip.appendChild(el("div","modepill","◆ "+roomModeLabel(rm)));
   if(typeof renderRoomPrivileges==="function")renderRoomPrivileges();
   var host=roomHostProfile(rm), singer=currentSinger();
   var hostSub=rm.is_official?"Highest Official":"Room owner / host";
@@ -3562,27 +3887,39 @@ function renderRoomChrome(){
   live.appendChild(stageCard("Guest Singer",singer,singer?null:"Guest seat open",singerSub));
   var st=$("stagetitle"), ss=$("stagesub");
   if(st)st.textContent=queue.length?"◆ Now Singing ◆":"The stage is open";
-  if(ss)ss.textContent=queue.length?queue[0].title:"Take a seat, choose a song, and sing.";
+  if(ss)ss.textContent=queue.length?queue[0].title:"Choose a song, and sing.";
   var cs=$("currentsong"); cs.innerHTML="";
   var d=el("div","currentsong");
-  d.appendChild(el("div","k","Current Song"));
-  d.appendChild(el("b",null,queue.length?queue[0].title:"No song yet — queue the first one"));
-  var who=el("p");
-  if(queue.length){ who.appendChild(document.createTextNode("Singer ")); who.appendChild(nameNode(queue[0].user_id,queue[0].added_by_name)); }
-  else who.textContent="Songs can be queued up in Chat Mode, Singing Mode, and Both.";
-  d.appendChild(who);
+  var now=el("div","singernow");
+  if(queue.length){
+    now.appendChild(avatarBox(profilesById[queue[0].user_id],queue[0].added_by_name,"medium"));
+    var who=el("div","who");
+    var nm=el("b"); nm.appendChild(nameNode(queue[0].user_id,queue[0].added_by_name,true));
+    if(profile&&queue[0].user_id===profile.id)nm.appendChild(document.createTextNode(" · you"));
+    who.appendChild(nm);
+    who.appendChild(el("span",null,"♪ "+queue[0].title));
+    now.appendChild(who);
+  }else{
+    var open=el("div","micopen"); open.innerHTML=ICONS.mic; now.appendChild(open);
+    var who2=el("div","who");
+    who2.appendChild(el("b",null,"The stage is open"));
+    who2.appendChild(el("span",null,"Choose a song, and tap Sing."));
+    now.appendChild(who2);
+  }
+  d.appendChild(now);
   var lyr=el("div","lyricsbox"); lyr.id="stagelyrics";
-  lyr.textContent=(typeof sessionLyrics!=="undefined"&&sessionLyrics)||(queue.length?("♪ "+queue[0].title+" ♪\nLyrics roll here, in the centre of the stage, when the licensed catalogue is connected. Add lyrics you wrote or are licensed to use under Sing, and they roll here now."):"♪ Choose a song below and the lyrics frame is yours. ♪");
+  lyr.textContent=(typeof sessionLyrics!=="undefined"&&sessionLyrics)||(queue.length?("♪ "+queue[0].title+" ♪\nLyrics roll here when the licensed catalogue is connected. Lyrics you wrote or are licensed to use roll here now, from Sing."):"♪ The lyrics frame is yours. ♪");
   d.appendChild(lyr);
-  d.appendChild(el("p",null,"Licensed backing track and live voice are not connected yet — no audio is faked."));
-  var timer=el("div","songtimer","00:00"); timer.id="songtimer"; d.appendChild(timer);
-  var turn=el("div","turnbar"); var turnFill=el("i"); turnFill.id="turnfill"; turn.appendChild(turnFill); d.appendChild(turn);
+  var line=el("div","stageline");
+  var timer=el("div","songtimer","00:00"); timer.id="songtimer"; line.appendChild(timer);
+  var turn=el("div","turnbar"); var turnFill=el("i"); turnFill.id="turnfill"; turn.appendChild(turnFill); line.appendChild(turn);
+  line.appendChild(el("span","voicenote","Live voice + licensed tracks not connected yet"));
+  d.appendChild(line);
   if(queue.length&&profile&&queue[0].user_id===profile.id){
     var fin=el("button","btn wide","◆ Finish song · get my experience points");
     fin.type="button"; fin.id="finishsongbtn";
     fin.onclick=function(){ finishCurrentSong(queue[0],fin); };
     d.appendChild(fin);
-    d.appendChild(el("p",null,"When you finish, experience points go to you, this room levels up, and your family levels up from what every member does — songs, tasks and gifts. Then choose: save it, post it to your Cover, save a draft to post later, or don't save."));
   }
   cs.appendChild(d); tickSongTimer();
   var sh=$("seatheading");
@@ -3601,6 +3938,7 @@ function renderRoomChrome(){
     bd.appendChild(pp); gb.appendChild(bd);
   }
   renderStageLights();
+  renderRoomFace();
 }
 function tickSongTimer(){
   var t=$("songtimer"); if(!t)return;
@@ -3618,7 +3956,7 @@ function setRoomView(view,skipChrome){
      tasks and gifts never move, and nobody taps away to another view. */
   roomView="party";
   $("partyview").hidden=false; $("liveview").hidden=true;
-  if(currentRoom)$("roomdetail").dataset.mode=roomMode(currentRoom);
+  if(currentRoom)$("roomdetail").dataset.mode=roomFaceMode(currentRoom);
   var chat=currentRoom&&roomMode(currentRoom)==="chat";
   $("tabparty").classList.toggle("on",!chat);
   $("tablive").classList.toggle("on",!!chat);
@@ -3626,9 +3964,56 @@ function setRoomView(view,skipChrome){
 }
 $("tabparty").onclick=function(){setRoomView("party")};
 $("tablive").onclick=function(){setRoomView("live")};
-function scrollToId(id){ var x=$(id); if(x)x.scrollIntoView({behavior:"smooth",block:"start"}); }
+/* The room never scrolls. Songs, gifts, host controls, task boxes,
+   games and settings open in one sheet over the room and close back
+   to the same screen -- the seats, singer, lyrics, chat and dock stay
+   exactly where they were. */
+function closeRoomSheet(){
+  var body=$("roomsheetbody"), home=$("roompanels");
+  while(body.firstChild)home.appendChild(body.firstChild);
+  $("roomsheet").hidden=true;
+}
+function openRoomSheet(title,ids){
+  closeRoomSheet();
+  $("roomsheettitle").textContent=title;
+  var body=$("roomsheetbody");
+  ids.forEach(function(id){
+    var x=$(id); if(!x)return;
+    x.hidden=false;
+    if(x.tagName==="DETAILS")x.open=true;
+    body.appendChild(x);
+  });
+  $("roomsheet").hidden=false;
+  body.scrollTop=0;
+}
+$("roomsheetclose").onclick=closeRoomSheet;
+$("roomsheet").addEventListener("click",function(e){ if(e.target===this)closeRoomSheet(); });
+$("roomtaskstrip").onclick=function(){ $("roomtaskboxes").hidden=false; openRoomSheet("Task boxes",["roomtaskboxes"]); };
+["roomeventbanner","roomannouncement"].forEach(function(id){
+  $(id).addEventListener("click",function(e){ if(!e.target.closest("button"))this.innerHTML=""; });
+});
+var ROOM_SHEETS={
+  roomsongsblock:["Songs",["roomsongsblock"]],
+  roomflow:["Mic",["roomflow"]],
+  roomtaskboxes:["Task boxes",["roomtaskboxes"]],
+  roomvoicesettings:["Voice settings",["roomvoicesettings"]],
+  roomcontrols:["Host",["roomprivileges","hosttoolrow","roomcontrolcenter","roomcontrols"]],
+  roomgames:["Games · PK",["roomgames"]],
+  roominfo:["Room info",["roomstats","roominfo"]],
+  roommore:["More in this room",["roommenu","roombanners","roommore"]],
+  invitebtn:["Invite",["roommore"]],
+  songfinish:["Your song",["songfinish"]],
+  dockgifttoggle:["Gift Baggage",["roomgiftpanel"]]};
+function scrollToId(id){
+  if(currentRoom&&!$("roomdetail").hidden){
+    if(id==="partystage"||id==="roomchatblock"){ closeRoomSheet(); return; }
+    var sheet=ROOM_SHEETS[id];
+    if(sheet){ openRoomSheet(sheet[0],sheet[1]); return; }
+  }
+  var x=$(id); if(x)x.scrollIntoView({behavior:"smooth",block:"start"});
+}
 $("dockqueue").onclick=function(){go("songs")};
-$("dockchat").onclick=function(){$("roommenu").hidden=!$("roommenu").hidden;};
+$("dockchat").onclick=function(){ openRoomSheet("More in this room",["roommenu","roombanners","roommore"]); };
 $("dockgifts").onclick=function(){ setDockGifts($("dockgiftstray").hidden); };
 $("dockgifttoggle").onclick=function(){ setDockGifts($("dockgiftstray").hidden); };
 $("docktasks").onclick=function(){$("roomtaskboxes").hidden=false;$("roomlevel").hidden=false;scrollToId("roomtaskboxes")};
@@ -3667,8 +4052,14 @@ document.querySelectorAll("[data-exclusive]").forEach(function(b){
   };
 });
 if($("hostcontrolsbtn"))$("hostcontrolsbtn").onclick=function(){
-  if(!canModerateRoom()){ toast("Host controls are for the room owner, co-owner, admins and ROXY"); return; }
-  $("roomcontrols").hidden=false; renderRoomControls(); scrollToId("roomcontrols");
+  if(typeof renderRoomPrivileges==="function")renderRoomPrivileges();
+  if(canModerateRoom()){
+    $("roomcontrols").hidden=false; renderRoomControls();
+    openRoomSheet("Host",["roomprivileges","hosttoolrow","roomcontrolcenter","roomcontrols"]);
+  }else{
+    renderRoomInfo();
+    openRoomSheet("Host",["roomprivileges","roomstats","roominfo"]);
+  }
 };
 $("roomdoorbtn").onclick=function(){
   if(!canModerateRoom()){ toast("The room owner, co-owner and admins set this door: "+roomAccessLabel(currentRoom)); return; }
@@ -3701,7 +4092,7 @@ function seatCard(s){
   var inviteSeat=!taken&&!locked&&!closed&&/^(invite|family|password|followers|locked)$/.test(roomAccess(rm));
   var b=el("button","seatcard"+(taken?" taken":"")+(locked?" locked":"")+(inviteSeat||invited?" inviteseat":"")
     +(upNow?" singing":"")+(waitingHere?" waiting":"")+(closed?" closedseat":""));
-  b.appendChild(el("div","num",s.seat_index===0?"HOST":"NO."+s.seat_index));
+  b.appendChild(el("div","num",s.seat_index===0?"Host":"NO."+s.seat_index));
   var p=taken?profilesById[s.user_id]:null;
   var label=taken?((p&&p.stage_name)||s.singer_name||"Singer"):null;
   if(taken)b.appendChild(framedAvatar(p,label,"medium"));
@@ -3734,15 +4125,25 @@ function seatCard(s){
 function renderSeats(){
   if(!currentRoom)return;
   var list=seatList(), mine=list.filter(function(x){return profile&&x.user_id===profile.id})[0];
-  [["seatgrid"],["liveseatgrid"]].forEach(function(x){
-    var g=$(x[0]); if(!g)return; g.innerHTML="";
-    list.forEach(function(s){ g.appendChild(seatCard(s)); });
-  });
+  var guest=list.slice(1), cap=guest.length;
+  var hostBox=$("roomhostseat");
+  if(hostBox){ hostBox.innerHTML=""; hostBox.appendChild(seatCard(list[0])); }
+  var g=$("seatgrid");
+  if(g){
+    g.innerHTML="";
+    g.style.gridTemplateColumns="repeat("+(cap>16?6:4)+",1fr)";
+    g.classList.toggle("many",cap>8&&cap<=16);
+    g.classList.toggle("mega",cap>16);
+    $("roomseatsblock").classList.toggle("many",cap>8);
+    guest.forEach(function(x){ g.appendChild(seatCard(x)); });
+  }
+  var lg=$("liveseatgrid");
+  if(lg){ lg.innerHTML=""; list.forEach(function(x){ lg.appendChild(seatCard(x)); }); }
   var chat=roomMode(currentRoom)==="chat";
   $("stagetitle").textContent=mine?"You have seat "+(mine.seat_index+1)
     :roomSeatsLocked(currentRoom)?"Seats locked by the host":"The stage is open";
-  $("stagesub").textContent=mine?"Sing, choose a song, chat and gift — in Chat Mode, Singing Mode and Both. Live voice provider comes next."
-    :"Take a framed mic seat, choose a song, and chat.";
+  $("stagesub").textContent=mine?"Chat and gift here; the owner flips the room to Singing for songs. Live voice provider comes next."
+    :"Choose a song, and sing.";
 }
 async function tapSeat(s){
   if(!canAct("take a seat",currentRoom))return;
@@ -3838,7 +4239,26 @@ chips($("lovechips"),["Ballads","Latin","Boleros","Soul","R&B","Jazz","Gospel","
 
 /* ---------- Karaoke queue ---------- */
 function queueHTML(box,removable){
+  if(!box)return;
   box.innerHTML="";
+  if(box.id==="roomqueue"){
+    if(!queue.length){ box.appendChild(el("span","qempty","No songs yet — tap Songs")); return; }
+    queue.slice(0,3).forEach(function(q,i){
+      var c=el("div","qchip"+(i===0?" up":""));
+      c.title=q.title+" · "+(q.added_by_name||"Singer");
+      c.appendChild(avatarBox(profilesById[q.user_id],q.added_by_name,"tiny"));
+      c.appendChild(el("span","qn",i===0?"NOW":String(i+1)));
+      c.appendChild(el("span","qt",q.title));
+      box.appendChild(c);
+    });
+    if(queue.length>3){
+      var more=el("button","qmore","+"+(queue.length-3)); more.type="button";
+      more.setAttribute("aria-label","See everyone Up Next");
+      more.onclick=function(){ openRoomSheet("Songs",["roomsongsblock"]); };
+      box.appendChild(more);
+    }
+    return;
+  }
   if(!queue.length){ box.innerHTML='<div class="empty"><span class="d">◆</span>The queue is open.<br>Add the first song and take the stage.</div>'; return; }
   queue.forEach(function(q,i){
     var d=el("div","qitem");
@@ -3864,7 +4284,7 @@ function queueHTML(box,removable){
     box.appendChild(d);
   });
 }
-function renderQueue(){ queueHTML($("queuebox"),true); queueHTML($("roomqueue"),false); if($("livequeue"))queueHTML($("livequeue"),false); $("statqueue").textContent=queue.length; if(window.duetModuleReady)renderRoomDuetSave(); }
+function renderQueue(){ queueHTML($("queuebox"),true); renderRoomFace(); queueHTML($("roomsheetqueue"),false); if($("livequeue"))queueHTML($("livequeue"),false); $("statqueue").textContent=queue.length; if(window.duetModuleReady)renderRoomDuetSave(); }
 function youtubeId(v){
   v=(v||"").trim(); if(!v)return null;
   var m=v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
@@ -3922,6 +4342,7 @@ async function addSong(chosenMode){
   var chosen=t;
   $("songtitle").value="";
   if($("selectedsong"))$("selectedsong").textContent="Tap a song above";
+  pickedFaceSong=null;
   if($("roomsongchoice"))$("roomsongchoice").hidden=true;
   if($("roomsongsearch"))$("roomsongsearch").value="";
   if($("roomsongresults"))$("roomsongresults").innerHTML="";
@@ -3948,6 +4369,7 @@ function renderMessages(){
     if(!box)return; box.innerHTML="";
     box.appendChild(el("div","msg sys","◆  Welcome to "+(currentRoom?currentRoom.title:"VOCAL VIBES INTERNATIONAL")
       +(currentRoom?" · "+roomModeLabel(currentRoom):"")+"  ◆"));
+    if(currentRoom)box.appendChild(el("div","msg sys","Be kind and let the singer finish. The host may remove anyone who breaks the room rules, and rooms are never private from Official safety moderation."));
     roomEntries.forEach(function(n){ box.appendChild(el("div","msg sys","◆ "+n+" entered the room")); });
     var items=messages.filter(function(m){return !blockedIds[m.user_id]
         &&!/^◆ Seat invite · /.test(m.message||"")})
@@ -3981,6 +4403,8 @@ function renderMessages(){
     });
   }
   timeline($("msgs")); timeline($("roommsgs")); timeline($("livemsgs"));
+  var stream=$("roommsgs")&&$("roommsgs").parentNode;
+  if(stream)stream.scrollTop=stream.scrollHeight;
 }
 async function sendChat(text){
   var t=(text||$("chatinput").value).trim(); if(!t)return;
@@ -5490,8 +5914,7 @@ function roomSettingsPanel(rm){
     });
     s.value=value; return s;
   }
-  var modeSel=select([["singing","Singing mode"],["chat","Chat Mode · singing stays open"],
-    ["both","Singing + chat"]],roomMode(rm));
+  var modeSel=select([["singing","Singing · songs, no seats"],["chat","Chat · host and golden seats"]],roomFaceMode(rm));
   var accessSel=select([
     ["open","Anyone · no restrictions"],
     ["family","Family Members Only"+(roomFamily?" · "+roomFamily.name:" · link a family first"),!roomFamily],
@@ -5531,6 +5954,7 @@ function roomSettingsPanel(rm){
   var save=el("button","btn wide","◆ Save room settings");
   save.onclick=async function(){
     var access=accessSel.value, patch={};
+    if(modeSel.value!==roomFaceMode(rm)&&!await prepareModeFlip(rm,modeSel.value))return;
     patch[roomColumn(rm,["room_mode","mode"])||"type"]=modeSel.value;
     if(rm.is_official&&!isHighest(profile))access=roomAccess(rm);
     patch.is_locked=access!=="open";
@@ -5563,42 +5987,78 @@ function roomSettingsPanel(rm){
       roomMode(rm)+" mode · "+roomAccess(rm)+" door");
     toast("◆ "+rm.title+": "+roomModeLabel(rm).toLowerCase()+" · "+roomAccessLabel(rm)
       +". Rooms are never private from Official safety moderation.");
-    controlsSig=""; setDockGifts(true);
+    controlsSig="";
     renderRoomLevel(); renderSeats(); renderRoomControls(); renderRoomMode(); renderRoomChrome(); loadRooms();
   };
   wrap.appendChild(save);
-  wrap.appendChild(el("p","formnote","The same door holds in Singing Mode, Chat Mode, and the Live Room — whoever your setting lets in may enter, and ROXY's Official safety moderation always may. Every mode keeps singing, seats, queue, chat, gifts and tasks; the flip changes emphasis only."
+  wrap.appendChild(el("p","formnote","The same door holds in Singing Mode, Chat Mode, and the Live Room — whoever your setting lets in may enter, and ROXY's Official safety moderation always may. Singing is songs with no seats; Chat is the host and the golden seats; the chat, gifts and tasks stay in both."
     +(missing.length?" Still to be added in the database, so not shown as working yet: "+missing.join(", ")+".":"")));
   return wrap;
 }
+/* Flipping the room while songs are waiting asks first, in the middle
+   of the screen: the list is cleared, in the database, only on OK. */
+async function prepareModeFlip(rm,mode){
+  if(roomFaceMode(rm)===mode)return true;
+  var n=0;
+  if(currentRoom&&currentRoom.id===rm.id)n=queue.length;
+  else if(sb){
+    var q=await sb.from("song_queue").select("id").eq("room_id",rm.id);
+    n=q.data?q.data.length:0;
+  }
+  if(!n)return true;
+  var modal=$("modeflipmodal");
+  $("modefliptext").textContent="Switch to "+(mode==="chat"?"Chat":"Singing")
+    +"? The "+n+" song"+(n===1?"":"s")+" waiting Up Next will be cleared, "
+    +"and everyone will choose again when the singing comes back.";
+  modal.hidden=false;
+  var ok=await new Promise(function(resolve){
+    $("modeflipcancel").onclick=function(){ modal.hidden=true; resolve(false); };
+    $("modeflipok").onclick=function(){ modal.hidden=true; resolve(true); };
+    modal.onclick=function(e){ if(e.target===modal){ modal.hidden=true; resolve(false); } };
+  });
+  if(!ok)return false;
+  var d=await sb.from("song_queue").delete().eq("room_id",rm.id).select();
+  if(d.error){ toast("The list could not be cleared, so the room did not switch: "+d.error.message); return false; }
+  if(d.data&&d.data.length<n){
+    toast("Only the room team can clear everyone\u2019s songs, so the room did not switch");
+    if(currentRoom&&currentRoom.id===rm.id)loadRoomData();
+    return false;
+  }
+  if(currentRoom&&currentRoom.id===rm.id){ queue=[]; pickedFaceSong=null; }
+  return true;
+}
 async function flipRoomMode(rm,mode){
+  mode=mode==="chat"?"chat":"singing";
+  if(!await prepareModeFlip(rm,mode))return false;
   var patch={};
   patch[roomColumn(rm,["room_mode","mode"])||"type"]=mode;
   if("allow_singing" in rm)patch.allow_singing=true;
   var r=await sb.from("rooms").update(patch).eq("id",rm.id).select().single();
-  if(r.error){ toast("The mode could not be changed: "+r.error.message); return false; }
+  if(r.error){ toast("The room could not be switched: "+r.error.message); return false; }
   Object.assign(rm,r.data);
   if(rm.is_official)rm.title="VOCAL VIBES INTERNATIONAL OFFICIAL ROOM";
   rooms=rooms.map(function(x){return x.id===rm.id?rm:x});
   recordModeration("room_mode_"+mode,null,rm.id,rm.title);
   if(currentRoom&&currentRoom.id===rm.id){
-    setDockGifts(true);
     /* The same room flips in place: nobody leaves, and the people,
-       seats, chat, queue, tasks and gifts all stay where they are. */
+       chat, tasks and gifts all stay where they are. */
+    closeRoomSheet(); faceListSig="";
     setRoomView(mode==="chat"?"live":"party",true);
+    renderSeats(); renderQueue(); renderRoomMode(); renderRoomChrome(); renderMessages();
   }
-  toast("◆ "+rm.title+" · "+roomModeLabel(rm)
-    +" — singing, queue, chat, gifts and tasks all stay open");
+  toast(mode==="chat"?"◆ Chat · the host and the golden seats"
+    :"◆ Singing · choose a song and tap Sing");
   return true;
 }
 function modeFlipPanel(rm,after){
   var wrap=el("div");
   wrap.appendChild(el("div","voicegroup","Flip this room · Singing ⇄ Chat"));
   var seg=el("div","seg"); seg.style.marginTop="6px";
-  [["singing","Singing Mode"],["chat","Chat Mode"],["both","Both"]].forEach(function(x){
-    var b=el("button",roomMode(rm)===x[0]?"on":"",x[1]);
+  seg.style.gridTemplateColumns="1fr 1fr";
+  [["singing","Singing"],["chat","Chat"]].forEach(function(x){
+    var b=el("button",roomFaceMode(rm)===x[0]?"on":"",x[1]); b.type="button";
     b.onclick=async function(){
-      if(roomMode(rm)===x[0])return;
+      if(roomFaceMode(rm)===x[0])return;
       b.disabled=true;
       if(await flipRoomMode(rm,x[0])&&after)after();
       b.disabled=false;
@@ -5606,7 +6066,7 @@ function modeFlipPanel(rm,after){
     seg.appendChild(b);
   });
   wrap.appendChild(seg);
-  wrap.appendChild(el("p","formnote","The owner or co-owner flips this same room between Singing and Chat whenever they like. Nobody leaves and no second room is made — the same people, seats, chat, queue, tasks, and gifts stay. Chat puts conversation first, Singing puts the stage first, and Both gives them equal shine."));
+  wrap.appendChild(el("p","formnote","The owner or co-owner flips this same room between Singing and Chat whenever they like. Nobody leaves and no second room is made. Singing has no seats — songs to choose, Up Next, and the chat below. Chat has the host and the golden numbered seats. If songs are waiting, you are asked first, because switching clears the list."));
   return wrap;
 }
 /* Who comes up is the room team's call: owner, co-owners, admins and
@@ -5780,7 +6240,7 @@ function renderRoomControls(){
   var f=el("div","frame");
   f.appendChild(el("p","formnote",isHighest(profile)?"ROXY, Highest Official: you may do anything with every room — stealth, flip the mode, lock or unlock, mute, kick, ban, close or delete, change the owner or host, and adjust level and XP in Admin."
     :canAdmin(profile)?"ROXY and the Official Team may act in every room."
-    :"Keep this room kind: flip Singing Mode, Chat Mode, or Both at once, mute a seat, remove a singer, remove chat or a queued song with ✕, or ban a singer from this room."));
+    :"Keep this room kind: flip Singing and Chat, mute a seat, remove a singer, remove chat or a queued song with ✕, or ban a singer from this room."));
   f.appendChild(modeFlipPanel(rm,function(){ controlsSig=""; renderRoomLevel(); renderSeats(); renderRoomControls(); renderRoomMode(); }));
   if(rm.is_official&&isHighest(profile))f.appendChild(officialEventPanel(rm));
   var sel=document.createElement("select"); singerOptions(sel); f.appendChild(sel);
@@ -5904,8 +6364,9 @@ function renderCreateRoom(){
     ob.onclick=async function(){
       await openRoom(off);
       /* Her events and her door are in Room Controls: open them for her. */
-      if(currentRoom&&currentRoom.id===off.id&&!$("roomdetail").hidden)
-        $("roomcontrols").hidden=false;
+      if(currentRoom&&currentRoom.id===off.id&&!$("roomdetail").hidden){
+        $("roomcontrols").hidden=false; renderRoomControls(); scrollToId("roomcontrols");
+      }
     };
     box.appendChild(ob);
     return;
@@ -6607,6 +7068,18 @@ async function checkReceivedGifts(){
 }
 function renderRoomTaskBoxes(){
   var box=$("roomtaskboxes"); if(!box||!currentRoom)return; box.innerHTML="";
+  var strip=$("roomtaskstrip");
+  if(strip){
+    strip.innerHTML="";
+    var pts=roomTaskPoints();
+    roomTaskBoxes.forEach(function(bx){
+      var row=roomTaskRows[bx.stage], opened=!!(row&&row.claimed_at);
+      var ic=el("span","tb"+(opened?" opened":pts>=bx.target_points?" ready":""));
+      ic.innerHTML=bx.stage===3?GIFT_ICONS.royalbox:GIFT_ICONS.taskbox;
+      strip.appendChild(ic);
+    });
+    strip.appendChild(el("b",null,profile?pts.toLocaleString()+" pts":"Task boxes"));
+  }
   var rm=currentRoom, points=roomTaskPoints(), official=isOfficial(profile);
   var head=el("div","roomboxeshead");
   head.appendChild(el("div","orn","◆ ◆ ◆"));
@@ -7791,9 +8264,8 @@ function renderInbox(){
   if(pmOpenId||pmOpenUser){ renderThread(box); return; }
   renderInviteCards(box,function(){ loadPrivateMessages(true); });
   /* Message anyone: the room you are in first, then every singer. */
-  box.appendChild(el("h3",null,"Message any singer"));
+  box.appendChild(el("h3",null,"New message"));
   var f=el("div","frame");
-  f.appendChild(el("p","formnote","Choose a singer and say hello, within the door they set in Settings — everyone, followers, friends, or off. A first message to someone who does not follow you lands in their Stranger folder."));
   var search=document.createElement("input"); search.type="text";
   search.placeholder="Search by stage name…"; search.style.marginTop="10px"; f.appendChild(search);
   var sel=document.createElement("select"); sel.style.marginTop="9px"; f.appendChild(sel);
@@ -7818,7 +8290,7 @@ function renderInbox(){
     });
   }
   search.addEventListener("input",drawSingers); drawSingers();
-  var start=el("button","btn wide","◆ Open private messages");
+  var start=el("button","btn wide","◆ Message");
   start.onclick=function(){
     if(!sel.value){ toast("Choose a singer first"); return; }
     var c=pmConversations.filter(function(x){return pmOther(x)===sel.value})[0];
@@ -7831,7 +8303,7 @@ function renderInbox(){
   var known=mine.filter(function(c){return !(typeof isStranger==="function"&&isStranger(pmOther(c)))});
   var strangers=mine.filter(function(c){return typeof isStranger==="function"&&isStranger(pmOther(c))});
   box.appendChild(el("h3",null,"Inbox"+(unread?" · "+unread+" unread":"")));
-  if(!known.length)box.appendChild(el("div","empty",mine.length?"No messages from friends or singers you follow yet — new voices are in the Stranger folder below.":"No conversations yet. Choose a singer above, within the door they set in Settings."));
+  if(!known.length)box.appendChild(el("div","empty",mine.length?"No messages from friends yet.":"No conversations yet."));
   function drawConversation(c){
     var other=pmOther(c), rows=pmMessagesOf(c.id).filter(function(m){return !pmHidden(m)});
     var last=rows[rows.length-1], n=pmUnread(c);
@@ -7848,10 +8320,10 @@ function renderInbox(){
     box.appendChild(b);
   }
   known.forEach(drawConversation);
-  box.appendChild(el("h3",null,"Stranger folder"+(strangers.length?" · "+strangers.length:"")));
-  box.appendChild(el("p","formnote","Messages from singers you do not follow and are not friends with arrive here, never mixed into your Inbox. Open one only if you wish — or change who may message you in Settings."));
-  if(!strangers.length)box.appendChild(el("div","empty","The Stranger folder is empty."));
-  strangers.forEach(drawConversation);
+  if(strangers.length){
+    box.appendChild(el("h3",null,"Stranger folder · "+strangers.length));
+    strangers.forEach(drawConversation);
+  }
   var refresh=el("button","btn ghost wide","Refresh messages");
   refresh.onclick=function(){ loadPrivateMessages(true); };
   box.appendChild(refresh);
@@ -10137,7 +10609,7 @@ function renderGroupChats(){
       row.appendChild(yes); row.appendChild(no); d.appendChild(row); box.appendChild(d);
     });
   }
-  box.appendChild(el("h3",null,"Create my private group"));
+  box.appendChild(el("h3",null,"New group"));
   var f=el("div","frame");
   f.appendChild(el("label",null,"Group name"));
   var name=document.createElement("input"); name.type="text"; name.maxLength=80;
@@ -10147,7 +10619,6 @@ function renderGroupChats(){
   photo.accept="image/png,image/jpeg,image/webp,image/gif"; f.appendChild(photo);
   f.appendChild(el("label",null,"Add only these people · they accept the invite"));
   var people=singerSelect(true); people.multiple=true; f.appendChild(people);
-  f.appendChild(el("p","formnote","Nobody else can see or join this group. You are the owner; you can make admins, invite, remove and mute later."));
   var create=el("button","btn wide","◆ Create private group");
   create.onclick=async function(){
     if(!canAct("create a private group"))return;
@@ -10444,7 +10915,7 @@ function renderRoomGames(){
   renderGiftRecipients();
   box.innerHTML="";
   box.appendChild(el("h3",null,"Room Games · every mode"));
-  box.appendChild(el("p","formnote","Chat Mode, Singing Mode, Both and Live all keep singing, seats, the queue, lyrics, chat, the bottom gift tray, tasks, XP and friendship seat glow. The flip changes emphasis only. Live voice still needs the voice provider — games score only saved gifts, likes and votes."));
+  box.appendChild(el("p","formnote","Singing is songs with no seats; Chat is the host and the golden seats; the chat, gifts, tasks and XP stay in both. Live voice still needs the voice provider — games score only saved gifts, likes and votes."));
   var grid=el("div","gamegrid");
 
   /* Golden Mic Rush: our quick-turn game. */
@@ -11170,6 +11641,7 @@ window.vviSingMode="solo";
    Object.keys(langs).sort().forEach(function(L){var o=el("option",null,L);o.value=L;sel.appendChild(o)});
    sel.onchange=function(){lang=sel.value;renderLibrary()};})();
  function fold(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+ window.vviLibrary=LIB;
  window.vviSearchSongs=function(raw){
   var q=fold(String(raw||"").trim());
   var words=q.split(/\s+/).filter(Boolean);
@@ -12638,7 +13110,7 @@ async function setRoomFormat(code){
   roomFormatCache[rm.id]=code;
   recordModeration("room_format_"+code,null,rm.id,rm.title);
   if(code==="chat"&&roomMode(rm)!=="chat")await flipRoomMode(rm,"chat");
-  if(code!=="chat"&&roomMode(rm)==="chat")await flipRoomMode(rm,"both");
+  if(code!=="chat"&&roomMode(rm)==="chat")await flipRoomMode(rm,"singing");
   if(code==="games")$("roomgames").hidden=false;
   toast("◆ "+rm.title+" · "+ROOM_FORMATS[code].label+" — singing and chat stay in this same room");
   controlsSig=""; loadRoomData();
@@ -12770,8 +13242,8 @@ $("docksongs").onclick=function(){
   setTimeout(function(){ var i=$("roomsongsearch"); if(i)i.focus(); },350);
 };
 $("docktalk").onclick=function(){
-  scrollToId("roomchatblock");
-  setTimeout(function(){ var i=$("roomchatinput"); if(i)i.focus(); },350);
+  closeRoomSheet();
+  var i=$("roomchatinput"); if(i)i.focus();
 };
 
 /* Song search inside the room: any artist or title, no links, nothing
@@ -12884,6 +13356,268 @@ function peekRoomPresence(list){
 function openRoomMore(){ var d=$("roommore"); if(d)d.open=true; }
 $("dockinvite").onclick=function(){ openRoomMore(); scrollToId("invitebtn"); $("invitebtn").click(); };
 $("liveinvite").onclick=function(){ openRoomMore(); scrollToId("invitebtn"); $("invitebtn").click(); };
+
+
+/* ---------- The room face: Singing or Chat, one screen ----------
+   Singing has no seats. The banner, the songs to choose with one Add
+   button each, Up Next with one big Sing button, the welcome chat
+   where people type and gift, and one dock row. Chat is the host and
+   the golden numbered seats over the same chat and dock. Everything
+   here reads the real room, queue, presence and library; live voice
+   and licensed tracks stay honestly labelled until their providers
+   are connected, and no audio is faked. */
+var roomSongTab="recommended", pickedFaceSong=null, faceLyricsOpen=false,
+    faceListSig="", faceHistory=null, faceHistoryFor=null;
+function renderRoomBanner(rm){
+  if(!rm)return;
+  var badge=$("roomlevelbadge");
+  if(badge){ badge.textContent=roomLevel(rm); badge.setAttribute("aria-label","Room Level "+roomLevel(rm)); }
+  var rd=$("roomdesc"); if(!rd)return; rd.innerHTML="";
+  rd.appendChild(document.createTextNode("ID:"+roomShortId(rm)+" · "));
+  var host=roomHostProfile(rm);
+  if(host)rd.appendChild(nameNode(host.id,rm.is_official?"ROXY":(rm.owner_name||rm.host_name||"Host"),true));
+  else rd.appendChild(document.createTextNode(rm.is_official?"ROXY":(rm.owner_name||rm.host_name||"VOCAL VIBES INTERNATIONAL")));
+  var here=$("roomlisteners");
+  if(here){
+    var n=roomViewers!=null?roomViewers:"—";
+    here.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg>';
+    here.appendChild(document.createTextNode(String(n)));
+    here.setAttribute("aria-label",n+" people in this room");
+  }
+  var pills=$("roompills"); if(!pills)return; pills.innerHTML="";
+  var req=roomRequired(rm), xp=roomLevelXp(rm);
+  var pct=roomLevel(rm)>=20?100:Math.min(100,Math.round(100*xp/Math.max(1,req)));
+  var xpp=el("span","rpill xp");
+  xpp.style.background="linear-gradient(90deg,rgba(201,162,75,.55) "+pct+"%,rgba(4,7,6,.82) "+pct+"%)";
+  xpp.appendChild(el("b",null,"LV "+roomLevel(rm)));
+  xpp.appendChild(document.createTextNode(xp.toLocaleString()+"/"+req.toLocaleString()+" ›"));
+  xpp.title=roomXpLine(rm);
+  pills.appendChild(xpp);
+  var coins=el("span","rpill");
+  coins.appendChild(el("span","dia","◆"));
+  coins.appendChild(el("b",null,profile?(profile.coins||0).toLocaleString():stageGiftCoins().toLocaleString()));
+  coins.appendChild(document.createTextNode(profile?"coins ›":"gift coins today"));
+  pills.appendChild(coins);
+  var tag=el("span","rpill tag",(rm.tag||roomAccessLabel(rm))+" ›");
+  tag.title=roomAccessLabel(rm)+(rm.tag?" · "+rm.tag:"");
+  pills.appendChild(tag);
+}
+function facePicks(recent){
+  var lib=window.vviLibrary||[], seen={}, out=[];
+  lib.forEach(function(x){
+    if(recent&&x[3]!=="Recent")return;
+    if(seen[x[1]])return;
+    seen[x[1]]=1; out.push(x);
+  });
+  return out;
+}
+async function loadFaceHistory(){
+  if(!profile||!sb){ faceHistory=[]; return; }
+  if(faceHistoryFor===profile.id&&faceHistory)return;
+  faceHistoryFor=profile.id; faceHistory=null;
+  var r=await sb.from("recordings").select("title,created_at")
+    .eq("user_id",profile.id).order("created_at",{ascending:false}).limit(80);
+  var seen={}, out=[];
+  (r.data||[]).forEach(function(x){
+    var t=String(x.title||"");
+    if(t.indexOf("VVI-DUET-PART|")===0)return;
+    t=t.replace(/^VVI-(DRAFT|SAVED)\|/,"").trim();
+    if(!t||seen[t.toLowerCase()])return;
+    seen[t.toLowerCase()]=1; out.push(t);
+  });
+  faceHistory=out; faceListSig=""; renderRoomFace();
+}
+function faceRow(title,artist,genre,pickTitle){
+  var picked=pickedFaceSong&&pickedFaceSong.title===pickTitle;
+  var mine=profile&&queue.filter(function(q){
+    return q.user_id===profile.id&&String(q.title).indexOf(pickTitle)===0; }).length;
+  var d=el("div","facerow"+(picked?" picked":""));
+  d.appendChild(el("span","fnote","♪"));
+  var mid=el("div","fmid");
+  mid.appendChild(el("b",null,title));
+  if(artist)mid.appendChild(el("span",null,artist));
+  d.appendChild(mid);
+  var b=el("button","fadd",mine?"Up Next":picked?"Chosen":"Add"); b.type="button";
+  b.disabled=!!mine;
+  b.setAttribute("aria-label","Add "+pickTitle+" to Up Next");
+  b.onclick=function(){
+    if(!needProfile("sing"))return;
+    if(roomQueueLocked(currentRoom)&&!canModerateRoom()){
+      toast("The host has locked the song list in "+currentRoom.title); return; }
+    pickedFaceSong={title:pickTitle,genre:genre||null};
+    faceListSig=""; renderRoomFace();
+  };
+  d.appendChild(b);
+  return d;
+}
+function renderFaceList(){
+  var box=$("roomfacelist"); if(!box||!currentRoom)return;
+  var search=($("roomfacesearch")&&$("roomfacesearch").value.trim())||"";
+  var sig=[currentRoom.id,roomSongTab,search,pickedFaceSong?pickedFaceSong.title:"",
+    queue.map(function(q){return q.id}).join(","),profile?profile.id:"",
+    faceHistory?faceHistory.length:"-",window.vviLibrary?"lib":""].join("|");
+  if(sig===faceListSig)return;
+  faceListSig=sig; box.innerHTML=""; box.scrollTop=0;
+  document.querySelectorAll("[data-songtab]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.songtab===roomSongTab&&!search);
+    b.setAttribute("aria-selected",String(b.dataset.songtab===roomSongTab&&!search));
+  });
+  if(search){
+    var rows=typeof window.vviSearchSongs==="function"?window.vviSearchSongs(search):[];
+    rows.slice(0,30).forEach(function(x){ box.appendChild(faceRow(x[0],x[1],x[2],x[0]+" — "+x[1])); });
+    box.appendChild(faceRow(search,rows.length?"Any song you want to sing":"Not in the list yet — you may still sing it",null,search));
+    return;
+  }
+  if(roomSongTab==="tuner"){
+    var t=el("div","tunercard");
+    t.appendChild(el("div","d","◆ ◆ ◆"));
+    t.appendChild(el("b",null,"Your voice"));
+    t.appendChild(el("p",null,"Set your microphone, echo and tone before you sing, with headphones or without. Live voice is not connected yet, so nobody can hear room singing until the voice provider is added — your settings and your own recordings are real now."));
+    var v=el("button","btn","◆ Voice settings"); v.type="button";
+    v.onclick=function(){ $("roomvoicesettings").hidden=false; renderVoiceSettings(); scrollToId("roomvoicesettings"); };
+    t.appendChild(v);
+    var rec=el("button","btn ghost wide","Record a take on my device"); rec.type="button";
+    rec.onclick=function(){ go("record"); };
+    t.appendChild(rec);
+    box.appendChild(t);
+    return;
+  }
+  if(roomSongTab==="history"){
+    if(!profile){
+      box.appendChild(el("div","faceempty","◆\nLog in with your 21+ account and the songs you record will wait here."));
+      box.firstChild.style.whiteSpace="pre-line"; return;
+    }
+    if(!faceHistory){ box.appendChild(el("div","faceempty","Loading your songs…")); loadFaceHistory(); return; }
+    if(!faceHistory.length){
+      var e=el("div","faceempty"); e.appendChild(el("span","d","◆"));
+      e.appendChild(document.createTextNode("No songs yet. Sing one, keep your take, and it will wait here for next time."));
+      box.appendChild(e); return;
+    }
+    faceHistory.slice(0,40).forEach(function(t){ box.appendChild(faceRow(t,"Your song",null,t)); });
+    return;
+  }
+  facePicks(roomSongTab==="hot").slice(0,44).forEach(function(x){
+    box.appendChild(faceRow(x[0],x[1],x[2],x[0]+" — "+x[1]));
+  });
+}
+function renderFaceNow(){
+  var box=$("roomnow"); if(!box)return; box.innerHTML="";
+  if(!currentRoom||!queue.length)return;
+  var q=queue[0];
+  var b=el("button","nowstrip"); b.type="button";
+  b.setAttribute("aria-label","Now singing. Tap for the lyrics frame.");
+  b.appendChild(avatarBox(profilesById[q.user_id],q.added_by_name,"small"));
+  var mid=el("div","nowmid");
+  mid.appendChild(el("b",null,"♪ "+(typeof cleanSongTitle==="function"?cleanSongTitle(q.title):q.title)));
+  var who=el("span");
+  who.appendChild(document.createTextNode("Now singing · "));
+  who.appendChild(nameNode(q.user_id,q.added_by_name,true));
+  if(profile&&q.user_id===profile.id)who.appendChild(document.createTextNode(" · you"));
+  mid.appendChild(who); b.appendChild(mid);
+  var time=el("span","nowtime","00:00"); time.id="facetime"; b.appendChild(time);
+  b.onclick=function(){ faceLyricsOpen=!faceLyricsOpen; renderFaceNow(); };
+  box.appendChild(b);
+  if(faceLyricsOpen){
+    var lyr=el("div","facelyrics");
+    lyr.textContent=(typeof sessionLyrics!=="undefined"&&sessionLyrics)
+      ||"Lyrics roll here when the licensed catalogue is connected.\nLyrics you wrote, or are licensed to use, roll here now — add them from Sing.";
+    box.appendChild(lyr);
+  }
+  tickFaceTime();
+}
+function tickFaceTime(){
+  var t=$("facetime"); if(!t||!queue.length||!queue[0].created_at)return;
+  var sec=Math.max(0,Math.floor((Date.now()-new Date(queue[0].created_at).getTime())/1000));
+  t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+}
+setInterval(tickFaceTime,1000);
+function renderQueueBar(){
+  var box=$("roomqueue"); if(!box||!currentRoom)return; box.innerHTML="";
+  var rm=currentRoom, bar=el("div","queuebar");
+  var host=roomHostProfile(rm);
+  var hw=el("div","qhost");
+  hw.appendChild(avatarBox(host,rm.is_official?"ROXY":(rm.owner_name||rm.host_name||"Host"),"small"));
+  hw.appendChild(el("span","hosttag","Host"));
+  bar.appendChild(hw);
+  var mid=el("button","qmid"); mid.type="button";
+  mid.setAttribute("aria-label","See everyone Up Next");
+  if(pickedFaceSong){
+    mid.appendChild(el("b",null,"♪ "+pickedFaceSong.title));
+    mid.appendChild(el("span",null,"Solo, or a duet with a partner?"));
+  }else{
+    var h=el("b");
+    h.appendChild(document.createTextNode("Up Next ("+queue.length+") "));
+    h.appendChild(el("span","chev","›"));
+    mid.appendChild(h);
+    mid.appendChild(el("span",null,queue.length
+      ?(typeof cleanSongTitle==="function"?cleanSongTitle(queue[0].title):queue[0].title)
+        +" · "+(queue[0].added_by_name||"Singer")
+      :"Come and choose a song."));
+  }
+  mid.onclick=function(){ openRoomSheet("Songs · Up Next",["roomsongsblock"]); };
+  bar.appendChild(mid);
+  if(pickedFaceSong){
+    var choice=el("div","qchoice");
+    [["solo","Solo","bigsing"],["duet","Duet","duetbtn"]].forEach(function(x){
+      var b=el("button",x[2],x[1]); b.type="button";
+      b.onclick=function(){
+        $("songtitle").value=pickedFaceSong.title;
+        if(pickedFaceSong.genre)style=pickedFaceSong.genre;
+        if($("selectedsong"))$("selectedsong").textContent="♪ "+pickedFaceSong.title;
+        addSong(x[0]);
+      };
+      choice.appendChild(b);
+    });
+    var clear=el("button","qclear","✕"); clear.type="button";
+    clear.setAttribute("aria-label","Choose a different song");
+    clear.onclick=function(){ pickedFaceSong=null; faceListSig=""; renderRoomFace(); };
+    choice.appendChild(clear);
+    bar.appendChild(choice);
+  }else if(queue.length&&profile&&queue[0].user_id===profile.id){
+    var fin=el("button","bigsing","Finish"); fin.type="button";
+    fin.setAttribute("aria-label","Finish my song and get my experience points");
+    fin.onclick=function(){ finishCurrentSong(queue[0],fin); };
+    bar.appendChild(fin);
+  }else{
+    var sing=el("button","bigsing","Sing"); sing.type="button";
+    sing.onclick=function(){
+      if(!needProfile("sing"))return;
+      var i=$("roomfacesearch"); if(i)i.focus();
+      toast("♪ Tap Add on your song, then Solo or Duet");
+    };
+    bar.appendChild(sing);
+  }
+  box.appendChild(bar);
+}
+function renderRoomFace(){
+  if(!currentRoom||!$("roomdetail"))return;
+  $("roomdetail").dataset.mode=roomFaceMode(currentRoom);
+  renderRoomBanner(currentRoom);
+  renderFaceNow(); renderFaceList(); renderQueueBar();
+}
+document.querySelectorAll("[data-songtab]").forEach(function(b){
+  b.onclick=function(){
+    roomSongTab=b.dataset.songtab;
+    if($("roomfacesearch"))$("roomfacesearch").value="";
+    faceListSig=""; renderRoomFace();
+    if(roomSongTab==="history")loadFaceHistory();
+  };
+});
+if($("roomfacesearch"))$("roomfacesearch").addEventListener("input",function(){
+  faceListSig=""; renderFaceList();
+});
+/* The dock: type, mic, people, menu, gift -- everything else opens
+   over the room and closes back to this same screen. */
+if($("dockmicbtn"))$("dockmicbtn").onclick=function(){
+  $("roomvoicesettings").hidden=false; renderVoiceSettings();
+  scrollToId("roomvoicesettings");
+};
+function openRoomPeople(){ renderRoomFlow(); scrollToId("roomflow"); }
+if($("dockpeople"))$("dockpeople").onclick=openRoomPeople;
+if($("roomlisteners"))$("roomlisteners").onclick=openRoomPeople;
+if($("roominvitebtn"))$("roominvitebtn").onclick=function(){
+  openRoomMore(); scrollToId("invitebtn"); $("invitebtn").click();
+};
 
 /* ---------- Start ---------- */
 renderProfile(); renderSeats(); renderQueue(); renderMessages();
