@@ -1,0 +1,67 @@
+name: Fix thumbnail tags
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-thumbnail2.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update thumbnail tags in index.html head
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8', errors='surrogateescape')
+          orig_len = len(s)
+          m = re.search(r'</head>', s, flags=re.I)
+          assert m, 'no closing head tag'
+          head, rest = s[:m.start()], s[m.start():]
+          print('HEAD META/LINK TAGS BEFORE:')
+          for t in re.findall(r'<(?:meta|link)\b[^>]*>', head, flags=re.I):
+              print(t[:300])
+          patterns = [
+              r'<meta\b[^>]*(?:property|name)\s*=\s*["\']?(?:og:image(?::[a-z_]+)?|twitter:image(?::[a-z_]+)?|twitter:card)["\']?(?=[\s/>])[^>]*>\s*',
+              r'<link\b[^>]*rel\s*=\s*["\']?(?:icon|shortcut icon|apple-touch-icon|mask-icon)["\']?(?=[\s/>])[^>]*>\s*',
+          ]
+          removed = 0
+          for pat in patterns:
+              head, n = re.subn(pat, '', head, flags=re.I)
+              removed += n
+          tags = (
+              '<meta property="og:image" content="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/thumbnail.jpg">\n'
+              '<meta name="twitter:card" content="summary_large_image">\n'
+              '<meta name="twitter:image" content="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/thumbnail.jpg">\n'
+              '<link rel="icon" type="image/png" href="app-icon.png">\n'
+              '<link rel="apple-touch-icon" href="app-icon.png">\n'
+          )
+          head = head + tags
+          checks = [
+              r'<meta\b[^>]*property=["\']og:image["\']',
+              r'<meta\b[^>]*name=["\']twitter:card["\']',
+              r'<meta\b[^>]*name=["\']twitter:image["\']',
+              r'<link\b[^>]*rel=["\']icon["\']',
+              r'<link\b[^>]*rel=["\']apple-touch-icon["\']',
+          ]
+          for c in checks:
+              found = len(re.findall(c, head, flags=re.I))
+              assert found == 1, (c, found)
+          s = head + rest
+          assert abs(len(s) - orig_len) < 5000, (orig_len, len(s))
+          p.write_text(s, encoding='utf-8', errors='surrogateescape')
+          print(f'removed={removed} orig={orig_len} new={len(s)}')
+          print('HEAD META/LINK TAGS AFTER:')
+          for t in re.findall(r'<(?:meta|link)\b[^>]*>', head, flags=re.I):
+              print(t[:300])
+          PY
+          rm -f .github/workflows/fix-thumbnail.yml .github/workflows/fix-thumbnail2.yml
+      - name: Commit thumbnail tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/fix-thumbnail.yml .github/workflows/fix-thumbnail2.yml
+          git commit -m "Add VOCAL VIBES INTERNATIONAL thumbnail and icon tags"
+          git push
