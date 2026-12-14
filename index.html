@@ -1839,6 +1839,36 @@ body.vvi-keyboard .bottom{display:none}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* VIP GOLD is ROXY's alone, above VIP 17. Singer VIP is emerald;
+   the bright gold VIP tag can only ever be hers. */
+.vip{background:linear-gradient(180deg,#1d5c46,#07231c);color:#c9f5df;border-color:#35b985}
+.vip.vipgold{background:linear-gradient(180deg,#fff8d6,#efd58e 30%,#c9a24b 62%,#8a6a24);color:#171106;border-color:#fff3c4;box-shadow:0 0 0 1px rgba(138,106,36,.95),0 0 16px rgba(239,213,142,.65);letter-spacing:1.4px;white-space:nowrap}
+.vip.royaltag{background:linear-gradient(180deg,#f7e6b2,#c9a24b 58%,#8a6a24);color:#171106;border-color:#efd58e}
+.wallet b.vipgoldvalue{color:#efd58e;font-size:13.5px;letter-spacing:.4px}
+.task.vipgoldcard{border-color:#efd58e;background:radial-gradient(260px 120px at 50% 0%,rgba(239,213,142,.24),transparent 72%),var(--panel);box-shadow:0 0 26px rgba(239,213,142,.16)}
+/* The music player: original tracks, your own track, or a licensed
+   track when one is really connected. Compact enough for the
+   one-screen singing room, with real play, pause, seek and volume. */
+.vvitrackcard{width:100%;text-align:left;border:1px solid rgba(239,213,142,.6);background:rgba(3,8,10,.93);border-radius:14px;padding:10px 12px;margin-top:8px}
+.vvitrackcard.room{padding:8px 10px;margin-top:6px;flex:0 0 auto}
+.vvitrackhead{display:flex;gap:10px;align-items:baseline}
+.vvitrackhead b{flex:1;min-width:0;color:#fff3c4;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vvitracktime{color:#9fe8c9;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vvitracknote{color:#e6dec4;font-size:11.5px;line-height:1.38;margin-top:3px}
+.vvitrackprogress{width:100%;height:28px;accent-color:#efd58e;margin:1px 0 0;padding:0}
+.vvitrackrow{display:flex;gap:7px;align-items:center;min-width:0}
+.vvitrackplay{flex:0 0 auto;min-height:40px;border-radius:999px;border:1px solid #f7e6b2;background:linear-gradient(180deg,#fff3c4,#efd58e 34%,#c9a24b 68%,#9a7628);color:#171106;font-weight:700;font-size:13.5px;padding:8px 16px;box-shadow:0 6px 18px rgba(201,162,75,.35)}
+.vvitrackplay:disabled{opacity:.5;box-shadow:none}
+.vvitrackrow select{flex:1;min-width:0;width:auto;padding:8px 10px;font-size:16px;border-radius:999px;background:#040b08;color:#f7f2df}
+.vvitrackrow2{margin-top:3px}
+.vvitrackvolume{display:flex;align-items:center;gap:7px;flex:1;min-width:0;margin:0;color:#ffe9a8;font-family:Jost,system-ui,sans-serif;font-size:12.5px;letter-spacing:0;text-transform:none}
+.vvitrackvolume input{flex:1;min-width:56px;width:auto;accent-color:#c9a24b;height:32px}
+.vvitracksmall{flex:0 0 auto;min-height:36px;border:1px solid rgba(239,213,142,.65);background:rgba(7,35,28,.85);color:#fff3c4;border-radius:999px;font-size:12px;padding:7px 11px}
+.vvitrackrights{display:flex;gap:8px;align-items:flex-start;margin:7px 0 0;color:#f7f2df;font-family:Jost,system-ui,sans-serif;font-size:12.5px;letter-spacing:0;text-transform:none;line-height:1.35}
+.vvitrackrights input{width:20px;height:20px;flex:0 0 20px;accent-color:#c9a24b;margin:0}
+#singtrackbox{margin-top:12px}
+@media(max-height:720px){.vvitrackcard.room .vvitracknote{font-size:11px;line-height:1.3}.vvitrackprogress{height:24px}.vvitrackplay{min-height:38px;padding:7px 14px}.vvitrackvolume input{height:28px}}
 </style>
 </head>
 <body class="vvi-locked">
@@ -1981,7 +2011,7 @@ body.vvi-keyboard .bottom{display:none}
           </div>
           <input type="text" id="roomfacesearch" placeholder="Search any artist or song…" autocomplete="off" aria-label="Search any artist or song">
           <div id="roomfacelist"></div>
-          <p class="facenote">Wired headphones are best. Licensed tracks and lyrics are still coming.</p>
+          <p class="facenote">Wired headphones are best. Original backing tracks and your own track play now; licensed famous-song tracks are still coming.</p>
         </div>
         <div id="roomqueue"></div>
 
@@ -2050,7 +2080,7 @@ body.vvi-keyboard .bottom{display:none}
               <div class="picked" id="roomsongpicked"></div>
               <div class="row"><button class="btn" id="roomsolo" type="button">Solo</button><button class="btn ghost" id="roomduet" type="button">Duet</button></div>
             </div>
-            <p class="formnote">Tap the song, then Solo or Duet. No links, nothing to copy and paste. Licensed backing tracks are not connected yet, so no audio is faked.</p>
+            <p class="formnote">Tap the song, then Solo or Duet. No links, nothing to copy and paste. Licensed famous-song tracks are not connected yet — in the room, an original backing track or your own track really plays. No audio is faked.</p>
           </div>
           <h3>Up Next</h3>
           <div id="roomsheetqueue"></div>
@@ -2121,6 +2151,7 @@ body.vvi-keyboard .bottom{display:none}
   <section class="screen" id="songs">
     <div class="head"><h2>Sing</h2><p>Search any artist or song. Tap it, then Solo or Duet.</p></div>
 <div class="seg"><button class="on" data-go="songs">Songs</button><button class="" data-go="record">Record</button><button class="" data-go="duets">Duets</button></div>
+    <div id="singtrackbox"></div>
     <div class="roomlabel" id="songroom"></div>
     <input class="searchpill" type="text" id="libsearch" placeholder="Adele, Salsa, Korean, Broadway…" autocomplete="off" aria-label="Search artist, song, genre or language" style="margin-top:12px">
     <details class="filters"><summary>Genre · era · language</summary>
@@ -2132,7 +2163,7 @@ body.vvi-keyboard .bottom{display:none}
     </details>
     <div id="libcount" aria-live="polite" style="margin-top:12px"></div>
     <div id="songlibrary"></div>
-    <p class="formnote"><b>Licensed backing tracks are not connected yet.</b> Your song, queue place, comments and gifts are real in the room, and you can record with a track you own or are licensed to use. No copied audio and no fake playback.</p>
+    <p class="formnote"><b>Licensed famous-song tracks are not connected yet.</b> The original VOCAL VIBES INTERNATIONAL backing tracks above really play, and so does an MP3 or M4A track you own or have the rights to use. Your song, queue place, comments and gifts are real in the room. No copied audio and no fake playback.</p>
     <div class="frame" id="songchoice">
       <h3 style="margin-top:2px;text-align:center">Your song</h3>
       <div class="selectedsong" id="selectedsong">Tap a song above</div>
@@ -2148,7 +2179,7 @@ body.vvi-keyboard .bottom{display:none}
     <div id="queuebox"></div>
     <div id="songfavorites"></div>
     <details class="filters"><summary>My lyrics for this turn</summary>
-      <p class="formnote">Lyrics you wrote, or licensed lyrics provided to you. They stay on this device for this session and roll in the centre of the room stage. A licensed lyrics catalogue is not connected yet.</p>
+      <p class="formnote">Lyrics you wrote, or licensed lyrics provided to you. Timed .lrc lines like [00:12.00] light up in sync with a real track — use the Lyrics .lrc button in the music player, or paste them here. They stay on this device for this session. A licensed lyrics catalogue is not connected yet, and lyrics are never invented.</p>
       <label for="lyricsin">Lyrics I have the right to use</label>
       <textarea id="lyricsin" placeholder="Your own or licensed lyrics…"></textarea>
       <button class="btn wide" id="savesessionlyrics">◆ Put these lyrics on my stage</button>
@@ -2247,7 +2278,7 @@ body.vvi-keyboard .bottom{display:none}
       <button data-go="settings"><b>Settings</b><span>Privacy, messages, notifications, language, and your account.</span></button>
       <button data-go="report"><b>Safety</b><span>Report or block a singer, room, family, or song.</span></button>
     </div>
-    <p class="note"><b>ROXY alone is Highest Official.</b> Her gold OFFICIAL tag and pendant, Ghost Mode, Official Room events and restrictions, free Official tasks, gifts and coins, Official Staff assignment, ban and delete controls stay hers alone.</p>
+    <p class="note"><b>ROXY alone is Highest Official.</b> Her gold OFFICIAL tag and pendant, ♛ VIP GOLD above VIP 17, Ghost Mode, Official Room events and restrictions, free Official tasks, gifts and coins, Official Staff assignment, ban and delete controls stay hers alone.</p>
   </section>
 
   <!-- PROFILE -->
@@ -2439,7 +2470,7 @@ body.vvi-keyboard .bottom{display:none}
     <div class="rule">◆</div>
     <div id="rewardwallet"></div>
     <div id="vipprogress"></div>
-    <p class="note" id="vipnote">VIP levels 1 to 17 — sing, chat, finish tasks, and level up.</p>
+    <p class="note" id="vipnote">VIP 1 to VIP 17 for singers — sing, chat, finish tasks, and level up. Above them all, ♛ VIP GOLD is ROXY's alone.</p>
     <nav class="subnav" aria-label="Gifts and rewards sections">
       <button type="button" id="rankingsbtn">Rankings</button>
       <button type="button" id="tasksbtn">Tasks &amp; boxes</button>
@@ -2639,7 +2670,7 @@ body.vvi-keyboard .bottom{display:none}
       <li><b>No guarantee of continued access.</b> An account, a room, a level, VIP status, and every feature may be changed, paused, or ended. Being banned or suspended for misconduct does not create a refund, a payout, or a right to keep using the app.</li>
       <li><b>Your conduct is your responsibility.</b> You accept responsibility for your own conduct, words, recordings, content, invites, gifts, and disputes, inside and outside the app. If another singer misbehaves, use the Report and Block tools inside the app; the owner may review reports and act on safety, but she is not a party to personal disputes between users.</li>
       <li>Virtual gold coins, diamonds, boxes, gifts, and VIP status have no cash value, cannot be exchanged for money, and are not redeemable, unless the owner states otherwise in writing. The ten daily tasks pay exactly 50 free gold coins a day in total, each task once per day: Daily Check-In 5, Sing One Song 5, Chat With Friends 2, Invite a Friend 25, Join a Duet 5, Record Your Voice 3, Visit Official Room 2, Send a Gift 1, Follow a Singer 1, and Like a Recording 1. The Weekly Streak Bonus is 100 gold coins once a week, separate from the 50 a day. Free task gold coins are the same gold coins as recharge gold coins, for gifts, games, boxes, room features, and VIP progress. Free bonus gold coins are included with each recharge pack purchase when recharge opens: Starter $0.99 is 60 gold coins + 5 free = 65 total, Singer $6.99 is 420 + 25 free = 445 total, Vocal $9.99 is 600 + 50 free = 650 total, Diamond $19.99 is 1,200 + 75 free = 1,275 total, and Royal $49.99 is 3,000 + 200 free = 3,200 total. The exact gold-coin range inside each Bronze, Silver, Gold, Diamond, and Official reward box is shown on that box. Room task box gold-coin prizes are Task 1: 10–40, Task 2: 25–100, and Task 3 Royal Box: 50–250, when gold coins are the prize drawn. Each recharge also includes one free spin of the Recharge Gift Wheel, separate from the bonus gold coins; wheel prizes are virtual gifts or gold coins for use inside the app only, the odds are shown on the wheel, and a spin is never sold on its own. Room task boxes fill with daily points in each room and open free at their targets; their weighted odds are shown on each box, points and boxes reset each day, prizes are virtual gold coins or gifts for use inside the app only, and no box is ever sold.</li>
-      <li><b>Separate balances, with receipts.</b> Gold coins, gifts received, gift diamonds, bonus diamonds from tasks and boxes, points and rankings, host rewards, agency rewards, family activity, and room targets are kept in separate columns under My Balances &amp; Receipts, each with its own receipts, and one never quietly becomes another. Only gold coins a sender really paid for gifts to you make gift diamonds — every 10 paid gold coins = 1 diamond, pending until the daily 8:00 PM Eastern settlement, and 1 available diamond = 5 gold coins, minimum 10. Bonus diamonds, points, rankings, family activity, and room points are not income, do not convert to coins or money, and have no cash value. Room activity opens boxes and levels rooms; it is never a wage. <b>VIP stands alone:</b> VIP levels bring pendants, entrances, and shine only — never authority over singers, never an Official tag, and never a diamond salary. Host and agency rewards exist only under an agreement the owner herself makes and records in the app, at the amounts she records; no schedule, target, title, or activity by itself promises a reward, and the owner may end a host or agency place at any time.</li>
+      <li><b>Separate balances, with receipts.</b> Gold coins, gifts received, gift diamonds, bonus diamonds from tasks and boxes, points and rankings, host rewards, agency rewards, family activity, and room targets are kept in separate columns under My Balances &amp; Receipts, each with its own receipts, and one never quietly becomes another. Only gold coins a sender really paid for gifts to you make gift diamonds — every 10 paid gold coins = 1 diamond, pending until the daily 8:00 PM Eastern settlement, and 1 available diamond = 5 gold coins, minimum 10. Bonus diamonds, points, rankings, family activity, and room points are not income, do not convert to coins or money, and have no cash value. Room activity opens boxes and levels rooms; it is never a wage. <b>VIP stands alone:</b> singers may reach VIP 1 to VIP 17; above them all, VIP GOLD belongs to the Highest Official alone and can never be earned, bought, gifted, or assigned to anyone else. VIP levels bring pendants, entrances, and shine only — never authority over singers, never an Official tag, and never a diamond salary. Host and agency rewards exist only under an agreement the owner herself makes and records in the app, at the amounts she records; no schedule, target, title, or activity by itself promises a reward, and the owner may end a host or agency place at any time.</li>
       <li><b>Agencies, hosts, and team roles.</b> The owner and Highest Official is at the top and alone assigns Official Team and Admin roles, agency leaders, and host places, and alone records host and agency rewards. An agency leader may bring hosts under their own agency and set their schedules and targets; family Captains, Co-Captains, and Admins lead their own family; room owners, co-owners and co-hosts, room admins, and moderators keep their own room. No agency, family, or room title makes anyone official, gives anyone the Highest Official's privileges, or makes any room or message private from Official safety moderation.</li>
       <li>Purchases, when recharge opens, are for singers <b>21 and older only</b>. Virtual currency purchases are final, with no refunds except where required by law or by the payment provider. Chargeback abuse or payment fraud may suspend or close your account.</li>
       <li><b>Interact and meet at your own risk.</b> Like other social and dating apps, this app does not screen, supervise, or control its users. Never share personal or financial information, passwords, or verification codes, and never send money to another user.</li>
@@ -2865,7 +2896,7 @@ function renderLiveVoiceStatus(){
   document.querySelectorAll("[data-live-voice-status]").forEach(function(x){
     x.textContent=LIVE_VOICE.connected
       ?"Agora live voice is connected for this room."
-      :"When your song is up, tap Start singing: you hear your own voice in your headphones and the room hears you live, phone to phone. Wired headphones are best. Licensed backing tracks and lyrics are still coming, and no audio is faked.";
+      :"When your song is up, tap Start singing: the music plays on your phone and you hear your own voice in your headphones. Live voice is phone-to-phone WebRTC in Opus music sound, signalled through Supabase with the seats, queue, lyric timestamps, chat and gifts; a live voice provider, token server and TURN relay are not connected yet, so some networks may block room hearing. Wired headphones are best. Original backing tracks and your own track work now; licensed famous-song tracks are still coming, and no audio is faked.";
   });
 }
 renderLiveVoiceStatus();
@@ -2960,6 +2991,29 @@ function officialBadge(p,big){
   if(!isOfficial(p))return null;
   return el("span","official"+(big?" big":""),"✓ OFFICIAL");
 }
+/* VIP GOLD: the highest VIP of all, ROXY's alone. Singers climb
+   VIP 1 to VIP 17 and no higher, whatever a row may say; the profile
+   the database marks highest_official -- and only that profile --
+   is VIP GOLD, above VIP 17. It is never earned, bought, gifted,
+   assigned, or revoked, and no stage name can claim it. */
+var VVI_VIP_MAX=17;
+function vipLevelOf(p){
+  if(!p)return 0;
+  if(isHighest(p))return VVI_VIP_MAX+1;
+  var n=Math.floor(+p.vip_level||0);
+  return Math.max(0,Math.min(VVI_VIP_MAX,n));
+}
+function vipLabel(p){
+  if(isHighest(p))return "VIP GOLD";
+  var n=vipLevelOf(p); return n>=1?"VIP "+n:"";
+}
+function vipText(p,fallback){
+  var x=vipLabel(p); return x?" · "+(isHighest(p)?"♛ ":"")+x:(fallback||"");
+}
+function vipBadge(p){
+  if(isHighest(p))return el("span","vip vipgold","♛ VIP GOLD");
+  var n=vipLevelOf(p); return n>=1?el("span","vip","VIP "+n):null;
+}
 function avatarUrlOf(p){
   var u=p&&typeof p.avatar_url==="string"?p.avatar_url.trim():"";
   if(p&&(/^(flagged|hidden|removed|rejected)$/.test(p.avatar_safety_status||"")
@@ -3028,7 +3082,7 @@ function nameNode(userId,fallback,badgeOnly){
   wrap.appendChild(document.createTextNode((p&&p.stage_name)||fallback||"Singer"));
   var b=officialBadge(p); if(b)wrap.appendChild(b);
   var ft=familyTagNode(p); if(ft)wrap.appendChild(ft);
-  if(!badgeOnly&&p&&p.vip_level>=1)wrap.appendChild(el("span","vip","VIP "+p.vip_level));
+  var vb=vipBadge(p); if(vb&&(!badgeOnly||isHighest(p)))wrap.appendChild(vb);
   if(!badgeOnly&&p&&p.level>=1)wrap.appendChild(el("span","lv","LV "+p.level));
   return wrap;
 }
@@ -3660,7 +3714,8 @@ function renderVoiceSettings(force){
 function applyVoiceAudio(){
   if(window.vviLive&&vviLive.monitor)vviLive.monitor.gain.setTargetAtTime(voiceSettings.monitor_volume/100,vviLive.ctx.currentTime,.03);
   if(window.vviLive&&vviLive.input)vviLive.input.gain.setTargetAtTime(voiceSettings.mic_volume/100,vviLive.ctx.currentTime,.03);
-  document.querySelectorAll("audio").forEach(function(a){ if(!a.dataset.vvilive)a.volume=voiceSettings.music_volume/100; });
+  document.querySelectorAll("audio").forEach(function(a){ if(!a.dataset.vvilive&&a.controls)a.volume=voiceSettings.music_volume/100; });
+  if(typeof vviApplyTrackVolume==="function")vviApplyTrackVolume();
   if(!voiceAudio)return;
   var s=voiceSettings, n=voiceAudio, t=n.ctx.currentTime;
   n.input.gain.setTargetAtTime(s.mic_volume/100,t,.03);
@@ -4688,7 +4743,7 @@ function renderRoomChrome(){
   var line=el("div","stageline");
   var timer=el("div","songtimer","00:00"); timer.id="songtimer"; line.appendChild(timer);
   var turn=el("div","turnbar"); var turnFill=el("i"); turnFill.id="turnfill"; turn.appendChild(turnFill); line.appendChild(turn);
-  line.appendChild(el("span","voicenote","Licensed tracks still coming"));
+  line.appendChild(el("span","voicenote","Original + your own tracks play now"));
   d.appendChild(line);
   if(queue.length&&profile&&queue[0].user_id===profile.id){
     var fin=el("button","btn wide","◆ Finish song · get my experience points");
@@ -4867,7 +4922,7 @@ function seatCard(s){
     :locked?"Locked seat":inviteSeat?"Invite seat":"Open seat";
   b.appendChild(nm);
   b.appendChild(el("div","meta",taken
-    ?("Level "+((p&&p.level)||1)+((p&&p.vip_level>=1)?" · VIP "+p.vip_level:""))
+    ?("Level "+((p&&p.level)||1)+vipText(p))
     :closed?"The host and one singer":invited?"A singer was invited here"
     :waitingHere?"Someone is waiting for the team"
     :locked?"Tap to request":inviteSeat?"For invited singers":"Tap to sit"));
@@ -5399,6 +5454,7 @@ function renderProfile(){ updateAppGate(); if(window.renderPublicStats)renderPub
   }
   $("profilename").textContent=profile.stage_name;
   var badge=officialBadge(profile,true); if(badge)$("profileofficial").appendChild(badge);
+  var pvip=vipBadge(profile); if(pvip)$("profileofficial").appendChild(pvip);
   var ftag=familyTagNode(profile); if(ftag)$("profilefamily").appendChild(ftag);
   $("profileline").textContent=isOfficial(profile)
     ? "◆ "+(profile.official_title||(isHighest(profile)?"Highest Official":"Official"))+" of VOCAL VIBES INTERNATIONAL ◆"
@@ -5446,8 +5502,12 @@ $("officialroom").onclick=function(){
 function walletNode(){
   var w=el("div","wallet");
   [["Gold coins",profile.coins||0],["Diamonds",profile.diamonds||0],
-   ["Level",profile.level||1],["VIP",profile.vip_level>=1?profile.vip_level:"—"]].forEach(function(x){
-    var d=el("div"); d.appendChild(el("b",null,String(x[1]))); d.appendChild(el("span",null,x[0])); w.appendChild(d);
+   ["Level",profile.level||1],
+   ["VIP",isHighest(profile)?"♛ GOLD":vipLevelOf(profile)>=1?vipLevelOf(profile):"—"]
+  ].forEach(function(x){
+    var d=el("div");
+    d.appendChild(el("b",x[0]==="VIP"&&isHighest(profile)?"vipgoldvalue":null,String(x[1])));
+    d.appendChild(el("span",null,x[0])); w.appendChild(d);
   });
   return w;
 }
@@ -5574,7 +5634,7 @@ async function loadRewards(){
   if(res[0].data)allTasks=withFinalTaskCoins(res[0].data);
   if(res[1].data)allBoxes=withLoweredBoxCoins(res[1].data.slice()).sort(function(a,b){return (a.is_official_only?1:0)-(b.is_official_only?1:0)||a.cost_coins-b.cost_coins});
   if(res[2].data&&res[2].data.length){ vipLevels=res[2].data;
-    $("vipnote").textContent="VIP 1 to VIP "+vipLevels[vipLevels.length-1].level+" — "+cleanCurrency(vipLevels[0].perks)+". Level up with gold coins.";
+    $("vipnote").textContent="VIP 1 to VIP "+VVI_VIP_MAX+" for singers — "+cleanCurrency(vipLevels[0].perks)+". Level up with gold coins. Above them all, ♛ VIP GOLD is ROXY's alone — nobody else can have it.";
   }
   myTasks={}; (res[3].data||[]).forEach(function(t){myTasks[t.task_id]=t});
   renderTasks(); renderBoxes(); renderVip();
@@ -5645,18 +5705,21 @@ async function applyRewards(coins,diamonds,xp){
     var bonusErr=await addVviRow("VVI Bonus Diamonds: "+new Date().toISOString(),diamonds);
     if(bonusErr)throw bonusErr;
   }
-  var vipBefore=profile.vip_level||0;
+  var vipBefore=vipLevelOf(profile);
   var c=Math.max(0,(profile.coins||0)+coins), x=(profile.xp||0)+xp;
-  var vip=profile.vip_level||0;
-  vipLevels.forEach(function(v){ if(c>=v.required_coins)vip=Math.max(vip,v.level); });
+  /* Singers stop at VIP 17. VIP GOLD above it is ROXY's by who she
+     is, never a number coins can reach. */
+  var vip=isHighest(profile)?(profile.vip_level||0):vipLevelOf(profile);
+  if(!isHighest(profile))vipLevels.forEach(function(v){
+    if(v.level<=VVI_VIP_MAX&&c>=v.required_coins)vip=Math.max(vip,v.level); });
   var row={coins:c,xp:x,
            level:Math.max(profile.level||1,Math.floor(x/500)+1),vip_level:vip};
   var r=await sb.from("profiles").update(row).eq("id",profile.id).select().single();
   if(r.error)throw r.error;
   profile=r.data; profilesById[profile.id]=profile; renderWallets();
-  if((profile.vip_level||0)>vipBefore&&typeof roomEvent==="function"){
+  if(!isHighest(profile)&&vipLevelOf(profile)>vipBefore&&typeof roomEvent==="function"){
     var vp=equippedPendant(profile);
-    roomEvent("Higher VIP level",profile.stage_name+" reached VIP "+profile.vip_level
+    roomEvent("Higher VIP level",profile.stage_name+" reached VIP "+vipLevelOf(profile)
       +(vp&&vp.kind==="vip"?" · "+vp.name+" pendant":""),true);
     refreshAvatarViews();
   }
@@ -5758,22 +5821,33 @@ function renderPacks(){
 
 
 function renderVip(){
-  var b=$("vipprogress"); b.innerHTML=""; if(!profile||!vipLevels.length)return;
-  var top=vipLevels[vipLevels.length-1];
-  var next=vipLevels.filter(function(v){return (profile.coins||0)<v.required_coins})[0];
+  var b=$("vipprogress"); b.innerHTML=""; if(!profile)return;
+  if(isHighest(profile)){
+    var g=el("div","task vipgoldcard");
+    var gt=el("b",null,"♛ VIP GOLD · the highest VIP");
+    gt.appendChild(vipBadge(profile)); g.appendChild(gt);
+    g.appendChild(el("p",null,"Yours alone, ROXY — above VIP 17, above every singer. Nobody else can earn it, buy it, be gifted it, or be assigned it. Singers climb VIP 1 to VIP 17 and no higher; the gold VIP tag is only ever yours."));
+    b.appendChild(g); return;
+  }
+  if(!vipLevels.length)return;
+  var levels=vipLevels.filter(function(v){return v.level<=VVI_VIP_MAX});
+  if(!levels.length)return;
+  var top=levels[levels.length-1], mine=vipLevelOf(profile);
+  var next=levels.filter(function(v){return (profile.coins||0)<v.required_coins})[0];
   var d=el("div","task");
-  var t=el("b",null,profile.vip_level>=1?"VIP "+profile.vip_level+" of "+top.level:"VIP 1 to VIP "+top.level);
-  if(profile.vip_level>=1)t.appendChild(el("span","vip","VIP "+profile.vip_level));
+  var t=el("b",null,mine>=1?"VIP "+mine+" of "+top.level:"VIP 1 to VIP "+top.level);
+  var vb=vipBadge(profile); if(vb)t.appendChild(vb);
   d.appendChild(t);
   if(next){
     var bar=el("div","bar"), fill=el("i");
     fill.style.width=Math.min(100,Math.round(100*(profile.coins||0)/next.required_coins))+"%";
     bar.appendChild(fill); d.appendChild(bar);
     d.appendChild(el("p",null,(profile.coins||0).toLocaleString()+" of "+next.required_coins.toLocaleString()+" gold coins to "+next.title+" · "+cleanCurrency(next.perks)));
-  } else d.appendChild(el("p",null,"◆ Top VIP level reached · "+cleanCurrency(top.perks)));
-  d.appendChild(el("p",null,"VIP is its own honour — pendants, entrances and shine. It never brings authority over anyone, an Official tag, or a diamond salary, and it never changes what a gift is worth."));
+  } else d.appendChild(el("p",null,"◆ VIP "+top.level+", the highest singer VIP · "+cleanCurrency(top.perks)));
+  d.appendChild(el("p",null,"Above VIP 17 is ♛ VIP GOLD, ROXY's alone — nobody else can have it. VIP is its own honour — pendants, entrances and shine. It never brings authority over anyone, an Official tag, or a diamond salary, and it never changes what a gift is worth."));
   b.appendChild(d);
 }
+
 
 
 
@@ -5841,9 +5915,9 @@ function renderRankings(){
   }
   var singers=Object.keys(profilesById).map(function(k){return profilesById[k]})
     .filter(function(p){return p.stage_name})
-    .sort(function(a,b){return (b.level||1)-(a.level||1)||(b.xp||0)-(a.xp||0)||(b.vip_level||0)-(a.vip_level||0)}).slice(0,5);
+    .sort(function(a,b){return (b.level||1)-(a.level||1)||(b.xp||0)-(a.xp||0)||vipLevelOf(b)-vipLevelOf(a)}).slice(0,5);
   group("Singers",singers.map(function(p){
-    return [nameNode(p.id),"Level "+(p.level||1)+(p.xp?" · "+Number(p.xp).toLocaleString()+" XP":"")+(p.vip_level>=1?" · VIP "+p.vip_level:"")];
+    return [nameNode(p.id),"Level "+(p.level||1)+(p.xp?" · "+Number(p.xp).toLocaleString()+" XP":"")+vipText(p)];
   }),"Singer rankings will shine here as singers join and level up.");
   var roomRows=rooms.slice().sort(function(a,b){return (b.xp||0)-(a.xp||0)||roomLevel(b)-roomLevel(a)}).slice(0,5);
   group("Party rooms",roomRows.map(function(rm){
@@ -5870,14 +5944,14 @@ function renderDiscover(){
   party.forEach(function(rm,i){ box.appendChild(roomCard(rm,i)); });
   var singers=Object.keys(profilesById).map(function(k){return profilesById[k]})
     .filter(function(p){return p.stage_name})
-    .sort(function(a,b){return (b.is_official?1:0)-(a.is_official?1:0)||(b.vip_level||0)-(a.vip_level||0)||(b.level||1)-(a.level||1)}).slice(0,5);
+    .sort(function(a,b){return (b.is_official?1:0)-(a.is_official?1:0)||vipLevelOf(b)-vipLevelOf(a)||(b.level||1)-(a.level||1)}).slice(0,5);
   var sb2=$("trendingsingers"); sb2.innerHTML="";
   if(!singers.length)emptyFeed(sb2,"The first trending singers will shine here. Join free, take a seat, and sing.");
   singers.forEach(function(p){
     var d=el("div","feedrow");
     d.appendChild(fillAvatar(el("div","ava"),p,p.stage_name,"small"));
     var mid=el("div"); var b=el("b"); b.appendChild(nameNode(p.id)); mid.appendChild(b);
-    mid.appendChild(el("span",null,"Level "+(p.level||1)+(p.vip_level>=1?" · VIP "+p.vip_level:"")));
+    mid.appendChild(el("span",null,"Level "+(p.level||1)+vipText(p)));
     d.appendChild(mid);
     if(!profile||profile.id!==p.id){
       var fb=el("button","btn ghost",myFollowingIds[p.id]?"◆ Following":"Follow"); fb.style.marginLeft="auto"; fb.style.padding="8px 12px";
@@ -7502,7 +7576,7 @@ function renderAdmin(){
       var b=el("button","person"+(adminTarget&&adminTarget.id===p.id?" on":""));
       var nm=el("div"); nm.appendChild(document.createTextNode(p.stage_name));
       var badge=officialBadge(p); if(badge)nm.appendChild(badge);
-      if(p.vip_level>=1)nm.appendChild(el("span","vip","VIP "+p.vip_level));
+      var pvb=vipBadge(p); if(pvb)nm.appendChild(pvb);
       if(accountBanned(p))nm.appendChild(el("span","bantag",p.banned_until?"Suspended":"Banned"));
       b.appendChild(nm);
       b.appendChild(el("span",null,"Level "+(p.level||1)+(p.role?" · "+String(p.role).replace(/_/g," "):"")+(p.official_title?" · "+p.official_title:"")));
@@ -7562,9 +7636,9 @@ function adminDetail(box,t,team){
   box.appendChild(ah);
   var f=el("div","frame");
   f.appendChild(el("p","formnote",(t.is_official?"✓ OFFICIAL · "+(t.official_title||"Official Team"):"No official tag")
-    +" · Level "+(t.level||1)+(t.vip_level>=1?" · VIP "+t.vip_level:" · no VIP")
+    +" · Level "+(t.level||1)+vipText(t," · no VIP")
     +(accountBanned(t)?" · "+(t.banned_until?"suspended until "+new Date(t.banned_until).toLocaleString():"banned")+(t.ban_reason?" ("+t.ban_reason+")":""):" · account in good standing")));
-  if(isHighest(t)){ f.appendChild(el("p","formnote","This is ROXY, Highest Official — the only one with all the privileges of the Official. Nobody can take her tag, her role, or her account, and nobody is equal to her.")); box.appendChild(f); return; }
+  if(isHighest(t)){ f.appendChild(el("p","formnote","This is ROXY, Highest Official — the only one with all the privileges of the Official, and ♛ VIP GOLD above VIP 17, hers alone. Nobody can take her tag, her VIP GOLD, her role, or her account, and nobody is equal to her.")); box.appendChild(f); return; }
   if(!isHighest(profile)&&(t.is_official||t.is_admin||t.id===profile.id)){
     f.appendChild(el("p","formnote","Only ROXY, Highest Official, assigns Official Team and Admin roles and privileges, or changes anyone who holds them. An Admin can never promote themselves or anyone else, and is never equal to ROXY."));
     box.appendChild(f); return;
@@ -8011,7 +8085,7 @@ function renderRoomTaskBoxes(){
     d.appendChild(medal);
     var body=el("div","boxbody");
     var title=el("h4",null,bx.title);
-    if(bx.stage===3)title.appendChild(el("span","vip","ROYAL"));
+    if(bx.stage===3)title.appendChild(el("span","vip royaltag","ROYAL"));
     if(ready)title.appendChild(el("span","lv","READY"));
     body.appendChild(title);
     body.appendChild(el("div","target",bx.target_points.toLocaleString()+" POINTS · TASK "+bx.stage+" OF 3"));
@@ -8703,7 +8777,7 @@ function renderFamilyNumbers(box,f,mine){
         +" · rooms & chat "+x.rooms+" · tasks "+x.tasks));
       d.appendChild(el("p","formnote","Their own: Level "+((p&&p.level)||1)
         +((p&&p.xp)?" · "+Number(p.xp).toLocaleString()+" XP":"")
-        +((p&&p.vip_level>=1)?" · VIP "+p.vip_level:" · no VIP yet")));
+        +vipText(p," · no VIP yet")));
       box.appendChild(d);
     });
   }
@@ -9698,7 +9772,7 @@ var PENDANTS=[
  {id:"vip12",name:"VIP 12 · Amethyst Royal",plaque:"VIP 12",kind:"vip",vip:12,tier:4,crown:true,laurel:true,c1:"#f0c6ff",c2:"#8a2be2",gem:"#ff5fa2",
   desc:"Royal wings, crown and laurel, with two travelling light trails."},
  {id:"vip17",name:"VIP 17 · Diamond Majesty",plaque:"VIP 17",kind:"vip",vip:17,tier:5,crown:true,laurel:true,c1:"#ffffff",c2:"#c9a24b",gem:"#eaf7ff",
-  desc:"The top of VIP: the grandest wings and diamonds all the way around."},
+  desc:"The highest singer VIP: the grandest wings and diamonds all the way around. Above it, VIP GOLD is ROXY's alone."},
  {id:"friend3",name:"Friendship · Emerald Link",plaque:"◆ FRIENDS ◆",kind:"friendship",tier:3,c1:"#9df0c8",c2:"#35b985",gem:"#5fe3c0",
   desc:"Gifted by the app itself at Friendship Level 3, with the Velvet Gift Cabinet."},
  {id:"friend6",name:"Friendship · Golden Crown",plaque:"◆ FRIENDS 6 ◆",kind:"friendship",tier:4,crown:true,laurel:true,c1:"#ffe3ec",c2:"#c9a24b",gem:"#ff7eb0",
@@ -9852,7 +9926,7 @@ function derivedPendantIds(p){
   var out=[];
   if(isHighest(p))out.push("official");
   if(isOfficialStaff(p))out.push("official_staff");
-  PENDANTS.forEach(function(x){ if(x.kind==="vip"&&(p.vip_level||0)>=x.vip)out.push(x.id); });
+  PENDANTS.forEach(function(x){ if(x.kind==="vip"&&vipLevelOf(p)>=x.vip)out.push(x.id); });
   return out;
 }
 function myPendantIds(){
@@ -9883,7 +9957,7 @@ function equippedPendant(p){
   })[0];
   if(pub&&pendantById(pub.pendant_id||pub.pendant))return pendantById(pub.pendant_id||pub.pendant);
   if(isOfficialStaff(p))return pendantById("official_staff");
-  var vips=PENDANTS.filter(function(x){return x.kind==="vip"&&(p.vip_level||0)>=x.vip});
+  var vips=PENDANTS.filter(function(x){return x.kind==="vip"&&vipLevelOf(p)>=x.vip});
   return vips.length?vips[vips.length-1]:null;
 }
 async function equipPendant(pd){
@@ -10118,10 +10192,10 @@ function entranceChime(grand){
 }
 function entranceFor(p){
   if(!p)return null;
-  if(isHighest(p))return {grand:true,label:"✓ OFFICIAL",line:"ROXY, Highest Official, has entered the room."};
+  if(isHighest(p))return {grand:true,label:"✓ OFFICIAL · ♛ VIP GOLD",line:"ROXY, Highest Official · VIP GOLD, has entered the room."};
   if(isOfficialStaff(p))return {tier:3,label:"OFFICIAL STAFF",line:p.stage_name+" · Official Staff has entered."};
-  if((p.vip_level||0)>=8)return {tier:3,label:"VIP "+p.vip_level,line:p.stage_name+" · VIP "+p.vip_level+" has entered."};
-  if((p.vip_level||0)>=1)return {tier:2,label:"VIP "+p.vip_level,line:p.stage_name+" · VIP "+p.vip_level+" has entered."};
+  if(vipLevelOf(p)>=8)return {tier:3,label:"VIP "+vipLevelOf(p),line:p.stage_name+" · VIP "+vipLevelOf(p)+" has entered."};
+  if(vipLevelOf(p)>=1)return {tier:2,label:"VIP "+vipLevelOf(p),line:p.stage_name+" · VIP "+vipLevelOf(p)+" has entered."};
   if(profile&&p.id===profile.id){
     var owned=ENTRANCES.filter(function(e){return vviRow("VVI Entrance: "+e.id)});
     if(owned.length)return {tier:owned[owned.length-1].tier,label:"◆ VOCAL VIBES ◆",
@@ -10230,7 +10304,7 @@ async function loadPendants(){
     vg.appendChild(pendantCard(pd,{tag:mine.indexOf(pd.id)>-1?"◆ Yours":"VIP "+pd.vip}));
   });
   box.appendChild(vg);
-  box.appendChild(el("p","note","Recharging and VIP progress bring the prettier pendants — wider wings, crowns, laurels, more diamonds, and faster travelling light, all the way to VIP 17. A banner comes across the top of the room whenever someone reaches a higher VIP level."));
+  box.appendChild(el("p","note","Recharging and VIP progress bring the prettier pendants — wider wings, crowns, laurels, more diamonds, and faster travelling light, all the way to VIP 17, the highest singer VIP. Above it is ♛ VIP GOLD, ROXY's alone — never sold, earned, or gifted. A banner comes across the top of the room whenever someone reaches a higher VIP level."));
   box.appendChild(el("h3",null,"Friendship pendants · gifted by the app"));
   var fg=el("div","pendantgrid");
   PENDANTS.filter(function(p){return p.kind==="friendship"}).forEach(function(pd){
@@ -10634,7 +10708,7 @@ async function loadFriendship(){
     d.appendChild(avatarBox(p,p.stage_name,"small"));
     var mid=el("div","membermid");
     var nm=el("b"); nm.appendChild(nameNode(p.id,p.stage_name)); mid.appendChild(nm);
-    mid.appendChild(el("span",null,"Level "+(p.level||1)+(p.vip_level>=1?" · VIP "+p.vip_level:"")));
+    mid.appendChild(el("span",null,"Level "+(p.level||1)+vipText(p)));
     d.appendChild(mid);
     var b=el("button","btn ghost","Invite · follow");
     b.onclick=async function(){
@@ -10909,7 +10983,7 @@ function renderOfficialPendantTools(box){
   f.appendChild(el("p","formnote","Yours to give, ROXY: gift any pendant to anyone, assign Official Staff — the app recognises it at once, with the OFFICIAL STAFF pendant and the privilege of throwing the task boxes you gift them — and take it back whenever you like. Your own OFFICIAL pendant and golden-wings entrance can never be given away."));
   var who=document.createElement("select");
   adminProfiles.filter(function(p){return p.stage_name&&!isHighest(p)}).forEach(function(p){
-    var o=el("option",null,p.stage_name+(isOfficialStaff(p)?" · OFFICIAL STAFF":"")+(p.vip_level>=1?" · VIP "+p.vip_level:""));
+    var o=el("option",null,p.stage_name+(isOfficialStaff(p)?" · OFFICIAL STAFF":"")+vipText(p));
     o.value=p.id; who.appendChild(o);
   });
   f.appendChild(el("label",null,"Singer")); f.appendChild(who);
@@ -11104,6 +11178,726 @@ var headphoneMode="headphones", backingFile=null, sessionLyrics="",
     groupMessages=[], groupChannel=null, performanceLikeCount=null,
     performanceLikeKey="", singerPageId=null;
 
+/* ---------- Music that really plays ----------
+   Three lawful kinds of backing track, and no silent timer:
+   1. Original VOCAL VIBES INTERNATIONAL tracks, composed and played
+      in the app itself (drums, bass, chords and arpeggios in several
+      styles, tempos and keys). They are ours, so they may be mixed
+      on the singer's phone into the room and into a recording.
+   2. The singer's own MP3 or M4A/AAC file (up to 20 MB and
+      10 minutes), chosen from their phone after a rights
+      attestation. It buffers and plays locally only -- never
+      uploaded, never sent to the room, never put in a saved
+      recording, and never shared with another singer.
+   3. A licensed famous-song track, only when a commercial karaoke
+      agreement is really connected (see VVI_KARAOKE_PROVIDER).
+   Timed .lrc lyrics move only from a real track's real position.
+   No copied audio, no invented lyrics, no fake playback. */
+var VVI_KARAOKE_PROVIDER={name:"",endpoint:""};
+/* Provider connection point, for a licensed karaoke catalogue such
+   as KaraFun OEM/API or Stingray Karaoke API. It stays off until
+   ROXY has her own commercial agreement. "endpoint" must be ROXY's
+   own server or Supabase Edge Function -- that service holds the
+   provider credentials and returns a short-lived, CORS-enabled
+   {track_url, lyrics_lrc, title, share_to_room} for a song. Secret
+   API keys must never be put in this public page. */
+var VVI_CHORDS={maj:[0,4,7],min:[0,3,7],maj7:[0,4,7,11],
+  min7:[0,3,7,10],dom7:[0,4,7,10]};
+var VVI_ORIGINAL_TRACKS=[
+ {id:"emerald-ballad",name:"Emerald Ballad",style:"Ballad",pattern:"ballad",
+  bpm:72,key:"C major",root:60,beats:4,bars:40,
+  chords:[[0,"maj7"],[9,"min7"],[5,"maj7"],[7,"dom7"]]},
+ {id:"golden-pop",name:"Golden Pop",style:"Pop",pattern:"pop",
+  bpm:104,key:"G major",root:55,beats:4,bars:56,
+  chords:[[0,"maj"],[7,"maj"],[9,"min"],[5,"maj"]]},
+ {id:"velvet-soul",name:"Velvet Soul",style:"Soul / R&B",pattern:"soul",
+  bpm:84,key:"E♭ major",root:51,beats:4,bars:44,
+  chords:[[0,"maj7"],[9,"min7"],[2,"min7"],[7,"dom7"]]},
+ {id:"midnight-salsa",name:"Midnight Salsa",style:"Salsa",pattern:"salsa",
+  bpm:92,key:"A minor",root:57,beats:4,bars:52,
+  chords:[[0,"min"],[0,"min"],[5,"min"],[7,"dom7"]]},
+ {id:"diamond-dance",name:"Diamond Dance",style:"Dance",pattern:"dance",
+  bpm:122,key:"F major",root:53,beats:4,bars:64,
+  chords:[[9,"min"],[5,"maj"],[0,"maj"],[7,"maj"]]},
+ {id:"broadway-waltz",name:"Broadway Waltz",style:"Waltz",pattern:"waltz",
+  bpm:144,key:"D major",root:50,beats:3,bars:96,
+  chords:[[0,"maj"],[5,"maj"],[0,"maj"],[7,"dom7"]]},
+ {id:"royal-rock",name:"Royal Rock",style:"Rock",pattern:"rock",
+  bpm:128,key:"E minor",root:52,beats:4,bars:64,
+  chords:[[0,"min"],[8,"maj"],[3,"maj"],[10,"maj"]]},
+ {id:"acoustic-sunrise",name:"Acoustic Sunrise",style:"Acoustic",pattern:"acoustic",
+  bpm:92,key:"A major",root:57,beats:4,bars:48,
+  chords:[[0,"maj"],[5,"maj"],[9,"min"],[7,"maj"]]}];
+var vviTrackManual=null, vviPreviewCtx=null, vviPreviewTrack=null,
+    vviOwnTrackMeta=null, vviOwnRights=false, vviTrackCards=[],
+    vviProviderCache={};
+function vviTrackById(id){
+  return VVI_ORIGINAL_TRACKS.filter(function(t){return t.id===id})[0]
+      || VVI_ORIGINAL_TRACKS[0];
+}
+function vviOriginalDuration(t){ return t.bars*t.beats*60/t.bpm; }
+function vviSuggestedTrack(q){
+  var s=String(q&&q.title||"").toLowerCase();
+  if(/salsa|latin|bolero|reggaet/.test(s))return vviTrackById("midnight-salsa");
+  if(/dance|afrobeats|k-pop/.test(s))return vviTrackById("diamond-dance");
+  if(/rock/.test(s))return vviTrackById("royal-rock");
+  if(/soul|r&b|gospel|jazz/.test(s))return vviTrackById("velvet-soul");
+  if(/broadway|opera|classics|world/.test(s))return vviTrackById("broadway-waltz");
+  if(/country|reggae/.test(s))return vviTrackById("acoustic-sunrise");
+  if(/pop|recent/.test(s))return vviTrackById("golden-pop");
+  return VVI_ORIGINAL_TRACKS[0];
+}
+function vviLicensedTrack(q){
+  if(!q)return null;
+  var cached=vviProviderCache[q.id];
+  if(cached&&cached.url)return cached;
+  var url=q.licensed_track_url||q.backing_track_url||q.track_url||q.audio_url||"";
+  if(!/^https:\/\//i.test(String(url)))return null;
+  return {kind:"licensed",url:String(url),
+    title:q.licensed_track_title||"Licensed backing track",
+    lyrics_lrc:q.lyrics_lrc||q.lrc||"",share:!!q.track_share_to_room};
+}
+async function vviResolveProviderTrack(q){
+  if(!q||!VVI_KARAOKE_PROVIDER.endpoint||vviProviderCache[q.id]!==undefined)return;
+  vviProviderCache[q.id]=null;
+  try{
+    var r=await fetch(VVI_KARAOKE_PROVIDER.endpoint,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({provider:VVI_KARAOKE_PROVIDER.name,
+        queue_id:q.id,song:q.title})});
+    if(!r.ok)return;
+    var d=await r.json();
+    if(d&&/^https:\/\//i.test(String(d.track_url||""))){
+      vviProviderCache[q.id]={kind:"licensed",url:String(d.track_url),
+        title:d.title||"Licensed backing track",lyrics_lrc:d.lyrics_lrc||"",
+        share:!!d.share_to_room};
+      vviRefreshTrackCards();
+    }
+  }catch(e){ /* no agreement, no track -- the working choices stay */ }
+}
+function vviOriginalChoice(t){ return {kind:"original",id:t.id,track:t}; }
+function vviOwnChoice(){
+  return backingFile?{kind:"own",title:backingFile.name}:{kind:"own",missing:true};
+}
+function vviEffectiveTrack(q){
+  var lic=vviLicensedTrack(q), man=vviTrackManual;
+  if(man&&(!q||!man.queueId||man.queueId===q.id)){
+    if(man.kind==="none")return {kind:"none"};
+    if(man.kind==="own")return vviOwnChoice();
+    if(man.kind==="original")return vviOriginalChoice(vviTrackById(man.id));
+    if(man.kind==="licensed"&&lic)return lic;
+  }
+  return lic||vviOriginalChoice(vviSuggestedTrack(q));
+}
+function vviTrackKey(c){
+  if(!c)return "";
+  return c.kind==="original"?"original:"+c.id
+    :c.kind==="own"?"own:"+((backingFile&&backingFile.name)||"")
+    :c.kind==="licensed"?"licensed:"+c.url:c.kind;
+}
+function vviTrackTitle(c){
+  if(!c||c.kind==="none")return "No music";
+  if(c.kind==="original")return c.track.name+" · "+c.track.style+" · "
+    +c.track.bpm+" BPM · "+c.track.key;
+  if(c.kind==="own")return c.missing?"My own track":c.title;
+  return c.title||"Licensed backing track";
+}
+function vviChoiceDuration(c){
+  if(!c)return 0;
+  if(c.kind==="original")return vviOriginalDuration(c.track);
+  if(c.kind==="own"&&vviOwnTrackMeta)return vviOwnTrackMeta.duration||0;
+  return c.duration||0;
+}
+function vviMusicVolume(){
+  var v=+voiceSettings.music_volume;
+  return Math.max(0,Math.min(100,isFinite(v)?v:70))/100;
+}
+function vviEnsureAudibleVolume(){
+  if(vviMusicVolume()<=0){ voiceSettings.music_volume=70; syncVoicePanels(); }
+}
+async function vviUnlockAudio(ctx,session){
+  /* Inside the singer's tap: the right phone audio session, a silent
+     sample, and a running context -- so iPhone and Android really
+     let the music out of the headphones or speaker. */
+  try{ if(navigator.audioSession)navigator.audioSession.type=session||"playback"; }catch(e){}
+  try{
+    var b=ctx.createBuffer(1,1,ctx.sampleRate), s=ctx.createBufferSource();
+    s.buffer=b; s.connect(ctx.destination); s.start();
+  }catch(e){}
+  try{ await ctx.resume(); }catch(e){}
+  return ctx.state==="running";
+}
+function vviNewTrackPlayer(ctx,choice,outputs,session,duration){
+  var input=ctx.createGain(); input.gain.value=choice.kind==="original"?.92:1;
+  var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-16; comp.knee.value=18; comp.ratio.value=3;
+  comp.attack.value=.01; comp.release.value=.24;
+  var vol=ctx.createGain(); vol.gain.value=vviMusicVolume();
+  input.connect(comp); comp.connect(vol);
+  if(choice.kind==="original"&&ctx.createConvolver){
+    try{
+      var len=Math.floor(ctx.sampleRate*1.8), imp=ctx.createBuffer(2,len,ctx.sampleRate);
+      for(var c=0;c<2;c++){ var d=imp.getChannelData(c);
+        for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.7); }
+      var verb=ctx.createConvolver(); verb.buffer=imp;
+      var send=ctx.createGain(); send.gain.value=.16;
+      input.connect(send); send.connect(verb); verb.connect(comp);
+    }catch(e){}
+  }
+  (outputs&&outputs.length?outputs:[{node:ctx.destination}]).forEach(function(o){
+    var g=ctx.createGain(); g.gain.value=o.scale==null?1:o.scale;
+    vol.connect(g); g.connect(o.node);
+  });
+  var noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate), nd=noise.getChannelData(0);
+  for(var n=0;n<nd.length;n++)nd[n]=Math.random()*2-1;
+  return {ctx:ctx,choice:choice,key:vviTrackKey(choice),
+    track:choice.track||null,session:session||"playback",
+    input:input,baseGain:input.gain.value,volume:vol,noise:noise,
+    duration:duration||0,playing:false,ended:false,offset:0,startedAt:0,
+    timer:null,token:0,media:null,objectUrl:null,nextStep:0,nextStepTime:0};
+}
+async function vviLoadTrack(ctx,choice,outputs,session){
+  if(!choice||choice.kind==="none")return null;
+  if(choice.kind==="original")
+    return vviNewTrackPlayer(ctx,choice,outputs,session,vviOriginalDuration(choice.track));
+  if(choice.kind==="own"&&(!backingFile||!vviOwnRights))
+    throw new Error(backingFile
+      ?"Please tick that you own this track or have the rights to use it"
+      :"Choose an MP3 or M4A track from your phone first");
+  /* A file or licensed stream plays through a media element, so it
+     buffers smoothly instead of being decoded whole into memory;
+     the gain node is what makes Music volume work on iPhone too. */
+  var a=document.createElement("audio");
+  a.preload="auto"; a.playsInline=true; a.muted=false; a.volume=1;
+  if(choice.kind==="licensed")a.crossOrigin="anonymous";
+  var objectUrl=choice.kind==="own"?URL.createObjectURL(backingFile):null;
+  a.src=objectUrl||choice.url; a.style.display="none";
+  document.body.appendChild(a);
+  try{
+    await new Promise(function(resolve,reject){
+      var done=false;
+      function ok(){ if(!done){ done=true; resolve(); } }
+      function bad(){ if(!done){ done=true;
+        reject(new Error("That track could not be played here. Try an MP3 or M4A/AAC file")); } }
+      a.addEventListener("loadedmetadata",ok,{once:true});
+      a.addEventListener("canplay",ok,{once:true});
+      a.addEventListener("error",bad,{once:true});
+      setTimeout(function(){ if(a.readyState>=1)ok(); else bad(); },20000);
+      a.load();
+    });
+  }catch(e){
+    a.remove(); if(objectUrl)URL.revokeObjectURL(objectUrl); throw e;
+  }
+  if(choice.kind==="own"&&isFinite(a.duration)&&a.duration>600){
+    a.remove(); if(objectUrl)URL.revokeObjectURL(objectUrl);
+    throw new Error("That track is over 10 minutes — please choose a shorter one");
+  }
+  var p=vviNewTrackPlayer(ctx,choice,outputs,session,
+    isFinite(a.duration)?a.duration:vviChoiceDuration(choice));
+  p.media=a; p.objectUrl=objectUrl;
+  try{ ctx.createMediaElementSource(a).connect(p.input); }
+  catch(e){ p.direct=true; a.volume=vviMusicVolume(); }
+  a.addEventListener("ended",function(){ p.playing=false; p.ended=true; });
+  a.addEventListener("durationchange",function(){
+    if(isFinite(a.duration))p.duration=a.duration; });
+  return p;
+}
+function vviTrackPosition(p){
+  if(!p)return 0;
+  if(p.media)return Math.max(0,Math.min(p.duration||p.media.currentTime||0,p.media.currentTime||0));
+  if(!p.playing)return Math.max(0,Math.min(p.duration,p.offset));
+  return Math.max(p.offset,Math.min(p.duration,
+    p.offset+Math.max(0,p.ctx.currentTime-p.startedAt)));
+}
+async function vviTrackPlay(p){
+  if(!p||p.playing)return !!p;
+  vviEnsureAudibleVolume(); vviApplyTrackVolume();
+  var running=await vviUnlockAudio(p.ctx,p.session);
+  p.input.gain.cancelScheduledValues(p.ctx.currentTime);
+  p.input.gain.setTargetAtTime(p.baseGain,p.ctx.currentTime,.015);
+  if(p.media){
+    p.media.muted=false;
+    if(p.ended||p.media.currentTime>=(p.duration||0)-.05)p.media.currentTime=0;
+    await p.media.play();
+    p.playing=true; p.ended=false; return true;
+  }
+  if(!running)return false;
+  if(p.offset>=p.duration-.05)p.offset=0;
+  p.ended=false; p.token++;
+  var stepDur=60/p.track.bpm/4;
+  p.startedAt=p.ctx.currentTime+.05;
+  p.nextStep=Math.ceil(p.offset/stepDur);
+  p.nextStepTime=p.startedAt+(p.nextStep*stepDur-p.offset);
+  p.playing=true;
+  var token=p.token;
+  function tick(){
+    if(!p.playing||p.token!==token)return;
+    var total=p.track.bars*p.track.beats*4;
+    if(p.nextStepTime<p.ctx.currentTime-.06){
+      /* A phone put the tab to sleep: skip to now, never burst. */
+      p.nextStep=Math.max(p.nextStep,Math.ceil(vviTrackPosition(p)/stepDur));
+      p.nextStepTime=p.startedAt+(p.nextStep*stepDur-p.offset);
+    }
+    while(p.nextStep<total&&p.nextStepTime<p.ctx.currentTime+.24){
+      vviScheduleStep(p,p.nextStep,p.nextStepTime);
+      p.nextStep++; p.nextStepTime+=stepDur;
+    }
+    if(vviTrackPosition(p)>=p.duration-.02){
+      p.offset=p.duration; p.playing=false; p.ended=true;
+      clearInterval(p.timer); p.timer=null;
+    }
+  }
+  tick(); p.timer=setInterval(tick,25);
+  return true;
+}
+function vviTrackPause(p){
+  if(!p)return;
+  if(p.media){ p.media.pause(); p.playing=false; return; }
+  if(p.playing)p.offset=vviTrackPosition(p);
+  p.playing=false; p.token++;
+  if(p.timer){ clearInterval(p.timer); p.timer=null; }
+  try{ p.input.gain.setTargetAtTime(0,p.ctx.currentTime,.012); }catch(e){}
+}
+async function vviTrackSeek(p,sec){
+  if(!p)return;
+  sec=Math.max(0,Math.min(Math.max(0,(p.duration||0)-.05),sec||0));
+  p.ended=false;
+  if(p.media){ p.media.currentTime=sec; return; }
+  var was=p.playing; vviTrackPause(p); p.offset=sec;
+  if(was)await vviTrackPlay(p);
+}
+function vviTrackStop(p){
+  if(!p)return;
+  vviTrackPause(p);
+  if(p.media){
+    try{ p.media.pause(); p.media.removeAttribute("src"); p.media.load(); p.media.remove(); }catch(e){}
+  }
+  if(p.objectUrl)URL.revokeObjectURL(p.objectUrl);
+  try{ p.volume.disconnect(); }catch(e){}
+  try{ p.input.disconnect(); }catch(e){}
+}
+function vviMidi(m){ return 440*Math.pow(2,(m-69)/12); }
+function vviNoteOn(p,midi,time,dur,vol,type){
+  var o=p.ctx.createOscillator(), g=p.ctx.createGain();
+  o.type=type||"triangle"; o.frequency.value=vviMidi(midi);
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,time+Math.max(.09,dur));
+  o.connect(g); g.connect(p.input);
+  o.start(time); o.stop(time+Math.max(.12,dur+.06));
+}
+function vviPad(p,notes,time,dur,vol){
+  var f=p.ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1350;
+  var g=p.ctx.createGain();
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+.18);
+  g.gain.setValueAtTime(vol,Math.max(time+.18,time+dur-.22));
+  g.gain.linearRampToValueAtTime(.0001,time+dur);
+  f.connect(g); g.connect(p.input);
+  notes.forEach(function(m){
+    [-5,5].forEach(function(cents){
+      var o=p.ctx.createOscillator(); o.type="sawtooth";
+      o.frequency.value=vviMidi(m); o.detune.value=cents;
+      o.connect(f); o.start(time); o.stop(time+dur+.05);
+    });
+  });
+}
+function vviDrum(p,kind,time,vol){
+  var ctx=p.ctx, g=ctx.createGain(); g.connect(p.input);
+  if(kind==="kick"||kind==="conga"||kind==="rim"){
+    var o=ctx.createOscillator(); o.type="sine";
+    var from=kind==="kick"?150:kind==="conga"?220:760,
+        to=kind==="kick"?48:kind==="conga"?150:520,
+        dur=kind==="kick"?.24:.11;
+    o.frequency.setValueAtTime(from,time);
+    o.frequency.exponentialRampToValueAtTime(to,time+dur*.7);
+    g.gain.setValueAtTime(vol,time);
+    g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+    o.connect(g); o.start(time); o.stop(time+dur+.03); return;
+  }
+  var src=ctx.createBufferSource(); src.buffer=p.noise;
+  src.loop=true;
+  var f=ctx.createBiquadFilter();
+  f.type=kind==="hat"||kind==="shaker"?"highpass":"bandpass";
+  f.frequency.value=kind==="hat"?7600:kind==="shaker"?6200:1800;
+  var dur2=kind==="hat"?.055:kind==="shaker"?.09:.17;
+  g.gain.setValueAtTime(vol,time);
+  g.gain.exponentialRampToValueAtTime(.0001,time+dur2);
+  src.connect(f); f.connect(g);
+  src.start(time,Math.random()*.5); src.stop(time+dur2+.03);
+}
+function vviScheduleStep(p,step,time){
+  var t=p.track, spb=t.beats*4, bar=Math.floor(step/spb), s=step%spb;
+  if(bar>=t.bars||(bar===t.bars-1&&s>0))return;
+  var chord=t.chords[bar%t.chords.length], iv=VVI_CHORDS[chord[1]]||VVI_CHORDS.maj;
+  var root=t.root+chord[0], chordRoot=root, bass=root-24;
+  while(chordRoot<55)chordRoot+=12;
+  while(chordRoot>66)chordRoot-=12;
+  while(bass<36)bass+=12;
+  while(bass>48)bass-=12;
+  var notes=iv.map(function(x){return chordRoot+x});
+  var stepDur=60/t.bpm/4, barDur=stepDur*spb, pat=t.pattern;
+  var intro=bar<2, outro=bar>=t.bars-2, chorus=!intro&&!outro&&(bar%16)>=8;
+  var e=intro?.62:outro?.7:chorus?1:.85;
+  function has(list){ return list.indexOf(s)>-1; }
+  if(s===0&&/ballad|soul|dance|waltz|acoustic/.test(pat))
+    vviPad(p,notes,time,barDur*1.02,.035*e);
+  if(bar===t.bars-1){ vviNoteOn(p,bass,time,barDur,.2,"sine"); return; }
+  /* drums */
+  if(!intro||pat==="dance"){
+    if(pat==="dance"){
+      if(s%4===0)vviDrum(p,"kick",time,.5*e);
+      if(has([4,12]))vviDrum(p,"snare",time,.2*e);
+      if(has([2,6,10,14]))vviDrum(p,"hat",time,.11*e);
+    }else if(pat==="salsa"){
+      if(has([0,8]))vviDrum(p,"kick",time,.3*e);
+      if(has([0,3,6,10,12]))vviDrum(p,"rim",time,.1*e);
+      if(has([4,7,12,15]))vviDrum(p,"conga",time,.16*e);
+      if(s%2===0)vviDrum(p,"shaker",time,.055*e);
+    }else if(pat==="waltz"){
+      if(s===0)vviDrum(p,"kick",time,.28*e);
+      if(has([4,8]))vviDrum(p,"shaker",time,.07*e);
+    }else{
+      if(has(pat==="soul"?[0,10]:[0,8]))vviDrum(p,"kick",time,(pat==="rock"?.48:.36)*e);
+      if(has([4,12]))vviDrum(p,"snare",time,(pat==="ballad"?.12:.2)*e);
+      if(s%(chorus&&pat==="pop"?1:2)===0)vviDrum(p,"hat",time,.055*e);
+    }
+  }else if(s%4===0)vviDrum(p,"shaker",time,.04);
+  /* bass */
+  var bassSteps={ballad:[0,8],pop:[0,2,4,6,8,10,12,14],soul:[0,6,8,14],
+    salsa:[6,10,14],dance:[2,6,10,14],waltz:[0],
+    rock:[0,2,4,6,8,10,12,14],acoustic:[0,8]}[pat]||[0,8];
+  if(has(bassSteps))
+    vviNoteOn(p,bass+(s===14?7:0),time,stepDur*1.8,.21*e,
+      pat==="dance"||pat==="rock"?"sawtooth":"sine");
+  /* chords, piano and arpeggios */
+  if(pat==="ballad"||pat==="acoustic"){
+    if(s%2===0){
+      var seq=notes.concat([notes[0]+12,notes[2]||notes[0]+7]);
+      vviNoteOn(p,seq[(s/2)%seq.length]+12,time,stepDur*3.4,.11*e,"triangle");
+    }
+    if(s===0)notes.forEach(function(m){ vviNoteOn(p,m,time,barDur*.7,.055*e,"sine"); });
+  }else if(pat==="soul"){
+    if(has([0,7,10]))notes.forEach(function(m){
+      vviNoteOn(p,m+12,time,stepDur*5,.075*e,"sine"); });
+    if(chorus&&has([4,12,15]))vviNoteOn(p,notes[notes.length-1]+12,time,stepDur*2,.07,"triangle");
+  }else if(pat==="salsa"){
+    if(has([0,3,6,8,11,14])){
+      var m2=notes[[0,2,1,2,0,2][[0,3,6,8,11,14].indexOf(s)]%notes.length]+12;
+      vviNoteOn(p,m2,time,stepDur*1.7,.13*e,"triangle");
+      vviNoteOn(p,m2+12,time,stepDur*1.4,.05*e,"sine");
+    }
+  }else if(pat==="waltz"){
+    if(has([4,8]))notes.forEach(function(m){
+      vviNoteOn(p,m+12,time,stepDur*3.2,.09*e,"triangle"); });
+    if(chorus&&s%2===0)vviNoteOn(p,notes[(s/2)%notes.length]+24,time,stepDur*2,.045,"sine");
+  }else if(pat==="rock"){
+    if(s%2===0)[0,7,12].forEach(function(x){
+      vviNoteOn(p,chordRoot-12+x,time,stepDur*1.8,.075*e,"sawtooth"); });
+    if(chorus&&s%4===0)vviNoteOn(p,notes[notes.length-1]+12,time,stepDur*3,.06,"triangle");
+  }else if(pat==="dance"){
+    var arp=notes.concat([notes[0]+12]);
+    vviNoteOn(p,arp[step%arp.length]+12,time,stepDur*1.5,.07*e,"sawtooth");
+    if(has([4,12]))notes.forEach(function(m){ vviNoteOn(p,m,time,stepDur*2,.05*e,"triangle"); });
+  }else{ /* pop */
+    if(has([0,6,8,14]))notes.forEach(function(m){
+      vviNoteOn(p,m+12,time,stepDur*2.6,.085*e,"triangle"); });
+    if(chorus&&s%2===0)vviNoteOn(p,notes[(s/2)%notes.length]+24,time,stepDur*1.8,.05,"sine");
+  }
+}
+function vviStopPreviewTrack(){
+  if(vviPreviewTrack)vviTrackStop(vviPreviewTrack);
+  vviPreviewTrack=null;
+  if(vviPreviewCtx){ try{ vviPreviewCtx.close(); }catch(e){} vviPreviewCtx=null; }
+}
+function vviActiveTrack(context){
+  if(context==="room"&&typeof vviLive!=="undefined"&&vviLive&&vviLive.kind==="sing")
+    return vviLive.track||null;
+  if(context==="record"&&typeof recordGraph!=="undefined"&&recordGraph)
+    return recordGraph.track||null;
+  return vviPreviewTrack;
+}
+function vviTrackOutputs(context,ctx,choice){
+  var out=[{node:ctx.destination,scale:1}];
+  var mayMix=choice.kind==="original"||(choice.kind==="licensed"&&choice.share);
+  if(context==="room"&&typeof vviLive!=="undefined"&&vviLive&&vviLive.kind==="sing"){
+    out[0].scale=vviLive.phones?1:.65;
+    if(mayMix&&vviLive.dest)out.push({node:vviLive.dest,scale:1});
+  }
+  if(context==="record"&&typeof recordGraph!=="undefined"&&recordGraph){
+    out[0].scale=recordGraph.earsScale||1;
+    if(mayMix&&recordGraph.dest)out.push({node:recordGraph.dest,scale:1});
+  }
+  return out;
+}
+async function vviCreateTrackForContext(context,choice){
+  var ctx, session="playback";
+  if(context==="room"&&typeof vviLive!=="undefined"&&vviLive&&vviLive.kind==="sing"){
+    ctx=vviLive.ctx; session="play-and-record";
+  }else if(context==="record"&&typeof recordGraph!=="undefined"&&recordGraph){
+    ctx=recordGraph.ctx; session="play-and-record";
+  }else{
+    vviStopPreviewTrack();
+    ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+    vviPreviewCtx=ctx;
+  }
+  await vviUnlockAudio(ctx,session);
+  var p=await vviLoadTrack(ctx,choice,vviTrackOutputs(context,ctx,choice),session);
+  if(context==="room"&&typeof vviLive!=="undefined"&&vviLive&&vviLive.kind==="sing")vviLive.track=p;
+  else if(context==="record"&&typeof recordGraph!=="undefined"&&recordGraph)recordGraph.track=p;
+  else vviPreviewTrack=p;
+  return p;
+}
+function vviApplyTrackVolume(){
+  var v=vviMusicVolume(), seen=[];
+  [vviPreviewTrack,
+   typeof vviLive!=="undefined"&&vviLive?vviLive.track:null,
+   typeof recordGraph!=="undefined"&&recordGraph?recordGraph.track:null]
+  .forEach(function(p){
+    if(!p||seen.indexOf(p)>-1)return; seen.push(p);
+    try{ p.volume.gain.setTargetAtTime(v,p.ctx.currentTime,.03); }catch(e){}
+    if(p.direct&&p.media)p.media.volume=v;
+  });
+}
+function vviFmtTrackTime(sec){
+  sec=Math.max(0,Math.floor(sec||0));
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+}
+async function vviAcceptOwnTrack(file){
+  if(!file)return false;
+  if(!/\.(mp3|m4a|aac)$/i.test(file.name)
+      &&!/audio\/(mpeg|mp4|aac|x-m4a)/i.test(file.type||"")){
+    toast("Choose an MP3 or M4A/AAC track"); return false;
+  }
+  if(file.size>20*1024*1024){
+    toast("That track is over 20 MB — please choose a smaller MP3 or M4A"); return false;
+  }
+  var dur=await new Promise(function(resolve){
+    var a=document.createElement("audio"), url=URL.createObjectURL(file), done=false;
+    function end(v){ if(!done){ done=true; URL.revokeObjectURL(url); resolve(v||0); } }
+    a.preload="metadata"; a.src=url;
+    a.addEventListener("loadedmetadata",function(){ end(isFinite(a.duration)?a.duration:0); });
+    a.addEventListener("error",function(){ end(0); });
+    setTimeout(function(){ end(0); },12000);
+    a.load();
+  });
+  if(dur>600){
+    toast("That track is over 10 minutes — please choose a shorter one"); return false;
+  }
+  backingFile=file; vviOwnRights=false;
+  vviOwnTrackMeta={name:file.name,duration:dur,size:file.size};
+  return true;
+}
+async function vviAcceptLrc(file){
+  if(!file)return false;
+  var text="";
+  try{ text=await file.text(); }catch(e){}
+  if(!/\[\d+:\d+(?:\.\d+)?\]/.test(text)){
+    toast("That .lrc has no timestamps — timed lyrics need [00:12.00] lines");
+    return false;
+  }
+  sessionLyrics=text.trim();
+  if($("lyricsin"))$("lyricsin").value=sessionLyrics;
+  vviStageSig="";
+  toast("◆ Your timed lyrics are ready — they will light up with the track");
+  if(currentRoom&&typeof renderRoomFace==="function")renderRoomFace();
+  return true;
+}
+function vviTrackAnnounce(context){
+  if(context==="room"&&typeof vviLive!=="undefined"&&vviLive
+      &&typeof vviAnnounce==="function")vviAnnounce();
+}
+async function vviToggleTrack(entry){
+  var choice=entry.choice;
+  if(!choice||choice.kind==="none"){ toast("Choose an original track or your own track first"); return; }
+  if(choice.kind==="own"&&choice.missing){ toast("Choose an MP3 or M4A track from your phone first"); return; }
+  if(choice.kind==="own"&&!vviOwnRights){
+    toast("Please tick that you own this track or have the rights to use it"); return;
+  }
+  var p=vviActiveTrack(entry.context);
+  entry.loading=true; vviUpdateTrackCard(entry);
+  try{
+    if(p&&p.key===vviTrackKey(choice)){
+      if(p.playing)vviTrackPause(p);
+      else if(!await vviTrackPlay(p))toast("Tap Play again — your phone was still waking the sound");
+    }else{
+      if(p)vviTrackStop(p);
+      p=await vviCreateTrackForContext(entry.context,choice);
+      if(!await vviTrackPlay(p))toast("Tap Play again — your phone was still waking the sound");
+    }
+    vviTrackAnnounce(entry.context);
+  }catch(e){ toast(e.message||"That track could not be played here"); }
+  entry.loading=false; vviRefreshTrackCards();
+}
+function vviTrackCard(context,q){
+  var card=el("div","vvitrackcard "+context);
+  var entry={card:card,context:context,q:q||null,refs:null,choice:null,
+    loading:false,seeking:false};
+  vviTrackCards.push(entry);
+  if(q)vviResolveProviderTrack(q);
+  vviDrawTrackCard(entry);
+  return card;
+}
+function vviRefreshTrackCards(){
+  vviTrackCards=vviTrackCards.filter(function(x){return x.card.isConnected});
+  vviTrackCards.forEach(vviDrawTrackCard);
+}
+function vviDrawTrackCard(entry){
+  var card=entry.card, q=entry.q, choice=vviEffectiveTrack(q);
+  entry.choice=choice; card.innerHTML="";
+  var head=el("div","vvitrackhead");
+  head.appendChild(el("b",null,"♪ "+vviTrackTitle(choice)));
+  var time=el("span","vvitracktime","0:00 / "+vviFmtTrackTime(vviChoiceDuration(choice)));
+  head.appendChild(time); card.appendChild(head);
+  card.appendChild(el("div","vvitracknote",
+    choice.kind==="licensed"?"Licensed backing track connected."
+    :choice.kind==="own"?(choice.missing
+      ?"MP3 or M4A/AAC, up to 20 MB and 10 minutes. It stays on this phone."
+      :"Your track stays on this phone — not uploaded or shared. Tracks without rights may be taken down and can bring strikes.")
+    :choice.kind==="none"?"No music selected. An original track or your own track can play here."
+    :q?"The licensed track for this famous song isn't connected yet. This original VOCAL VIBES backing track really plays — it is not the artist's recording."
+      :"Original VOCAL VIBES INTERNATIONAL backing track — tap Play and hear it out loud."));
+  var prog=document.createElement("input");
+  prog.type="range"; prog.min=0; prog.max=1000; prog.step=1; prog.value=0;
+  prog.className="vvitrackprogress"; prog.setAttribute("aria-label","Track progress");
+  prog.disabled=choice.kind==="none"||!!choice.missing;
+  prog.oninput=function(){
+    entry.seeking=true;
+    var dur=(vviActiveTrack(entry.context)||{}).duration||vviChoiceDuration(choice);
+    time.textContent=vviFmtTrackTime(dur*prog.value/1000)+" / "+vviFmtTrackTime(dur);
+  };
+  prog.onchange=async function(){
+    entry.seeking=false;
+    if(choice.kind==="own"&&!vviOwnRights){
+      toast("Please tick that you own this track or have the rights to use it");
+      vviUpdateTrackCard(entry); return;
+    }
+    try{
+      var p=vviActiveTrack(entry.context);
+      if(!p||p.key!==vviTrackKey(choice)){
+        if(p)vviTrackStop(p);
+        p=await vviCreateTrackForContext(entry.context,choice);
+      }
+      await vviTrackSeek(p,(p.duration||0)*prog.value/1000);
+      vviTrackAnnounce(entry.context);
+    }catch(e){ toast(e.message||"That track could not be played here"); }
+    vviRefreshTrackCards();
+  };
+  card.appendChild(prog);
+  var row=el("div","vvitrackrow");
+  var play=el("button","vvitrackplay","▶ Play"); play.type="button";
+  play.disabled=choice.kind==="none"||!!choice.missing;
+  play.onclick=function(){ vviToggleTrack(entry); };
+  row.appendChild(play);
+  var sel=document.createElement("select");
+  sel.setAttribute("aria-label","Backing track");
+  var lic=vviLicensedTrack(q);
+  if(lic){ var lo=el("option",null,"Licensed track · "+lic.title);
+    lo.value="licensed"; sel.appendChild(lo); }
+  var group=document.createElement("optgroup");
+  group.label="Original backing tracks";
+  VVI_ORIGINAL_TRACKS.forEach(function(t){
+    var o=el("option",null,t.name+" · "+t.style+" · "+t.bpm+" BPM · "+t.key);
+    o.value="original:"+t.id; group.appendChild(o);
+  });
+  sel.appendChild(group);
+  var own=el("option",null,backingFile?"My own track · "+backingFile.name:"My own track (MP3/M4A)…");
+  own.value="own"; sel.appendChild(own);
+  var none=el("option",null,"No music"); none.value="none"; sel.appendChild(none);
+  sel.value=choice.kind==="original"?"original:"+choice.id:choice.kind;
+  var file=document.createElement("input");
+  file.type="file"; file.accept=".mp3,.m4a,.aac,audio/mpeg,audio/mp4,audio/aac";
+  file.hidden=true; file.setAttribute("aria-label","Choose your own MP3 or M4A track");
+  file.onchange=async function(){
+    if(await vviAcceptOwnTrack(file.files[0])){
+      vviTrackManual={kind:"own",queueId:q?q.id:null};
+      vviStopPreviewTrack();
+      toast("♪ "+backingFile.name+" is ready on this phone — tick the rights box, then Play");
+    }
+    vviRefreshTrackCards();
+  };
+  sel.onchange=async function(){
+    var v=sel.value;
+    vviTrackManual=v.indexOf("original:")===0
+      ?{kind:"original",id:v.slice(9),queueId:q?q.id:null}
+      :{kind:v,queueId:q?q.id:null};
+    vviStopPreviewTrack();
+    var live=entry.context==="room"&&typeof vviLive!=="undefined"&&vviLive&&vviLive.kind==="sing";
+    var rec2=entry.context==="record"&&typeof recordGraph!=="undefined"&&recordGraph;
+    if(live&&vviLive.track){ vviTrackStop(vviLive.track); vviLive.track=null; }
+    if(rec2&&recordGraph.track){ vviTrackStop(recordGraph.track); recordGraph.track=null; }
+    vviRefreshTrackCards();
+    if(v==="own"&&!backingFile){ file.click(); return; }
+    var next=vviEffectiveTrack(q);
+    if((live||rec2)&&next.kind!=="none"&&!next.missing
+        &&!(next.kind==="own"&&!vviOwnRights)){
+      var fresh=vviTrackCards.filter(function(x){return x.card===card})[0]||entry;
+      vviToggleTrack(fresh);
+    }
+  };
+  row.appendChild(sel); row.appendChild(file); card.appendChild(row);
+  var row2=el("div","vvitrackrow vvitrackrow2");
+  var vlab=el("label","vvitrackvolume");
+  vlab.appendChild(document.createTextNode("Music"));
+  var volume=document.createElement("input");
+  volume.type="range"; volume.min=0; volume.max=100; volume.step=1;
+  volume.value=Math.round(vviMusicVolume()*100);
+  volume.setAttribute("aria-label","Music volume");
+  var vout=el("span",null,volume.value+"%");
+  volume.oninput=function(){
+    voiceSettings.music_volume=+volume.value; vout.textContent=volume.value+"%";
+    syncVoicePanels(); applyVoiceAudio();
+  };
+  vlab.appendChild(volume); vlab.appendChild(vout); row2.appendChild(vlab);
+  if(choice.kind==="own"){
+    var choose=el("button","vvitracksmall",backingFile?"Change file":"Choose file");
+    choose.type="button"; choose.onclick=function(){ file.click(); };
+    row2.appendChild(choose);
+  }
+  var lrc=el("button","vvitracksmall","Lyrics .lrc"); lrc.type="button";
+  lrc.setAttribute("aria-label","Choose your own timed .lrc lyrics");
+  var lrcFile=document.createElement("input");
+  lrcFile.type="file"; lrcFile.accept=".lrc,text/plain"; lrcFile.hidden=true;
+  lrcFile.onchange=function(){ vviAcceptLrc(lrcFile.files[0]); };
+  lrc.onclick=function(){ lrcFile.click(); };
+  row2.appendChild(lrc); row2.appendChild(lrcFile); card.appendChild(row2);
+  if(choice.kind==="own"&&backingFile){
+    var rights=el("label","vvitrackrights");
+    var box=document.createElement("input"); box.type="checkbox"; box.checked=vviOwnRights;
+    box.onchange=function(){ vviOwnRights=box.checked; vviRefreshTrackCards(); };
+    rights.appendChild(box);
+    rights.appendChild(document.createTextNode(
+      "I own this track or have the rights to use it here."));
+    card.appendChild(rights);
+  }
+  entry.refs={time:time,prog:prog,play:play,volume:volume,vout:vout};
+  vviUpdateTrackCard(entry);
+}
+function vviUpdateTrackCard(entry){
+  if(!entry.refs)return;
+  var p=vviActiveTrack(entry.context);
+  if(p&&p.key!==vviTrackKey(entry.choice))p=null;
+  var dur=(p&&p.duration)||vviChoiceDuration(entry.choice);
+  var pos=p?vviTrackPosition(p):0;
+  if(!entry.seeking){
+    entry.refs.prog.value=dur?Math.round(1000*pos/dur):0;
+    entry.refs.time.textContent=vviFmtTrackTime(pos)+" / "+vviFmtTrackTime(dur);
+  }
+  entry.refs.play.textContent=entry.loading?"Loading…"
+    :p&&p.playing?(p.media&&p.media.readyState<3?"Buffering…":"❚❚ Pause")
+    :p&&p.ended?"↻ Play again":"▶ Play";
+  if(document.activeElement!==entry.refs.volume){
+    entry.refs.volume.value=Math.round(vviMusicVolume()*100);
+    entry.refs.vout.textContent=entry.refs.volume.value+"%";
+  }
+}
+setInterval(function(){
+  vviTrackCards=vviTrackCards.filter(function(x){return x.card.isConnected});
+  vviTrackCards.forEach(vviUpdateTrackCard);
+},200);
+if($("singtrackbox"))$("singtrackbox").appendChild(vviTrackCard("sing",null));
+
+
 function micConstraints(){
   var open=headphoneMode==="speaker";
   return {audio:{
@@ -11131,20 +11925,12 @@ function renderSingMode(){
     f.appendChild(el("p","formnote err","Feedback warning: keep the speaker low and away from the microphone. Your own voice will not play through the speaker while you record, and the backing track is capped quieter so it does not squeal."));
   else
     f.appendChild(el("p","formnote","Headphones on: hear your voice with echo, reverb and the equaliser while you sing. The sliders below are your real voice settings."));
-  f.appendChild(el("label",null,"Backing track · optional · your own or licensed track"));
-  var file=document.createElement("input"); file.type="file"; file.accept="audio/*";
-  file.setAttribute("aria-label","Backing track");
-  file.onchange=function(){ backingFile=file.files[0]||null; renderSingMode(); };
-  f.appendChild(file);
-  f.appendChild(el("p","formnote",backingFile
-    ?"◆ "+backingFile.name+" will play and be mixed into your recording."
-    :"No backing track chosen — record your voice alone, or choose a track you own, a track provided to you, or one you are licensed to use. No licensed song catalogue is connected yet."));
+  f.appendChild(el("label",null,"Backing track · original, or your own"));
+  f.appendChild(vviTrackCard("record",null));
+  f.appendChild(el("p","formnote","Tap Play to hear the music first. When you record, an original track is mixed on this phone into your recording; your own track plays in your ears only and is never uploaded or shared. No licensed famous-song catalogue is connected yet."));
   var row=el("div","row"); row.style.marginTop="10px";
   var test=el("button","btn ghost","◆ Mic test"); test.onclick=testMicrophone;
-  var clear=el("button","btn ghost","No backing track");
-  clear.disabled=!backingFile;
-  clear.onclick=function(){ backingFile=null; renderSingMode(); };
-  row.appendChild(test); row.appendChild(clear); f.appendChild(row);
+  row.appendChild(test); f.appendChild(row);
   var meter=el("div","voicemeter"); var fill=el("i"); fill.id="mictestfill";
   meter.appendChild(fill); f.appendChild(meter);
   var note=el("p","formnote",""); note.id="mictestnote"; note.setAttribute("aria-live","polite");
@@ -11177,17 +11963,29 @@ async function testMicrophone(){
 }
 $("recbtn").onclick=async function(){
   if(rec&&rec.state==="recording"){ rec.stop(); return; }
-  if(!navigator.mediaDevices||!window.MediaRecorder){
+  if(!navigator.mediaDevices||!window.MediaRecorder
+      ||!(window.AudioContext||window.webkitAudioContext)){
     $("recstatus").textContent="Recording is not available in this browser."; return;
   }
-  stopVoicePreview();
+  var choice=vviEffectiveTrack(null);
+  if(choice.kind==="own"&&choice.missing){
+    $("recstatus").textContent="Choose an MP3 or M4A track from your phone, or pick an original backing track above."; return;
+  }
+  if(choice.kind==="own"&&!vviOwnRights){
+    $("recstatus").textContent="Please tick that you own this track or have the rights to use it."; return;
+  }
+  stopVoicePreview(); vviStopPreviewTrack();
+  /* The context is created and unlocked inside this tap, before the
+     microphone prompt, so a phone never leaves the music silent. */
+  var ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+  await vviUnlockAudio(ctx,"play-and-record");
   try{
     stream=await navigator.mediaDevices.getUserMedia(micConstraints());
-    var ctx=new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume();
+    await vviUnlockAudio(ctx,"play-and-record");
     var dest=ctx.createMediaStreamDestination();
     function gain(v){ var g=ctx.createGain(); g.gain.value=v; return g; }
-    function filter(type,freq,q){ var x=ctx.createBiquadFilter(); x.type=type;
-      x.frequency.value=freq; if(q)x.Q.value=q; return x; }
+    function filter(type,freq,q){ var x=ctx.createBiquadFilter();
+      x.type=type; x.frequency.value=freq; if(q)x.Q.value=q; return x; }
     var s=voiceSettings, open=headphoneMode==="speaker";
     var input=gain(s.mic_volume/100), bass=filter("lowshelf",220),
         mid=filter("peaking",1100,.8), treble=filter("highshelf",5200),
@@ -11209,24 +12007,19 @@ $("recbtn").onclick=async function(){
     delay.connect(fb); fb.connect(delay);
     vocal.connect(dest);
     var monitor=gain(open?0:.8); vocal.connect(monitor); monitor.connect(ctx.destination);
-    var backingSource=null;
-    if(backingFile){
-      var buffer=await ctx.decodeAudioData(await backingFile.arrayBuffer());
-      backingSource=ctx.createBufferSource(); backingSource.buffer=buffer;
-      var toTape=gain(s.music_volume/100);
-      var toEars=gain(open?Math.min(.32,s.music_volume/100*.45):s.music_volume/100);
-      backingSource.connect(toTape); toTape.connect(dest);
-      backingSource.connect(toEars); toEars.connect(ctx.destination);
+    recordGraph={ctx:ctx,dest:dest,track:null,earsScale:open?.5:1};
+    if(choice.kind!=="none"){
+      recordGraph.track=await vviLoadTrack(ctx,choice,
+        vviTrackOutputs("record",ctx,choice),"play-and-record");
     }
-    recordGraph={ctx:ctx,backing:backingSource};
     chunks=[]; rec=new MediaRecorder(dest.stream);
     rec.ondataavailable=function(e){ if(e.data.size)chunks.push(e.data); };
     rec.onstop=function(){
       clearInterval(tick);
-      try{ if(recordGraph.backing)recordGraph.backing.stop(); }catch(e){}
+      if(recordGraph&&recordGraph.track)vviTrackStop(recordGraph.track);
       stream.getTracks().forEach(function(t){t.stop()});
       try{ recordGraph.ctx.close(); }catch(e){}
-      recordGraph=null;
+      recordGraph=null; vviRefreshTrackCards();
       $("recbtn").classList.remove("recording");
       lastSeconds=Math.max(1,Math.round((Date.now()-t0)/1000));
       lastBlob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
@@ -11236,14 +12029,24 @@ $("recbtn").onclick=async function(){
       $("recstatus").textContent="◆ Beautiful. Press play to hear yourself, then name it and post it to your page.";
       renderPostForm();
     };
-    rec.start(); if(backingSource)backingSource.start();
+    if(recordGraph.track&&!await vviTrackPlay(recordGraph.track))
+      throw new Error("Your phone held the sound back — tap the microphone again");
+    rec.start();
+    vviRefreshTrackCards();
     t0=Date.now(); $("recbtn").classList.add("recording");
     $("recstatus").textContent=(open?"Recording without headphones, speaker-safe… ":"Recording with headphones… ")
-      +"sing, then tap the microphone again to stop.";
+      +(recordGraph.track?"♪ "+vviTrackTitle(choice)+" is playing. ":"No music selected. ")
+      +"Sing, then tap the microphone again to stop.";
     tick=setInterval(function(){ $("timer").textContent=fmt(Math.floor((Date.now()-t0)/1000)); },250);
   }catch(e){
-    $("recstatus").textContent=backingFile&&/decode|audio/i.test(e.message||"")
-      ?"That backing track could not be read here. Try an MP3, M4A, WAV or OGG track."
+    if(rec&&rec.state==="recording"){ try{ rec.stop(); }catch(e2){} }
+    if(recordGraph&&recordGraph.track)vviTrackStop(recordGraph.track);
+    recordGraph=null;
+    if(stream)stream.getTracks().forEach(function(t){t.stop()});
+    try{ ctx.close(); }catch(e3){}
+    vviRefreshTrackCards();
+    $("recstatus").textContent=(e&&e.message&&!/denied|permission|not allowed/i.test(e.message))
+      ?e.message+" — nothing was recorded."
       :"The microphone was not allowed here. Allow the microphone to record.";
   }
 };
@@ -12858,7 +13661,7 @@ window.vviSingMode="solo";
     b.appendChild(el("span","cov"));
     var d=el("div"); d.appendChild(el("b",null,x[0]));
     d.appendChild(el("span",null,x[1]+" · "+x[2]+" · "+x[3])); d.appendChild(el("span","lang"," ◆ "+(x[4]||"English")));
-    d.appendChild(el("span","trackneed","Licensed track connection needed"));
+    d.appendChild(el("span","trackneed","Licensed track not connected yet · original or your own track plays"));
     b.appendChild(d); b.appendChild(el("span","pick","SING ›"));
     b.onclick=function(){
       $("songtitle").value=x[0]+" — "+x[1]; style=x[2];
@@ -13544,7 +14347,7 @@ async function loadBalances(){
   balanceCard(grid,"◆ Bonus diamonds",bonus.toLocaleString(),"bonus",
     "From tasks and reward boxes. Their own column: they never mix into gift diamonds, and they do not convert to gold coins or money.");
   balanceCard(grid,"◆ Points & rankings",(profile.xp||0).toLocaleString(),"XP",
-    "Level "+(profile.level||1)+(profile.vip_level>=1?" · VIP "+profile.vip_level:"")
+    "Level "+(profile.level||1)+vipText(profile)
     +". XP and rankings are honour only — never coins, diamonds or income. VIP brings pendants and shine, never authority, an Official tag, or a diamond salary.",
     false,["◆ Rankings",function(){go("rewards")}]);
   balanceCard(grid,"◆ Host rewards",rewardSum("host",false).toLocaleString(),"coins to claim",
@@ -13735,7 +14538,7 @@ function renderRewardChannels(box,host,leader,fam){
     "Seasonal events and campaigns in the banners on Home, each with its own dates and prizes shown before you join in. Nothing is promised that is not written there.",
     "In the banners");
   channelRow(box,"VIP · its own honour",
-    "VIP 1 to 17: moving pendants, entrances and shine. VIP never brings authority over anyone, an Official tag, or a diamond salary, and it never changes what a gift is worth.",
+    "VIP 1 to 17 for singers, and ♛ VIP GOLD above them all for ROXY alone: moving pendants, entrances and shine. VIP never brings authority over anyone, an Official tag, or a diamond salary, and it never changes what a gift is worth.",
     "Honour only");
 }
 
@@ -13746,7 +14549,7 @@ function singerSelect(excludeSelf){
     .filter(function(p){return p&&p.stage_name&&!isHighest(p)&&(!excludeSelf||!profile||p.id!==profile.id)})
     .sort(function(a,b){return String(a.stage_name).localeCompare(String(b.stage_name))})
     .forEach(function(p){
-      var o=el("option",null,p.stage_name+(p.vip_level>=1?" · VIP "+p.vip_level:""));
+      var o=el("option",null,p.stage_name+vipText(p));
       o.value=p.id; sel.appendChild(o);
     });
   return sel;
@@ -13791,11 +14594,11 @@ async function loadTeamRoles(){
     });
     if(!places.length)places.push("Singer and member — sing, chat, gift, queue songs, finish tasks, and join a family whenever you like");
     mine.appendChild(el("h4",null,(isHighest(profile)?"ROXY":profile.stage_name||"Singer")
-      +(profile.vip_level>=1?" · VIP "+profile.vip_level:"")));
+      +vipText(profile)));
     var ul=el("ul");
     places.forEach(function(x){ ul.appendChild(el("li",null,x)); });
     mine.appendChild(ul);
-    if(profile.vip_level>=1)mine.appendChild(el("p",null,"VIP is its own honour beside these places — it adds no authority, no Official tag and no diamond salary."));
+    if(vipLabel(profile))mine.appendChild(el("p",null,"VIP is its own honour beside these places — it adds no authority, no Official tag and no diamond salary."));
     box.appendChild(mine);
     if(host||leader)await renderHostRecord(box,host,leader,agencyRows);
   }else{
@@ -14301,7 +15104,7 @@ function renderRoomControlCenter(){
       [["Seats & who comes up",function(){ $("roomcontrols").hidden=false; renderRoomControls(); scrollToId("roomcontrols"); }]]],
     ["Chat",roomChatRestricted(rm)?"Restricted to seated singers, the host and moderators.":"Open to everyone in the room.",
       [["Chat settings",function(){ $("roomcontrols").hidden=false; renderRoomControls(); scrollToId("roomcontrols"); }]]],
-    ["Music",queue.length?("Up now: "+queue[0].title):"No song up yet. Licensed backing tracks and live voice are not connected, so no audio is faked.",
+    ["Music",queue.length?("Up now: "+queue[0].title):"No song up yet. Original backing tracks and your own MP3/M4A track play now; licensed famous-song tracks are not connected yet, and no audio is faked.",
       [["Choose a song",function(){ go("songs"); }],
        ["Voice settings",function(){ $("roomvoicesettings").hidden=false; scrollToId("roomvoicesettings"); }]]],
     ["Queue",queue.length+" Up Next"+(roomQueueLocked(rm)?" · queue locked":" · queue open"),
@@ -14687,11 +15490,13 @@ function renderFaceNow(){
   tickFaceTime();
 }
 function tickFaceTime(){
-  var t=$("facetime"); if(!t||vviLive||!queue.length||!queue[0].created_at)return;
-  var sec=Math.max(0,Math.floor((Date.now()-new Date(queue[0].created_at).getTime())/1000));
-  t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  /* Only a real track has a time. A song waiting Up Next never runs
+     a silent timer. */
+  var t=$("facetime"); if(!t)return;
+  var p=typeof vviActiveTrack==="function"?vviActiveTrack("room"):null;
+  t.textContent=p?vviFmtTrackTime(vviTrackPosition(p)):"—";
 }
-setInterval(tickFaceTime,1000);
+setInterval(tickFaceTime,500);
 function renderQueueBar(){
   var box=$("roomqueue"); if(!box||!currentRoom)return; box.innerHTML="";
   var rm=currentRoom, bar=el("div","queuebar");
@@ -14827,8 +15632,53 @@ function vviEnsureVoice(){
 }
 function vviAnnounce(){
   if(!vviLive)return;
+  var tr=vviLive.track;
   vviSend({t:"pub",kind:vviLive.kind,queueId:vviLive.queueId||null,
-    startedAt:vviLive.startedWall});
+    startedAt:vviLive.startedWall,
+    trackKind:tr?tr.choice.kind:null,
+    trackTitle:tr?vviTrackTitle(tr.choice):null,
+    trackPos:tr?vviTrackPosition(tr):null,
+    trackPlaying:!!(tr&&tr.playing),trackAt:Date.now()});
+}
+/* WebRTC in a music profile: Opus first, stereo, in-band error
+   correction and room for the backing track -- not a telephone call.
+   Signalling, seats, queue, lyric timestamps, chat and gifts ride
+   Supabase Realtime. This is phone-to-phone today; a provider,
+   token server and TURN relay are still to be connected, and the
+   status line says so plainly. */
+function vviOpusMusicSdp(desc){
+  if(!desc||!desc.sdp)return desc;
+  var text=desc.sdp, m=text.match(/a=rtpmap:(\d+) opus\/48000(?:\/2)?/i);
+  if(!m)return desc;
+  var pt=m[1], add="stereo=1;sprop-stereo=1;maxaveragebitrate=128000;useinbandfec=1";
+  var line=new RegExp("a=fmtp:"+pt+" ([^\\r\\n]*)");
+  if(line.test(text))text=text.replace(line,function(all,params){
+    var clean=params.split(";").filter(function(x){
+      return !/^(stereo|sprop-stereo|maxaveragebitrate|useinbandfec)=/.test(x.trim());
+    }).join(";");
+    return "a=fmtp:"+pt+" "+(clean?clean+";":"")+add;
+  });
+  else text=text.replace(m[0],m[0]+"\r\na=fmtp:"+pt+" minptime=10;"+add);
+  return {type:desc.type,sdp:text};
+}
+function vviPreferOpus(tr){
+  try{
+    if(tr&&tr.setCodecPreferences&&window.RTCRtpReceiver&&RTCRtpReceiver.getCapabilities){
+      var codecs=RTCRtpReceiver.getCapabilities("audio").codecs;
+      tr.setCodecPreferences(codecs.slice().sort(function(a,b){
+        return (/opus/i.test(b.mimeType)?1:0)-(/opus/i.test(a.mimeType)?1:0); }));
+    }
+  }catch(e){}
+}
+function vviMusicSender(sender){
+  try{
+    var p=sender.getParameters();
+    if(p.encodings&&p.encodings[0]){
+      p.encodings[0].maxBitrate=128000; p.encodings[0].priority="high";
+      sender.setParameters(p);
+    }
+  }catch(e){}
+  return sender;
 }
 function vviPC(conn,to,info){
   var pc=new RTCPeerConnection({iceServers:[
@@ -14840,7 +15690,7 @@ function vviPC(conn,to,info){
   };
   pc.ontrack=function(e){
     var a=document.createElement("audio");
-    a.autoplay=true; a.playsInline=true; a.dataset.vvilive="1";
+    a.autoplay=true; a.playsInline=true; a.muted=false; a.volume=1; a.dataset.vvilive="1";
     a.srcObject=e.streams[0]; a.style.display="none";
     document.body.appendChild(a); p.audio=a;
     a.play().catch(function(){ vviStageSig=""; if(currentRoom)renderRoomFace(); });
@@ -14864,8 +15714,8 @@ async function vviOnSignal(o){
     var conn=vviMyVoiceId+">"+o.from;
     if(!vviPeers[conn]&&window.RTCPeerConnection){
       var p=vviPC(conn,o.from,o);
-      p.pc.addTransceiver("audio",{direction:"recvonly"});
-      var offer=await p.pc.createOffer();
+      vviPreferOpus(p.pc.addTransceiver("audio",{direction:"recvonly"}));
+      var offer=vviOpusMusicSdp(await p.pc.createOffer());
       await p.pc.setLocalDescription(offer);
       vviSend({t:"offer",to:o.from,conn:conn,sdp:p.pc.localDescription});
     }
@@ -14884,10 +15734,10 @@ async function vviOnSignal(o){
   if(o.t==="offer"&&vviLive){
     vviClosePeer(o.conn);
     var q=vviPC(o.conn,o.from,o);
-    vviLive.out.getTracks().forEach(function(tr){ q.pc.addTrack(tr,vviLive.out); });
+    vviLive.out.getTracks().forEach(function(tr){ vviMusicSender(q.pc.addTrack(tr,vviLive.out)); });
     await q.pc.setRemoteDescription(o.sdp);
     q.pending.forEach(function(c){ q.pc.addIceCandidate(c).catch(function(){}); });
-    var ans=await q.pc.createAnswer();
+    var ans=vviOpusMusicSdp(await q.pc.createAnswer());
     await q.pc.setLocalDescription(ans);
     vviSend({t:"answer",to:o.from,conn:o.conn,sdp:q.pc.localDescription});
     return;
@@ -14944,16 +15794,24 @@ function vviWatchSpeaking(blkStream,userId){
 /* --- microphone: hear yourself, be heard, be scored --- */
 async function vviStartMic(kind){
   if(vviLive)return true;
-  if(!navigator.mediaDevices||!window.AudioContext&&!window.webkitAudioContext){
+  if(!navigator.mediaDevices||!(window.AudioContext||window.webkitAudioContext)){
     toast("A microphone is not available in this browser"); return false; }
   if(kind==="chat"&&typeof mySeatMuted==="function"&&mySeatMuted()){
     toast("You are muted in this room — the room owner or a moderator can unmute you"); return false; }
-  /* Create and resume the audio context inside the tap itself: phones
+  var q=kind==="sing"?queue[0]:null;
+  var choice=kind==="sing"?vviEffectiveTrack(q):null;
+  if(kind==="sing"&&choice.kind==="own"&&choice.missing){
+    toast("Choose an MP3 or M4A track from your phone, or pick an original backing track"); return false; }
+  if(kind==="sing"&&choice.kind==="own"&&!vviOwnRights){
+    toast("Please tick that you own this track or have the rights to use it"); return false; }
+  if(kind==="sing")vviStopPreviewTrack();
+  /* Create and unlock the audio context inside the tap itself: phones
      can leave a context created after the mic prompt suspended, which
      is silent headphones. Headphones = no echo cancellation, so it
-     cannot cancel your own voice out of your ears. */
+     cannot cancel your own voice out of your ears; the dry voice is
+     first in the monitor, so there is no delay to sing against. */
   var ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
-  ctx.resume();
+  await vviUnlockAudio(ctx,"play-and-record");
   var phones=typeof headphoneMode==="undefined"||headphoneMode!=="speaker";
   var blk;
   try{
@@ -14963,7 +15821,7 @@ async function vviStartMic(kind){
   }catch(e){
     try{ ctx.close(); }catch(e2){}
     toast(typeof vviMicProblem==="function"?vviMicProblem(e):"Allow the microphone, then tap again"); return false; }
-  await ctx.resume();
+  await vviUnlockAudio(ctx,"play-and-record");
   function g(v){ var x=ctx.createGain(); x.gain.value=v; return x; }
   var input=g(voiceSettings.mic_volume/100), vocal=g(1);
   ctx.createMediaStreamSource(blk).connect(input); input.connect(vocal);
@@ -14978,23 +15836,36 @@ async function vviStartMic(kind){
   var monitor=g(kind==="sing"&&phones?monVol/100:0);
   vocal.connect(monitor); monitor.connect(ctx.destination);
   vviLive={kind:kind,ctx:ctx,blk:blk,input:input,monitor:monitor,an:an,
-    out:dest.stream,started:ctx.currentTime,startedWall:Date.now(),
+    out:dest.stream,dest:dest,phones:phones,
+    started:ctx.currentTime,startedWall:Date.now(),
     queueId:kind==="sing"&&queue[0]?queue[0].id:null,
-    samples:[],voiced:0,lastPitchAt:0,backing:null,announce:null};
-  if(kind==="sing"&&typeof backingFile!=="undefined"&&backingFile){
+    samples:[],voiced:0,lastPitchAt:0,track:null,trackChoice:choice,announce:null};
+  if(kind==="sing"&&choice.kind!=="none"){
     try{
-      var buf=await ctx.decodeAudioData(await backingFile.arrayBuffer());
-      var src=ctx.createBufferSource(); src.buffer=buf;
-      var toRoom=g(voiceSettings.music_volume/100), toEars=g(voiceSettings.music_volume/100);
-      src.connect(toRoom); toRoom.connect(dest);
-      src.connect(toEars); toEars.connect(ctx.destination);
-      src.start(); vviLive.backing=src; vviLive.started=ctx.currentTime;
-    }catch(e){ toast("That track file could not be played — your voice is live without it"); }
+      /* Original music is mixed on this phone into the room; the
+         singer's own file stays in their ears only. If the music
+         cannot really play, nothing starts -- never a silent timer. */
+      vviLive.track=await vviLoadTrack(ctx,choice,
+        vviTrackOutputs("room",ctx,choice),"play-and-record");
+      if(!await vviTrackPlay(vviLive.track))
+        throw new Error("Your phone held the sound back — tap Start singing again");
+      vviLive.started=ctx.currentTime; vviLive.startedWall=Date.now();
+    }catch(e){
+      vviLive=null;
+      blk.getTracks().forEach(function(t){ t.stop(); });
+      try{ ctx.close(); }catch(e2){}
+      toast((e.message||"That track could not be played here")
+        +" — nothing started, and no timer is running. Choose an original track or another file.");
+      vviStageSig=""; renderRoomFace(); return false;
+    }
   }
   vviEnsureVoice(); vviAnnounce();
   vviLive.announce=setInterval(vviAnnounce,4000);
   vviStageSig=""; renderRoomFace(); vviLoop();
-  toast(kind==="sing"?(phones?"◆ You are live — your voice is in your headphones":"◆ You are live — speaker-safe, so your voice stays out of the speaker"):"◆ Microphone on — your pendant glows while you speak");
+  toast(kind==="sing"
+    ?(vviLive.track?"♪ "+vviTrackTitle(choice)+" is playing — you are live"
+      :"◆ You are live without music — pick a track in the player whenever you like")
+    :"◆ Microphone on — your pendant glows while you speak");
   return true;
 }
 function vviStopMic(){
@@ -15003,7 +15874,7 @@ function vviStopMic(){
   clearInterval(l.announce); vviSend({t:"bye"});
   Object.keys(vviPeers).forEach(function(k){
     if(k.indexOf(vviMyVoiceId+">")!==0)vviClosePeer(k); });
-  try{ if(l.backing)l.backing.stop(); }catch(e){}
+  if(l.track)vviTrackStop(l.track);
   l.blk.getTracks().forEach(function(t){ t.stop(); });
   try{ l.ctx.close(); }catch(e){}
   if(profile)vviSpeaking(profile.id,false);
@@ -15060,16 +15931,17 @@ function vviLoop(){
       if(lab)lab.textContent=n.name+(Math.abs(n.cents)<=25?" · in tune ◆":n.cents>0?" · a little high":" · a little low");
     }else if(needle)needle.style.opacity="0";
     if(gr){ var sc=vviScoreOf(l); gr.textContent=sc?sc.grade+" · "+sc.score:""; }
-    vviLyricsTick(l.ctx.currentTime-l.started);
+    /* Timed lyrics move only with a real track's real position. */
+    if(l.track)vviLyricsTick(vviTrackPosition(l.track));
     var t=$("facetime");
-    if(t){ var sec=Math.max(0,Math.floor(l.ctx.currentTime-l.started));
-      t.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+    if(t)t.textContent=l.track?vviFmtTrackTime(vviTrackPosition(l.track)):"—";
   }
   requestAnimationFrame(vviLoop);
 }
 /* --- lyrics: timed .lrc when licensed, never invented --- */
 function vviLyricsFor(q){
-  var raw=q&&(q.lyrics_lrc||q.lrc||q.lyrics)||"";
+  var lic=typeof vviLicensedTrack==="function"?vviLicensedTrack(q):null;
+  var raw=(lic&&lic.lyrics_lrc)||(q&&(q.lyrics_lrc||q.lrc||q.lyrics))||"";
   if(!raw&&profile&&q&&q.user_id===profile.id&&typeof sessionLyrics!=="undefined")raw=sessionLyrics||"";
   if(!raw)return null;
   var timed=[],plain=[];
@@ -15101,9 +15973,12 @@ renderFaceNow=function(){
   var pub=Object.keys(vviPubs).map(function(k){return vviPubs[k]})
     .filter(function(x){return x.userId===q.user_id&&x.kind==="sing"})[0];
   var lyr=vviLyricsFor(q);
+  var trackChoice=mine?vviEffectiveTrack(q):null;
   var sig=[q.id,mine,!!(vviLive&&vviLive.kind==="sing"),vviStageBrowse,!!pub,
     lyr?(lyr.timed?lyr.timed.length:lyr.plain.length):0,
-    typeof backingFile!=="undefined"&&backingFile?backingFile.name:""].join("|");
+    typeof backingFile!=="undefined"&&backingFile?backingFile.name:"",
+    trackChoice?vviTrackKey(trackChoice):"",
+    vviLive&&vviLive.track?vviLive.track.key:"",vviOwnRights].join("|");
   rd.dataset.stage=vviStageBrowse?"":"on";
   if(sig===vviStageSig&&box.children.length)return;
   vviStageSig=sig; box.innerHTML="";
@@ -15137,25 +16012,32 @@ renderFaceNow=function(){
     lyr.plain.forEach(function(x){ lb.appendChild(el("p",null,x)); });
   }else{
     lb.appendChild(el("div","nolyrics",mine
-      ?"Music and lyrics for this song are not connected yet. You can still sing live and hear yourself, use My track, or add lyrics from Sing."
-      :"Music and lyrics for this song are not connected yet. The singer can still sing live."));
+      ?"No lyrics for this famous song are connected yet, and none are invented. The music below really plays — add your own timed .lrc and the lines will light up with the track."
+      :"No lyrics for this song are connected yet. The singer sings live with an original backing track or their own track."));
   }
   st.appendChild(lb);
-  if(mine){
+  if(mine)st.appendChild(vviTrackCard("room",q));
+  if(mine&&vviLive&&vviLive.kind==="sing"){
     var pm=el("div","vvipitch");
     var tr=el("div","track"); var nd=el("i","needle"); nd.id="vvineedle"; tr.appendChild(nd);
     pm.appendChild(tr);
     var lab=el("div","lab");
     var pl=el("span",null,vviLive?"Sing…":""); pl.id="vvipitchlab";
     var gr=el("span","grade",""); gr.id="vvigrade";
-    var tm=el("span",null,"00:00"); tm.id="facetime";
+    var tm=el("span",null,"—"); tm.id="facetime";
     lab.appendChild(pl); lab.appendChild(gr); lab.appendChild(tm);
     pm.appendChild(lab); st.appendChild(pm);
   }
   var row=el("div","stagerow");
   if(mine&&!(vviLive&&vviLive.kind==="sing")){
-    var start=el("button","bigsing","◆ Start singing"); start.type="button";
-    start.onclick=function(){ vviStartMic("sing"); };
+    var start=el("button","bigsing",
+      trackChoice&&trackChoice.kind==="none"?"◆ Start without music":"◆ Start singing · music on");
+    start.type="button";
+    start.onclick=async function(){
+      start.disabled=true; start.textContent="Starting music…";
+      var ok=await vviStartMic("sing");
+      if(!ok){ vviStageSig=""; renderRoomFace(); }
+    };
     row.appendChild(start);
   }else if(!mine&&pub){
     var listen=el("button","smallbtn","◆ Listen live"); listen.type="button";
@@ -15168,15 +16050,6 @@ renderFaceNow=function(){
   var songs=el("button","smallbtn","Songs"); songs.type="button";
   songs.onclick=function(){ vviStageBrowse=true; vviStageSig=""; faceListSig=""; renderRoomFace(); };
   row.appendChild(songs);
-  if(mine&&!(vviLive&&vviLive.kind==="sing")){
-    var mt=el("button","smallbtn",typeof backingFile!=="undefined"&&backingFile?"♪ My track ready":"My track"); mt.type="button";
-    mt.setAttribute("aria-label","Choose a backing track you own or are licensed to use");
-    var fi=document.createElement("input"); fi.type="file"; fi.accept="audio/*"; fi.hidden=true;
-    fi.onchange=function(){ backingFile=fi.files[0]||null; vviStageSig=""; renderRoomFace();
-      toast(backingFile?"♪ "+backingFile.name+" will play when you tap Start singing":"No track chosen"); };
-    mt.onclick=function(){ fi.click(); };
-    row.appendChild(mt); row.appendChild(fi);
-  }
   if(mine){
     var vs=el("button","smallbtn","My voice"); vs.type="button";
     vs.onclick=function(){ $("roomvoicesettings").hidden=false; renderVoiceSettings(true); scrollToId("roomvoicesettings"); };
@@ -15184,7 +16057,7 @@ renderFaceNow=function(){
   }
   st.appendChild(row);
   st.appendChild(el("div","livestat",mine
-    ?(vviLive?"● Live · you can hear yourself in your headphones"+(vviLive.backing?" · your track is playing":""):"Wired headphones are best — no delay")
+    ?(vviLive?"● Live · you can hear yourself in your headphones"+(vviLive.track?" · music is in the player above":" · no music selected"):"Wired headphones are best — tap Play to hear the music, then Start singing")
     :pub?"● Live in this room":"Waiting for the singer to start"));
   box.appendChild(st);
 };
@@ -15449,7 +16322,8 @@ setInterval(function(){
   if(vviLive||!queue[0])return;
   var pub=Object.keys(vviPubs).map(function(k){return vviPubs[k]})
     .filter(function(x){return x.userId===queue[0].user_id&&x.kind==="sing"})[0];
-  if(pub&&pub.startedAt)vviLyricsTick((Date.now()-pub.startedAt)/1000);
+  if(pub&&pub.trackPos!=null)
+    vviLyricsTick(pub.trackPos+(pub.trackPlaying?(Date.now()-(pub.trackAt||Date.now()))/1000:0));
 },250);
 var vviBack=$("backrooms").onclick;
 $("backrooms").onclick=function(){ vviStopMic(); vviStageBrowse=false; vviCloseOpenBox(); if(vviBack)vviBack(); };
