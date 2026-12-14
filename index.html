@@ -1460,6 +1460,27 @@ body.vvi-locked .lockednote b{display:block;font-family:Cinzel,serif;letter-spac
 .vviopenboxcard .later{background:none;border:0;color:#cfc7a8;font-size:13.5px;padding:10px 14px 2px;min-height:40px}
 .vviopenboxcard .x{position:absolute;top:6px;right:6px;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;background:none;color:#cfc7a8;font-size:16px}
 @media(prefers-reduced-motion:reduce){.vvibiginner,.vvibigmedal,.vvibigspark,.vviboxprize,.vviboxbox,.vviopenboxcard{animation:none}}
+
+/* ===== Broadcast banner: a thin strip that FLOATS ACROSS the top =====
+   Roxy's fix. An announcement is never a box or panel that pops up and
+   waits to be tapped away. It is one slim full-width strip at the very
+   top of the screen: the words slide in from the right, travel across,
+   leave on the left, and the strip removes itself. There is no X and
+   nothing to tap -- pointer-events are off, so every tap goes straight
+   through it, and at 38px on the top edge it is never over the queue,
+   the seats, the lyrics or the chat. The old pop-up containers are
+   switched off for good. A sent gift and an open box are NOT banners:
+   those still open big in the middle (.vvibigfx / .vviopenbox). */
+#roomeventbanner,#roomannouncement,#chateventbanner,#livegiftbanner{display:none!important}
+.vvifloatbanner{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:165;height:38px;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,rgba(4,11,8,.98),#123d30 28%,#1a5240 50%,#123d30 74%,rgba(4,11,8,.98));border-top:1px solid rgba(239,213,142,.55);border-bottom:1px solid var(--gold2);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.vvifloatbanner *{pointer-events:none!important}
+.vvibannertrack{position:absolute;left:0;top:0;height:38px;display:flex;align-items:center;gap:12px;white-space:nowrap;width:max-content;padding:0 6px;will-change:transform;transform:translateX(105vw)}
+.vvibannertrack b{font-family:Cinzel,serif;font-size:12.5px;font-weight:700;letter-spacing:1.4px;color:var(--gold2);text-transform:uppercase}
+.vvibannertrack span{font-size:14.5px;color:var(--diamond)}
+/* Reduced motion: the same thin strip, held still, then it goes by itself. */
+.vvifloatbanner.static .vvibannertrack{position:relative;width:100%;overflow:hidden;transform:none}
+.vvifloatbanner.static .vvibannertrack b{flex:0 1 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.vvifloatbanner.static .vvibannertrack span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body class="vvi-locked">
@@ -4026,9 +4047,8 @@ function renderStageLights(){
   if(toggle)toggle.textContent="◆ Gifts · "+state.light.name+" · "+state.coins.toLocaleString()+" coins today ◆";
   if(stageLightSeen&&stageLightSeen.room===currentRoom.id&&state.level>stageLightSeen.level){
     announceRoom("◆ "+state.light.name+" ◆",
-      state.coins.toLocaleString()+" gift gold coins in "+currentRoom.title+" today. "+state.light.line,
+      state.coins.toLocaleString()+" gift gold coins today",
       GIFT_ICONS.diamond);
-    toast("◆ "+state.light.name+" — the stage lit up");
   }
   stageLightSeen={room:currentRoom.id,level:state.level};
   return state;
@@ -4137,19 +4157,7 @@ function renderRoomChrome(){
   cs.appendChild(d); tickSongTimer();
   var sh=$("seatheading");
   if(sh)sh.textContent=(isMegaRoom(rm)?"Mega Room · ":"")+cap+" Mic Seats";
-  var gb=$("livegiftbanner"); gb.innerHTML="";
-  var last=roomGiftRows[0];
-  if(last){
-    var gift=allGifts.filter(function(g){return g.id&&g.id===last.gift_id})[0];
-    var bd=el("div","roombanner");
-    bd.appendChild(el("div","burst","◆ ◆ ◆ ◆ ◆"));
-    if(gift&&GIFT_ICONS[gift.icon]){ var ic=el("div"); ic.innerHTML=GIFT_ICONS[gift.icon]; bd.appendChild(ic); }
-    bd.appendChild(el("b",null,(gift?gift.name:"A gift")+" in the room"));
-    var pp=el("p"); pp.appendChild(nameNode(last.sender_id,"A singer",true));
-    pp.appendChild(document.createTextNode(" sent it"+(last.receiver_id?" to ":" · XP for the room and families")));
-    if(last.receiver_id)pp.appendChild(nameNode(last.receiver_id,"a singer",true));
-    bd.appendChild(pp); gb.appendChild(bd);
-  }
+  var gb=$("livegiftbanner"); if(gb)gb.innerHTML=""; /* no gift panel in the room: the thin scrolling strip carries the news */
   renderStageLights();
   renderRoomFace();
 }
@@ -4203,9 +4211,8 @@ function openRoomSheet(title,ids){
 $("roomsheetclose").onclick=closeRoomSheet;
 $("roomsheet").addEventListener("click",function(e){ if(e.target===this)closeRoomSheet(); });
 $("roomtaskstrip").onclick=function(){ $("roomtaskboxes").hidden=false; openRoomSheet("Task boxes",["roomtaskboxes"]); };
-["roomeventbanner","roomannouncement"].forEach(function(id){
-  $(id).addEventListener("click",function(e){ if(!e.target.closest("button"))this.innerHTML=""; });
-});
+/* No tap-to-remove here, ever: announcements float across the top in
+   the thin strip and disappear by themselves (vviFloatBanner). */
 var ROOM_SHEETS={
   roomsongsblock:["Songs",["roomsongsblock"]],
   roomflow:["Mic",["roomflow"]],
@@ -5085,7 +5092,7 @@ async function applyRewards(coins,diamonds,xp){
   if((profile.vip_level||0)>vipBefore&&typeof roomEvent==="function"){
     var vp=equippedPendant(profile);
     roomEvent("Higher VIP level",profile.stage_name+" reached VIP "+profile.vip_level
-      +(vp&&vp.kind==="vip"?" — the "+vp.name+" pendant is moving around their picture now.":"."),true);
+      +(vp&&vp.kind==="vip"?" · "+vp.name+" pendant":""),true);
     refreshAvatarViews();
   }
 }
@@ -5620,16 +5627,16 @@ async function sendGift(g,ctx){
   var lightState=null;
   if(!ctx&&currentRoom){ await loadRoomData(); lightState=stageLightState(); await syncStageLights(lightState); }
   var gains=[];
-  if(singerSaved)gains.push("+"+singerSaved+" XP for you");
-  if(roomGain)gains.push("+"+roomGain.amount+" Room XP for "+currentRoom.title+" (Room Level "+roomGain.level+")");
-  if(famGain)gains.push("+"+famGain.points+" Family XP for "+famGain.family.name+" (Family Level "+famGain.level+")");
-  if(!ctx&&currentRoom&&(gains.length||lightState))
-    announceRoom("◆ "+g.name+" sent ◆",(gains.length?gains.join(" · ")+". ":"")
-      +(lightState?"Stage lights: "+lightState.light.name+" · "+lightState.coins.toLocaleString()+" gift gold coins today"
-        +(lightState.next?" · "+(lightState.next.coins-lightState.coins).toLocaleString()+" to "+lightState.next.name:"")+". ":"")
-      +"The singer who receives it earns XP too, and so does their family.",
+  if(singerSaved)gains.push("+"+singerSaved+" XP");
+  if(roomGain)gains.push("+"+roomGain.amount+" Room XP");
+  if(famGain)gains.push("+"+famGain.points+" Family XP");
+  if(!ctx&&currentRoom)
+    /* One short line scrolling across the top of the room -- never a
+       panel over the seats. The gift itself still opens big in the
+       middle, with its sound. */
+    announceRoom("◆ "+g.name+" sent ◆",gains.concat(lightState?[lightState.light.name]:[]).join(" · "),
       GIFT_ICONS[g.icon]||GIFT_ICONS.diamond);
-  toast("◆ "+g.name+" sent "+where+(gains.length?" · "+gains.join(" · "):""));
+  else toast("◆ "+g.name+" sent "+where);
   renderCabinet();
   if(!ctx)loadGifts(true); /* keep the sender's name and gold tag on show */
 }
@@ -6004,9 +6011,8 @@ async function awardRoomXp(amount,kind,giftCoins){
   rooms=rooms.map(function(x){return x.id===rm.id?rm:x});
   if(currentRoom&&currentRoom.id===rm.id)renderRoomLevel();
   if(leveled){
-    toast("◆ "+rm.title+" reached Room Level "+level+" ◆");
-    if(typeof roomEvent==="function")roomEvent("Room level up",rm.title+" reached Room Level "+level
-      +" — "+roomCapacity(rm)+" mic seats"+(isMegaRoom(rm)?", a Mega Room":"")+". Every song, gift, chat, visit, duet, task box and friendship seat in here helped.",true);
+    if(typeof roomEvent==="function")roomEvent("Room level up",rm.title+" · Room Level "+level
+      +" · "+roomCapacity(rm)+" mic seats"+(isMegaRoom(rm)?" · Mega Room":""),true);
   }
   return {amount:amount,level:rm.level||level,leveled:leveled};
 }
@@ -7178,20 +7184,81 @@ function boxPrizeEntries(bx){
   gifts.forEach(function(g){ entries.push({gift:g,weight:w[g.name]!=null?w[g.name]:5}); });
   return entries;
 }
-function announceRoom(title,text,iconHtml){
-  var box=$("roomannouncement"); if(!box)return; box.innerHTML="";
-  var d=el("div","roombanner");
-  d.appendChild(el("div","burst","◆ ◆ ◆ ◆ ◆"));
-  if(iconHtml){ var ic=el("div"); ic.innerHTML=iconHtml; d.appendChild(ic); }
-  d.appendChild(el("b",null,title));
-  if(text){
-    var pp=el("p");
-    if(typeof text==="string")pp.textContent=text; else pp.appendChild(text);
-    d.appendChild(pp);
+/* ---- the one banner: thin, across the top, gone by itself ----
+   Every announcement goes through here -- the Official open-box
+   broadcast, a VIP level-up, a task box opened, a song finished, a
+   gift received. The words enter from the right edge, slide across
+   the slim strip at the very top of the screen, exit on the left,
+   and the strip is removed the moment they are gone (about five to
+   eight seconds, by length). Nothing pops up, nothing stays, there
+   is no X and no tap to remove it, and taps pass straight through.
+   Banners queue one at a time so two never pile up on each other. */
+var vviBannerQueue=[], vviBannerBusy=false, vviBannerRecent={};
+function vviBannerText(x){
+  if(x==null)return "";
+  return (typeof x==="string"?x:(x.textContent||String(x))).replace(/\s+/g," ").trim();
+}
+function vviFloatBanner(title,text){
+  title=vviBannerText(title).replace(/^[◆\s]+|[◆\s]+$/g,"");
+  text=vviBannerText(text);
+  if(text.length>150)text=text.slice(0,147).replace(/\s+\S*$/,"")+"…";
+  if(!title&&!text)return;
+  var now=Date.now(), key=title+"|"+text;
+  Object.keys(vviBannerRecent).forEach(function(k){
+    if(now-vviBannerRecent[k]>12000)delete vviBannerRecent[k];
+  });
+  if(vviBannerRecent[key])return; /* the same news twice in a row is once */
+  vviBannerRecent[key]=now;
+  vviBannerQueue.push({title:title,text:text});
+  vviNextBanner();
+}
+function vviNextBanner(){
+  if(vviBannerBusy||!vviBannerQueue.length)return;
+  var phone=document.querySelector(".phone");
+  if(!phone){ vviBannerQueue=[]; return; }
+  vviBannerBusy=true;
+  var item=vviBannerQueue.shift();
+  var old=$("vvifloatbanner"); if(old)old.remove();
+  var d=el("div","vvifloatbanner"); d.id="vvifloatbanner";
+  d.setAttribute("role","status"); d.setAttribute("aria-live","polite");
+  var track=el("div","vvibannertrack");
+  if(item.title)track.appendChild(el("b",null,"◆ "+item.title+" ◆"));
+  if(item.text)track.appendChild(el("span",null,item.text));
+  d.appendChild(track); phone.appendChild(d);
+  var finished=false;
+  function done(){
+    if(finished)return; finished=true;
+    if(d.parentNode)d.remove();
+    vviBannerBusy=false; vviNextBanner();
   }
-  box.appendChild(d);
-  var live=$("livegiftbanner");
-  if(live){ live.innerHTML=""; live.appendChild(d.cloneNode(true)); }
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){
+    d.classList.add("static"); setTimeout(done,5200); return;
+  }
+  requestAnimationFrame(function(){
+    var width=phone.clientWidth||d.clientWidth||360;
+    var textWidth=Math.max(track.scrollWidth,track.offsetWidth,1);
+    /* In from just off the right edge, out past the left: the whole
+       message travels across, then it is gone. Longer news moves a
+       little faster, so no banner ever lingers. */
+    var ms=Math.round(Math.max(4500,Math.min(8000,(width+textWidth)/.17)));
+    var from="translateX("+width+"px)", to="translateX("+(-textWidth)+"px)";
+    track.style.transform=from;
+    if(track.animate){
+      var anim=track.animate([{transform:from},{transform:to}],
+        {duration:ms,easing:"linear",fill:"forwards"});
+      anim.onfinish=done;
+    }else{
+      track.style.transition="transform "+ms+"ms linear";
+      requestAnimationFrame(function(){ track.style.transform=to; });
+    }
+    setTimeout(done,ms+350); /* gone by itself, whatever the browser did */
+  });
+}
+function announceRoom(title,text,iconHtml){
+  /* Not a panel over the room any more: the thin strip across the top,
+     and it clears itself. The gift or box itself still shows big in
+     the middle, separately. */
+  vviFloatBanner(title,text);
 }
 async function loadRoomTaskBoxDefs(){
   if(!sb)return;
@@ -7254,9 +7321,8 @@ function awardRoomTaskPoints(amount,reason,rm,userId){
       if(unlocked.length){
         var top=unlocked[unlocked.length-1];
         announceRoom(top.banner_text||(top.title+" is ready to open!"),
-          nameWithText(profile.id,profile.stage_name," reached "+after.toLocaleString()+" points today in "+rm.title+". Open it free — gold coins or a classy gift is inside."),
+          nameWithText(profile.id,profile.stage_name," · "+after.toLocaleString()+" points today · open it free"),
           top.stage===3?GIFT_ICONS.royalbox:GIFT_ICONS.taskbox);
-        toast("◆ "+(top.banner_text||top.title+" unlocked"));
       }
     }
     return true;
@@ -7294,17 +7360,15 @@ async function checkReceivedGifts(){
     var myXp=await awardSingerXp(values.reduce(function(n,v){return n+giftSingerXp(v)},0));
     var famGain=await awardFamilyPoints("gift_received",
       values.reduce(function(n,v){return n+giftFamilyXp(v)},0));
-    var gains="+"+(20*fresh.length)+" task box points"
-      +(myXp?" · +"+myXp+" XP for you":"")
-      +(famGain?" · +"+famGain.points+" Family XP for "+famGain.family.name+" (Family Level "+famGain.level+")":"");
+    var gains="+"+(20*fresh.length)+" task points"
+      +(myXp?" · +"+myXp+" XP":"")
+      +(famGain?" · +"+famGain.points+" Family XP":"");
     var first=fresh[0];
     var sent=allGifts.filter(function(g){return g.id&&g.id===first.gift_id})[0];
     announceRoom("◆ A gift for you ◆",
       nameWithText(first.sender_id,"A singer"," sent you "+(sent?"the "+sent.name:"a gift")
-        +(fresh.length>1?" · "+fresh.length+" gifts in all":"")
-        +" in "+rm.title+". "+gains+"."),
+        +(fresh.length>1?" · "+fresh.length+" gifts":"")+" · "+gains),
       sent?(GIFT_ICONS[sent.icon]||GIFT_ICONS.diamond):GIFT_ICONS.diamond);
-    toast("◆ A gift for you · "+gains);
   }
 }
 function renderRoomTaskBoxes(){
@@ -7428,9 +7492,9 @@ async function openRoomTaskBox(bx){
     awardRoomXp(50*bx.stage,"task");
     await loadInventory(); renderCabinet(); renderWallets();
     announceRoom("◆ "+bx.title+" opened ◆",
-      nameWithText(profile.id,profile.stage_name," won "+(gift?"the "+gift.name+" — it is in My Gift Cabinet now, ready to send free to a cover song, in a chat room, or to a guest."
-        :coins.toLocaleString()+" free gold coins — in the wallet now, the same gold coins as recharge.")
-      +" "+rm.title+" gains "+(50*bx.stage)+" room XP."+(official&&points<bx.target_points?" ✓ OFFICIAL test opening, free.":"")),
+      nameWithText(profile.id,profile.stage_name," won "+(gift?"the "+gift.name
+        :coins.toLocaleString()+" free gold coins")
+      +" · +"+(50*bx.stage)+" Room XP"+(official&&points<bx.target_points?" · ✓ OFFICIAL":"")),
       gift?(GIFT_ICONS[gift.icon]||GIFT_ICONS.diamond):GIFT_ICONS.coins);
     if(typeof roomEvent==="function")roomEvent("Task box opened",profile.stage_name+" opened the "
       +bx.title+" in "+rm.title+" and won "+prizeName+"!",true);
@@ -7441,10 +7505,8 @@ async function openRoomTaskBox(bx){
           :"Free gold coins, in your wallet now.");
     toast("◆ "+bx.title+": "+prizeName);
   }catch(e){
-    announceRoom("The box could not open just yet",
-      (e.message||"Please try again in a moment")+". Nothing was charged — if it keeps happening, contact customer service.",
+    announceRoom("The box could not open just yet","Please try again in a moment · nothing was charged",
       GIFT_ICONS.taskbox);
-    toast("The box could not be opened: "+(e.message||"please try again"));
   }finally{
     delete roomTaskBusy[bx.stage];
     if(currentRoom&&currentRoom.id===rm.id)renderRoomTaskBoxes();
@@ -9088,18 +9150,11 @@ async function checkFirstRecharge(){
 }
 /* ---- the banner that comes across the top of the room ---- */
 var lastRoomEventKey="";
-function showRoomEvent(title,text,action){
-  ["roomeventbanner","chateventbanner"].forEach(function(id){
-    var box=$(id); if(!box)return; box.innerHTML="";
-    var d=el("div","eventbanner");
-    d.appendChild(el("div","burst","◆ ◆ ◆ ◆ ◆"));
-    d.appendChild(el("b",null,"◆ "+title+" ◆"));
-    if(text)d.appendChild(el("p",null,text));
-    if(action){
-      var b=el("button","btn",action.label); b.onclick=action.fn; d.appendChild(b);
-    }
-    box.appendChild(d);
-  });
+function showRoomEvent(title,text){
+  /* The same thin strip as every announcement: it floats across the
+     top and disappears by itself. No button ever lives in a banner --
+     an open box is grabbed from the box itself, big in the middle. */
+  vviFloatBanner(title,text);
 }
 async function roomEvent(title,text,post){
   showRoomEvent(title,text);
@@ -9125,23 +9180,64 @@ function thrownBoxClaimName(m){ return "VVI Thrown Box Claim: "+(m.id||m.created
 function thrownBoxMessage(){
   return thrownBoxMessages().filter(function(m){return !vviRow(thrownBoxClaimName(m))})[0]||null;
 }
+var vviRoomEventSeen={}, vviCrossBoxSeen={}, vviCrossBoxAt=0, vviCrossBoxBusy=false;
 function syncRoomEventBanner(){
   if(!currentRoom||typeof vviRows==="undefined")return;
-  var events=messages.filter(function(m){return /^◆◆ /.test(m.message||"")});
-  var m=events[events.length-1];
-  if(!m||(m.created_at&&Date.now()-new Date(m.created_at)>2*3600*1000))return;
-  var key=currentRoom.id+"|"+(m.id||m.created_at||m.message);
   var thrown=profile?thrownBoxMessage():null;
-  var claimable=!!thrown;
   /* The box itself, big in the middle -- for everyone already here, and
-     the moment anyone else comes into the room. */
+     the moment anyone else comes into the room. That is the grab; the
+     banner only carries the news across the top. */
   if(thrown&&typeof vviShowOpenBox==="function")vviShowOpenBox(thrown);
-  if(key===lastRoomEventKey&&!claimable)return;
-  lastRoomEventKey=key;
-  var body=String(m.message).replace(/^◆◆ /,""), cut=body.indexOf(" — ");
-  showRoomEvent(cut>-1?body.slice(0,cut):body,cut>-1?body.slice(cut+3):"",
-    claimable?{label:"◆ Grab the open box gift · free",fn:function(){claimThrownBox(thrown)}}:null);
+  /* Fresh news only, once each. Walking into a room never replays its
+     old announcements, and a refresh never brings one back -- the old
+     version re-showed a claimable box on every refresh, which is why
+     the panel would not go away. Your own news was shown the moment
+     you made it, so it is not shown again from the database. */
+  messages.filter(function(m){return /^◆◆ /.test(m.message||"")}).forEach(function(m){
+    var key=currentRoom.id+"|"+(m.id||m.created_at||m.message);
+    if(vviRoomEventSeen[key])return;
+    vviRoomEventSeen[key]=true; lastRoomEventKey=key;
+    if(profile&&m.user_id===profile.id)return;
+    var age=m.created_at?Date.now()-new Date(m.created_at).getTime():0;
+    if(age>120000||age<-60000)return;
+    var body=String(m.message).replace(/^◆◆ /,""), cut=body.indexOf(" — ");
+    showRoomEvent(cut>-1?body.slice(0,cut):body,cut>-1?body.slice(cut+3):"");
+  });
+  vviCheckOfficialBoxBroadcast();
 }
+/* Only the Highest Official's open box travels: a thin strip across
+   the top of the other party rooms -- closed ones too -- so singers
+   know which open room to come into and grab the gift free. Ordinary
+   gifts, staff boxes and room news never leave their own room. The
+   strip blocks no tap and is gone by itself, like every banner. */
+async function vviCheckOfficialBoxBroadcast(){
+  if(!sb||!profile||!currentRoom||vviCrossBoxBusy)return;
+  if(typeof vviInRoomView==="function"&&!vviInRoomView())return;
+  var now=Date.now();
+  if(now-vviCrossBoxAt<10000)return;
+  vviCrossBoxAt=now; vviCrossBoxBusy=true;
+  try{
+    var r=await sb.from("room_messages")
+      .select("id,room_id,user_id,sender_name,message,created_at")
+      .like("message","◆◆ Open box —%")
+      .gte("created_at",new Date(now-3*60*1000).toISOString())
+      .order("created_at",{ascending:false}).limit(5);
+    if(r.error||!r.data||!currentRoom)return;
+    r.data.slice().reverse().forEach(function(m){
+      var key=m.id||(m.room_id+"|"+m.created_at+"|"+m.message);
+      if(vviCrossBoxSeen[key])return;
+      vviCrossBoxSeen[key]=true;
+      if(m.room_id===currentRoom.id||m.user_id===profile.id)return;
+      if(!isHighest(profilesById[m.user_id]))return; /* hers alone */
+      var rm=rooms.filter(function(x){return x.id===m.room_id})[0];
+      if(!rm||rm.is_banned||roomAccess(rm)!=="open")return; /* an open room to come into */
+      var hit=/· Prize: (.+)$/.exec(String(m.message||""));
+      showRoomEvent("Open box",(m.sender_name||"The Highest Official")
+        +" ✓ OFFICIAL · "+rm.title+" · grab the "+(hit?hit[1]:"gift")+" free!");
+    });
+  }catch(e){}finally{ vviCrossBoxBusy=false; }
+}
+setInterval(vviCheckOfficialBoxBroadcast,12000);
 async function claimThrownBox(m,btn){
   if(!canAct("grab an open box",currentRoom))return;
   if(btn){ if(btn.disabled)return; btn.disabled=true; btn.textContent="◆ Putting it in your baggage…"; }
@@ -9163,8 +9259,7 @@ async function claimThrownBox(m,btn){
     vviCloseOpenBox();
     await loadInventory(); renderCabinet();
     if(currentRoom)loadGifts(true); /* the baggage tray shows it at once */
-    showRoomEvent("Open box grabbed",profile.stage_name+" grabbed the "+prize.name
-      +" free — it is in the Gift Baggage now.");
+    showRoomEvent("Open box grabbed",profile.stage_name+" grabbed the "+prize.name+" free");
     vviShowBoxPrize("You grabbed it free",prize.name,prize.icon,
       "In your Gift Baggage now — gift it to someone, or to your own song cover.");
     toast("◆ "+prize.name+" · in your Gift Baggage");
@@ -9199,10 +9294,8 @@ async function throwTaskBox(){
   closeRoomSheet(); /* so the box is seen opening in the middle of the room */
   await roomEvent("Open box",profile.stage_name
     +(highest?" ✓ OFFICIAL":" · OFFICIAL STAFF")
-    +" opened a box for everyone in "+currentRoom.title+" — anyone here, and anyone who comes in, grab the "
-    +prize.name+" free, straight into your Gift Baggage! · Prize: "+prize.name,true);
+    +" opened a box for everyone · grab the "+prize.name+" free! · Prize: "+prize.name,true);
   awardRoomXp(50,"task");
-  toast("◆ Box opened for everyone · "+prize.name);
   loadRoomData();
 }
 function renderThrowBoxPanel(box){
@@ -12410,8 +12503,7 @@ async function finishCurrentSong(q,btn){
   if(room)gains.push("+"+room.amount+" Room XP · Room Level "+room.level+(room.leveled?" ◆ LEVEL UP":""));
   if(fam)gains.push("+"+fam.points+" Family XP · "+fam.family.name+" Level "+fam.level+(famLevel0&&fam.level>famLevel0?" ◆ LEVEL UP":""));
   announceRoom("◆ Song finished · "+song+" ◆",
-    profile.stage_name+" finished "+(isDuet?"a duet":"a song")+". "+gains.join(" · ")
-    +". Rooms level up from songs, tasks, gifts and chat; families level up from what every member does.",
+    profile.stage_name+(gains.length?" · "+gains.join(" · "):""),
     (typeof GIFT_ICONS!=="undefined"&&GIFT_ICONS.diamond)||"");
   if(!isDuet&&sb){
     var r=await sb.from("song_queue").delete().eq("id",q.id).eq("user_id",profile.id);
@@ -14492,7 +14584,7 @@ function vviShowOpenBox(m){
   var grab=el("button","grab","◆ Grab it free · into my baggage"); grab.type="button";
   grab.onclick=function(){ claimThrownBox(m,grab); };
   card.appendChild(grab);
-  var later=el("button","later","Later — it stays in the banner at the top"); later.type="button";
+  var later=el("button","later","Not now"); later.type="button";
   later.onclick=x.onclick;
   card.appendChild(later);
   d.appendChild(card);
