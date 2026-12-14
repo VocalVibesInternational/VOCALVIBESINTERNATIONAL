@@ -5564,10 +5564,20 @@ async function sendGift(g,ctx){
   /* The recipient is an ID. (This once passed the whole profile object,
      so the database refused every gift with a chosen recipient.) */
   var to=ctx?ctx.receiverId:((typeof giftReceiverId!=="undefined"&&giftReceiverId&&profilesById[giftReceiverId]?giftReceiverId:null)||(seated&&seated.user_id)||(currentRoom&&currentRoom.host_id)||null);
-  var base={gift_id:g.id,sender_id:profile.id,receiver_id:to,cost_coins:coins};
+  /* gift_transactions requires gift_name as well as gift_id. Every gift
+     path goes through here -- room and Official free gifts, baggage and
+     cabinet gifts, and recording/cover gifts -- and every insert variant
+     below is built from this base, so the selected gift's name is always
+     saved with the gift. (Leaving it out made the database refuse the
+     gift outright.) */
+  var giftName=String(g.name||"").trim();
+  if(!giftName){ toast("Sorry, that gift could not be sent just yet. Please tap another gift."); return; }
+  var base={gift_id:g.id,gift_name:giftName,sender_id:profile.id,receiver_id:to,cost_coins:coins};
   var variants;
-  if(ctx&&ctx.recordingId){
-    /* gift_transactions has no recording column; the singer is the receiver. */
+  if(ctx){
+    /* A recording/cover or private-group gift: gift_transactions has no
+       recording column, so the singer is the receiver, and no room is
+       needed (a group gift may be sent without ever entering one). */
     variants=[Object.assign({},base,{room_id:null}),base];
     if(currentRoom)variants.push(Object.assign({},base,{room_id:currentRoom.id}));
   }else{
@@ -5575,7 +5585,7 @@ async function sendGift(g,ctx){
               Object.assign({},base,{room_id:currentRoom.id,cost_shells:0})];
   }
   var err=await insertFirst("gift_transactions",variants);
-  if(err){ toast("The gift could not be sent: "+err.message); return; }
+  if(err){ toast("Sorry, the gift could not be sent just yet. Please try again in a moment."); return; }
   if(ctx&&ctx.recordingId){
     /* recording_gifts is a new table (see singing module); until it exists
        the paid gift_transactions row still earns the singer diamonds at
@@ -9160,7 +9170,7 @@ async function claimThrownBox(m,btn){
     toast("◆ "+prize.name+" · in your Gift Baggage");
     setTimeout(function(){ if(currentRoom)syncRoomEventBanner(); },3600);
   }catch(e){
-    toast("The gift could not be grabbed just yet: "+(e.message||"please try again"));
+    toast("Sorry, the gift could not be grabbed just yet. Please try again in a moment.");
     if(btn){ btn.disabled=false; btn.textContent="◆ Grab it free · into my baggage"; }
   }
 }
