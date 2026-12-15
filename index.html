@@ -1038,14 +1038,14 @@ h3{color:#2a1c02}
  <h1 class="logo">Sing<small>CHOOSE A SONG</small></h1>
  <div class="singpanel">
   <div class="singtabs"><button data-singtab="Recommended" class="on">Recommended</button><button data-singtab="History">History</button><button data-singtab="Hot">Hot</button></div>
-  <input id="songsearch" type="search" placeholder="Search original tracks…">
+  <input id="songsearch" type="search" placeholder="Search songs…">
   <div class="scenic singhero" data-art="singing"></div>
   <div id="songlist"></div>
  </div>
  <div class="onthelist"><div class="otl-left"><b><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg> On the List (<span id="otlcount">0</span>) ›</b><div class="otl-sub"><span class="hostpill">Host</span> Come and choose a song.</div></div>
  <button id="bigsingbtn" onclick="bigSing()">Sing</button></div>
  <div class="welcome-strip"><div class="welcomescript">Welcome · Bonjour</div>
- <div class="note">Original tracks only — <b>no copyrighted songs have been added</b>. Licensed famous-artist tracks are not connected yet. No YouTube links or copied tracks in the song library.</div></div>
+ <div class="note">No songs yet. Licensed and public domain songs will be added only after Roxy approves them. No copyrighted songs, YouTube links, or copied tracks.</div></div>
 </section>
 
 <!-- ROOMS LOBBY -->
@@ -1123,7 +1123,7 @@ var ART={"chat15": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGB
 var VIP_COLORS={0:["teal and gold","#0f766e"],1:["bronze","#b08d57"],2:["sky blue","#7dd3fc"],3:["turquoise","#2dd4bf"],4:["aquamarine","#7fffd4"],5:["silver","#c0c0c0"],6:["shiny mint","#98ffcc"],7:["lighter green","#90ee90"],8:["lavender","#c4b5fd"],9:["lilac","#d8b4fe"],10:["champagne","#e7ce8b"],11:["peach","#ffcc99"],12:["coral","#ff7f50"],13:["pink","#f9a8d4"],14:["rose","#fb7185"],15:["ruby","#e0115f"],16:["amethyst","#9966cc"],17:["platinum with gold and diamonds","#e5e4e2"]};
 var GIFTS=[["Rose",10,"🌹"],["Diamond",100,"💎"],["Headphones",300,"🎧"],["Crown",500,"👑"],["Microphone",500,"🎤"],["Golden Microphone",1000,"🎙️"],["Diamond Headphones",1500,"✨"],["Gold Phone",1800,"📱"],["Diamond Microphone",2000,"💠"],["Diamond Ring",3000,"💍"],["Luxury Watch",4000,"⌚"],["Crystal Chandelier",5000,"🪩"]];
 var TASKS=[["Daily Check-In",5],["Sing One Song",5],["Chat With Friends",2],["Invite a Friend",25],["Join a Duet",5],["Record Your Voice",3],["Visit Official Room",2],["Send a Gift",1],["Follow a Singer",1],["Like a Recording",1]];
-var TRACKS=[["Golden Hour Original","Pop backing"],["Beverly Lights","Soul backing"],["Midnight Meridian","R&B backing"],["Crystal Ballroom","Ballad backing"],["Turquoise Terrace","Latin backing"],["Diamond Wings","Dance backing"],["Velvet Evening","Jazz backing"],["Sunrise Serenade","Acoustic backing"]];
+var TRACKS=[];
 
 var ICONP={
 home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
@@ -1612,13 +1612,13 @@ $("gifbtn").onclick=function(){
 };
 /* SING QUEUE */
 window.openSingQueue=function(){
- showModal('<div class="singmodal"><h3>Queue a song</h3><p class="note">Recommended · History · Hot — original backing tracks. Licensed famous-artist tracks are not connected yet.</p>'+
+ showModal('<div class="singmodal"><h3>Queue a song</h3><p class="note">No songs yet. Licensed and public domain songs will be added only after Roxy approves them.</p>'+
   '<div class="scenic singhero" style="background-image:linear-gradient(180deg,#0000 30%,#04150fd9),url('+ART.singing+')"></div>'+
   TRACKS.map(function(t){return '<div class="songrow"><span class="songic">'+ic("note",22)+'</span><span style="flex:1"><b>'+esc(t[0])+'</b><br><span class="muted">'+esc(t[1])+' · original</span></span><button class="requestbtn" onclick="queueSong(\''+esc(t[0])+'\')">Request</button></div>'}).join("")+
   '<button class="btn wide" onclick="closeModal()">Close</button></div>');
 };
 window.queueSong=async function(title){
- if(!TRACKS.some(function(t){return t[0]===title})){toast("Only original tracks in the library can be queued");return}
+ if(!TRACKS.some(function(t){return t[0]===title})){toast("No songs yet — songs are added only after Roxy approves them");return}
  if(ghost){toast("Ghost mode: nobody can see or hear you");return}
  var row={room_id:currentRoom.id,title:title,added_by_name:isHighest(profile)?"OFFICIAL":profile.stage_name,user_id:profile.id};
  try{var r=await sb.from("song_queue").insert(row);if(r.error)throw r.error}catch(e){toast("Could not queue — try again");return}
@@ -1631,14 +1631,14 @@ window.bigSing=function(){if(currentRoom&&roomMode==="singing"){openSingQueue()}
 window.requestSong=function(title){if(currentRoom&&roomMode==="singing"){queueSong(title)}else{go("rooms");toast("Enter a Singing room first — then Request queues your song")}};
 function renderSongs(q){
  var list=TRACKS.slice();
- if(singTab==="Hot")list=[TRACKS[5],TRACKS[0],TRACKS[2],TRACKS[6],TRACKS[1],TRACKS[3],TRACKS[4],TRACKS[7]];
+ if(singTab==="Hot")list=TRACKS.slice().reverse();
  if(singTab==="History"){var h=[];try{h=JSON.parse(localStorage.getItem("vvi_song_history")||"[]")}catch(e){}
   list=h.map(function(t){return TRACKS.find(function(x){return x[0]===t})}).filter(Boolean);
   if(!list.length){$("songlist").innerHTML='<p class="note" style="padding:14px 4px">No songs queued yet. Songs you Request will appear here in History.</p>';updateOnTheList();return}}
  var shown=list.filter(function(t){return !q||t[0].toLowerCase().indexOf(q)>-1});if(!q)shown=shown.slice(0,5);
  $("songlist").innerHTML=shown.map(function(t){
   return '<div class="songrow"><span class="songic">'+ic("note",22)+'</span><span style="flex:1;min-width:0"><b>'+esc(t[0])+'</b><br><span class="muted">'+esc(t[1])+' · original</span></span><button class="requestbtn" onclick="requestSong(\''+esc(t[0])+'\')">Request</button></div>'}).join("")
-  ||'<p class="note" style="padding:14px 4px">No original track matches. Licensed catalog search opens when the licensed provider is connected.</p>';
+  ||'<p class="note" style="padding:14px 4px">No songs yet. Licensed and public domain songs will be added only after Roxy approves them.</p>';
  updateOnTheList();
 }
 document.querySelectorAll("[data-singtab]").forEach(function(b){b.onclick=function(){singTab=b.getAttribute("data-singtab");
