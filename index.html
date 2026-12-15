@@ -1748,9 +1748,17 @@ window.showProfile=function(p){
 
 /* OFFICIAL EVENTS — Highest Official creates/posts; everyone views on Home */
 var officialEvents=[],officialEventsLoaded=false,officialEventsTable=null,officialEventsNote="",editingEventId=null,pendingPoster="",pendingVideo="";
+var evSignups={},evSignupsTable=null,evSignupsNote="";
+function evSignupsLoad(){try{evSignups=JSON.parse(localStorage.getItem("vvi_event_signups")||"{}")}catch(e){evSignups={}}}
+function evSignupsSave(){try{localStorage.setItem("vvi_event_signups",JSON.stringify(evSignups));return true}catch(e){return false}}
+evSignupsLoad();
+function evSignupList(id){return evSignups[id]||[]}
+function evMySignup(id){return evSignupList(id).find(function(x){return profile&&x.user_id===profile.id})}
+async function evSignupsDbLoad(){if(!sb)return;var tables=["official_event_signups","event_signups"];for(var i=0;i<tables.length;i++){try{var r=await sb.from(tables[i]).select("*").limit(500);if(!r.error){evSignupsTable=tables[i];(r.data||[]).forEach(function(x){var eid=String(x.event_id||"");if(!eid)return;if(!evSignups[eid])evSignups[eid]=[];if(!evSignups[eid].some(function(y){return y.user_id===x.user_id}))evSignups[eid].push({user_id:x.user_id,stage_name:x.stage_name||"",vid:x.vid||"",created_at:x.created_at||""})});evSignupsSave();return}}catch(e){}}evSignupsNote="Note for you only: sign-ups are saved on this device for now — the database sign-ups table is not connected yet, so sign-ups from other phones will show here once it is connected."}
+async function evSignupDb(row,del){if(!sb||!evSignupsTable)return false;try{var r=del?await sb.from(evSignupsTable).delete().eq("event_id",row.event_id).eq("user_id",row.user_id):await sb.from(evSignupsTable).insert(row);return !r.error}catch(e){return false}}
 function evLocalLoad(){try{return JSON.parse(localStorage.getItem("vvi_official_events")||"[]")}catch(e){return[]}}
 function evLocalSave(){try{localStorage.setItem("vvi_official_events",JSON.stringify(officialEvents));return true}catch(e){return false}}
-function evNorm(r){return{id:String(r.id||("ev"+Date.now())),title:r.title||"",date:r.date||r.event_date||"",time:r.time||r.event_time||"",description:r.description||r.announcement||"",poster:r.poster||r.poster_url||"",video:r.video||r.video_url||r.video_link||"",created_at:r.created_at||""}}
+function evNorm(r){return{id:String(r.id||("ev"+Date.now())),title:r.title||"",date:r.date||r.event_date||"",time:r.time||r.event_time||"",description:r.description||r.announcement||"",poster:r.poster||r.poster_url||"",video:r.video||r.video_url||r.video_link||"",signup_enabled:!!(r.signup_enabled||r.allow_signup),signup_note:r.signup_note||"",signup_deadline:r.signup_deadline||"",signup_max:+(r.signup_max||r.max_spots||0),created_at:r.created_at||""}}
 function evSort(){officialEvents.sort(function(a,b){return String(a.date+" "+a.time).localeCompare(String(b.date+" "+b.time))})}
 async function loadOfficialEvents(){
  var local=evLocalLoad().map(evNorm),byId={};
@@ -1766,7 +1774,7 @@ async function loadOfficialEvents(){
   officialEvents=Object.values(byId);evSort();
   officialEventsNote=got?"Events save to the app database ("+officialEventsTable+") and show to all users.":"Note for you only: no events table answered in the database yet, so events are saved on this device for now. They show here, but other phones will see them once the database events table is connected.";
  }else officialEventsNote="Note for you only: database connection did not load, so events are saved on this device for now.";
- officialEventsLoaded=true;renderHomeEvents();
+ await evSignupsDbLoad();officialEventsLoaded=true;renderHomeEvents();
 }
 function evWhen(e){
  var d=e.date?new Date(e.date+"T12:00:00"):null;
@@ -1786,7 +1794,8 @@ function renderHomeEvents(){
   return '<button class="evcard" onclick="openOfficialEvent(\''+esc(e.id)+'\')">'+
    (e.poster?'<img class="evposter" src="'+esc(e.poster)+'" alt="Event poster">':'<div class="datebox">OFFICIAL<br>EVENT</div>')+
    '<span style="flex:1;min-width:0"><b>'+esc(e.title)+'</b><div class="evdate">'+esc(evWhen(e))+'</div>'+
-   '<div class="muted">'+esc((e.description||"Tap to see the announcement").slice(0,110))+'</div></span>'+ic("cal",28)+'</button>';
+   '<div class="muted">'+esc((e.description||"Tap to see the announcement").slice(0,110))+'</div>'+
+   (e.signup_enabled?'<div class="evdate">Sign up open · '+evSignupList(e.id).length+' signed up — tap to sign up</div>':"")+'</span>'+ic("cal",28)+'</button>';
  }).join("");
 }
 function evVideoHTML(e){
@@ -1803,14 +1812,58 @@ window.openOfficialEvent=function(id){
   (e.poster?'<img class="evpreview" src="'+esc(e.poster)+'" alt="Event poster">':"")+
   evVideoHTML(e)+
   (e.description?'<p style="white-space:pre-wrap">'+esc(e.description)+'</p>':"")+
+  evSignupHTML(e)+
   '<button class="btn wide" onclick="closeModal()">Close</button></div>');
+};
+function evSignupHTML(e){
+ if(!e.signup_enabled)return "";
+ var list=evSignupList(e.id),mine=evMySignup(e.id),full=e.signup_max>0&&list.length>=e.signup_max;
+ var past=e.signup_deadline&&new Date(e.signup_deadline+"T23:59:59")<new Date();
+ return '<div class="card" style="margin:14px 0;color:#fff3d6!important"><h3 style="color:#ffe9a8!important">Sign up for this event</h3>'+
+ (e.signup_note?'<p style="color:#fff3d6!important">'+esc(e.signup_note)+'</p>':"")+
+ '<p class="note" style="color:#ffe9a8">'+list.length+(e.signup_max>0?" of "+e.signup_max:"")+' signed up'+(e.signup_deadline?" · Sign up by "+esc(e.signup_deadline):"")+'</p>'+
+ (mine?'<p style="color:#ffe9a8!important"><b>You\'re signed up ✓</b></p><button class="btn ghost wide" onclick="cancelEventSignup(\''+esc(e.id)+'\')">Cancel signup</button>'
+ :past?'<p style="color:#ffe9a8!important"><b>Sign-up has closed.</b></p>'
+ :full?'<p style="color:#ffe9a8!important"><b>This event is full.</b></p>'
+ :'<button class="btn wide" onclick="signupForEvent(\''+esc(e.id)+'\')">Sign up for this event</button>')+'</div>';
+}
+window.signupForEvent=async function(id){
+ var e=officialEvents.find(function(x){return x.id===id});if(!e||!e.signup_enabled||!profile)return;
+ if(evMySignup(id))return;
+ var list=evSignupList(id);
+ if(e.signup_max>0&&list.length>=e.signup_max){toast("This event is full");return}
+ var row={event_id:id,user_id:profile.id,stage_name:profile.stage_name||"",vid:vidOf(profile),created_at:new Date().toISOString()};
+ if(!evSignups[id])evSignups[id]=[];
+ evSignups[id].push({user_id:row.user_id,stage_name:row.stage_name,vid:row.vid,created_at:row.created_at});
+ evSignupsSave();var dbOk=await evSignupDb(row,false);
+ toast(dbOk?"You're signed up for "+e.title:"You're signed up — saved on this device for now");
+ openOfficialEvent(id);
+};
+window.cancelEventSignup=async function(id){
+ if(!profile)return;
+ evSignups[id]=evSignupList(id).filter(function(x){return x.user_id!==profile.id});
+ evSignupsSave();await evSignupDb({event_id:id,user_id:profile.id},true);
+ toast("Signup cancelled");openOfficialEvent(id);
+};
+window.openEventSignups=async function(id){
+ if(!isHighest(profile))return;
+ await evSignupsDbLoad();
+ var e=officialEvents.find(function(x){return x.id===id});if(!e)return;
+ var list=evSignupList(id);
+ showModal('<div class="adminpage"><p class="evdate">HIGHEST OFFICIAL ADMINISTRATIVE PAGE</p><h2>Sign-ups — '+esc(e.title)+'</h2>'+
+ '<p class="note" style="color:#ffe9a8">'+list.length+' signed up'+(e.signup_max>0?" of "+e.signup_max+" spots":"")+'</p>'+
+ (evSignupsNote?'<p class="note"><b>'+esc(evSignupsNote)+'</b></p>':"")+
+ (list.length?list.map(function(x,i){return '<div class="card evrow"><div style="flex:1"><b>'+(i+1)+'. '+esc(x.stage_name||"Singer")+'</b><div class="evdate">'+esc(x.vid||"")+(x.created_at?" · "+esc(new Date(x.created_at).toLocaleString()):"")+'</div></div></div>'}).join(""):'<p class="note">No one has signed up yet.</p>')+
+ '<button class="btn ghost wide" onclick="openOfficialEventsAdmin()">Back to Official Events</button></div>');
 };
 function evAdminListHTML(){
  if(!officialEvents.length)return '<p class="note">No official events posted yet. Create your first one above.</p>';
  return officialEvents.map(function(e){
   return '<div class="card evrow">'+(e.poster?'<img class="evposter" src="'+esc(e.poster)+'" alt="">':'<div class="datebox">SOON</div>')+
    '<div style="flex:1;min-width:0"><b>'+esc(e.title)+'</b><div class="evdate">'+esc(evWhen(e))+'</div>'+
+   (e.signup_enabled?'<div class="evdate">Sign-up open · '+evSignupList(e.id).length+' signed up</div>':"")+
    '<div class="evbtns"><button class="btn ghost" onclick="editOfficialEvent(\''+esc(e.id)+'\')">Edit</button>'+
+   (e.signup_enabled?'<button class="btn ghost" onclick="openEventSignups(\''+esc(e.id)+'\')">Sign-ups ('+evSignupList(e.id).length+')</button>':"")+
    '<button class="btn ghost" onclick="deleteOfficialEvent(\''+esc(e.id)+'\')">Delete</button>'+
    '<button class="btn ghost" onclick="openOfficialEvent(\''+esc(e.id)+'\')">View</button></div></div></div>';
  }).join("");
@@ -1830,6 +1883,11 @@ window.openOfficialEventsAdmin=async function(){
   '<label>Poster image from your phone</label><input id="evPosterFile" type="file" accept="image/*"><div id="evPosterPrev"></div>'+
   '<label>Video from your phone (short video)</label><input id="evVideoFile" type="file" accept="video/*"><div id="evVideoPrev"></div>'+
   '<label>Or video link</label><input id="evVideoLink" type="url" placeholder="Paste a video link (YouTube or MP4)">'+
+  '<label style="display:flex;gap:10px;align-items:center"><input id="evSignupOn" type="checkbox" style="width:24px;height:24px" onchange="document.getElementById(\'evSignupFields\').style.display=this.checked?\'block\':\'none\'"> Allow users to sign up for this event</label>'+
+  '<div id="evSignupFields" style="display:none">'+
+  '<label>Sign-up note (optional)</label><input id="evSignupNote" placeholder="Example: Singers, sign up to perform!">'+
+  '<label>Sign-up deadline (optional)</label><input id="evSignupDeadline" type="date">'+
+  '<label>Maximum spots (optional, leave empty for unlimited)</label><input id="evSignupMax" type="number" min="1" placeholder="Example: 20"></div>'+
   '<p class="note" id="evMsg"></p>'+
   '<button class="btn wide" id="evPublish" onclick="publishOfficialEvent()">Publish event</button>'+
   '<button class="btn ghost wide" onclick="closeModal()">Close</button>'+
@@ -1869,7 +1927,7 @@ function evPickVideo(input){
 }
 async function evDbSave(e,isNew){
  if(!sb||!officialEventsTable)return{ok:false,why:"no database events table"};
- var row={id:e.id,title:e.title,event_date:e.date||null,event_time:e.time||null,description:e.description,poster_url:e.poster||null,video_url:e.video||null};
+ var row={id:e.id,title:e.title,event_date:e.date||null,event_time:e.time||null,description:e.description,poster_url:e.poster||null,video_url:e.video||null,signup_enabled:!!e.signup_enabled,signup_note:e.signup_note||null,signup_deadline:e.signup_deadline||null,signup_max:e.signup_max||null};
  try{
   var r=isNew?await sb.from(officialEventsTable).insert(row):await sb.from(officialEventsTable).update(row).eq("id",e.id);
   if(r.error&&/column|schema/i.test(r.error.message||"")){
@@ -1886,7 +1944,7 @@ window.publishOfficialEvent=async function(){
  if(!date){evMsg("Choose the event date.");return}
  if(link&&!/^https?:\/\//i.test(link)){evMsg("The video link must start with https://");return}
  var isNew=!editingEventId;
- var e={id:editingEventId||("ev"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),title:title,date:date,time:time,description:desc,poster:pendingPoster,video:link||pendingVideo};
+ var e={id:editingEventId||("ev"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),title:title,date:date,time:time,description:desc,poster:pendingPoster,video:link||pendingVideo,signup_enabled:!!($("evSignupOn")&&$("evSignupOn").checked),signup_note:$("evSignupNote")?$("evSignupNote").value.trim():"",signup_deadline:$("evSignupDeadline")?$("evSignupDeadline").value:"",signup_max:$("evSignupMax")?Math.max(0,parseInt($("evSignupMax").value)||0):0};
  var btn=$("evPublish");if(btn){btn.disabled=true;btn.textContent="Publishing…"}
  var db=await evDbSave(e,isNew);
  if(isNew)officialEvents.push(e);else officialEvents=officialEvents.map(function(x){return x.id===e.id?e:x});
@@ -1901,6 +1959,7 @@ window.editOfficialEvent=function(id){
  editingEventId=id;pendingPoster=e.poster||"";pendingVideo=/^data:video\//.test(e.video||"")?e.video:"";
  $("evTitle").value=e.title;$("evDate").value=e.date||"";$("evTime").value=e.time||"";$("evDesc").value=e.description||"";
  $("evVideoLink").value=pendingVideo?"":(e.video||"");
+ if($("evSignupOn")){$("evSignupOn").checked=!!e.signup_enabled;$("evSignupFields").style.display=e.signup_enabled?"block":"none";$("evSignupNote").value=e.signup_note||"";$("evSignupDeadline").value=e.signup_deadline||"";$("evSignupMax").value=e.signup_max||""}
  evShowPoster();evShowVideo();
  var btn=$("evPublish");if(btn)btn.textContent="Save changes & publish";
  evMsg("Editing: "+e.title);window.scrollTo(0,0);
