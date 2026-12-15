@@ -1045,11 +1045,7 @@ h3{color:#2a1c02}
  <div class="onthelist"><div class="otl-left"><b><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg> On the List (<span id="otlcount">0</span>) ›</b><div class="otl-sub"><span class="hostpill">Host</span> Come and choose a song.</div></div>
  <button id="bigsingbtn" onclick="bigSing()">Sing</button></div>
  <div class="welcome-strip"><div class="welcomescript">Welcome · Bonjour</div>
- <div class="note">Licensed famous-artist tracks are <b>not connected yet</b> — no YouTube links or copied tracks. Original backing list above; backing audio and live room voice are not connected yet. Queueing and lyrics work, and you can sing along on your device.</div></div>
- <div class="card owntrack"><b>Your own track</b><p class="note">Sing with an MP3/M4A from your phone that you have the right to use. It stays on your device.</p>
- <input type="file" id="owntrack" accept="audio/*"><audio id="player" controls style="width:100%"></audio>
- <label>Your own or licensed lyrics (.lrc timed lines welcome)</label>
- <textarea id="lyricsin" rows="4" placeholder="[00:12.00] Your lyric line…"></textarea></div>
+ <div class="note">Original tracks only — <b>no copyrighted songs have been added</b>. Licensed famous-artist tracks are not connected yet. No YouTube links or copied tracks in the song library.</div></div>
 </section>
 
 <!-- ROOMS LOBBY -->
@@ -1622,6 +1618,7 @@ window.openSingQueue=function(){
   '<button class="btn wide" onclick="closeModal()">Close</button></div>');
 };
 window.queueSong=async function(title){
+ if(!TRACKS.some(function(t){return t[0]===title})){toast("Only original tracks in the library can be queued");return}
  if(ghost){toast("Ghost mode: nobody can see or hear you");return}
  var row={room_id:currentRoom.id,title:title,added_by_name:isHighest(profile)?"OFFICIAL":profile.stage_name,user_id:profile.id};
  try{var r=await sb.from("song_queue").insert(row);if(r.error)throw r.error}catch(e){toast("Could not queue — try again");return}
@@ -1647,7 +1644,7 @@ function renderSongs(q){
 document.querySelectorAll("[data-singtab]").forEach(function(b){b.onclick=function(){singTab=b.getAttribute("data-singtab");
  document.querySelectorAll("[data-singtab]").forEach(function(x){x.classList.toggle("on",x===b)});renderSongs(($("songsearch").value||"").toLowerCase())}});
 $("songsearch").oninput=function(e){renderSongs(e.target.value.toLowerCase())};renderSongs("");
-$("owntrack").onchange=function(e){if(e.target.files[0])$("player").src=URL.createObjectURL(e.target.files[0])};
+if($("owntrack"))$("owntrack").onchange=function(e){if(e.target.files[0])$("player").src=URL.createObjectURL(e.target.files[0])};
 /* GIFTS */
 function chime(){try{var ctx=new(window.AudioContext||window.webkitAudioContext)();[880,1174,1568].forEach(function(f,i){
  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
