@@ -167,6 +167,8 @@ label{color:#f3d98b;display:block;margin-top:10px}
 .profilepage label{margin-top:14px}
 .songrow{border-bottom:1px solid #c9a24b55}
 #scr-auth .card,#scr-home .card{backdrop-filter:none}
+.entbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;color:var(--c);text-shadow:0 0 18px currentColor,0 0 42px currentColor;animation:entBigPulse 1.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes entBigPulse{from{transform:scale(.92);opacity:.75}to{transform:scale(1.08);opacity:1}}
 </style>
 <style>.wings .avatar{animation:floaty 2.6s ease-in-out infinite alternate;box-shadow:0 0 0 2px #0d0902,0 0 0 5px #e8c96a,0 0 34px #f3d98bcc}
 @keyframes floaty{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.02)}}
@@ -1692,7 +1694,7 @@ function showBanner(text){if(!bannersOn)return;var b=$("bannerbar");b.textConten
  setTimeout(function(){b.style.display="none"},7000)}
 /* ENTRANCES */
 function entranceHTML(){var sp="";for(var i=0;i<16;i++){sp+='<span class="espark" style="left:'+(4+i*6)+'%;animation-delay:'+((i%8)*0.18)+'s"></span>'}
- return '<div class="epanel"><img src="'+ENTRANCE_IMG+'" alt="ROXY OFFICIAL entrance">'+sp+'</div>'}
+ return '<div class="epanel"><img src="'+ENTRANCE_IMG+'" alt="OFFICIAL entrance">'+sp+'</div>'}
 function playEntranceSound(){try{
   if(window._entranceAudio){try{window._entranceAudio.pause()}catch(e){}}
   var a=new Audio(ENTRANCE_SND);a.volume=0;window._entranceAudio=a;
@@ -1717,7 +1719,7 @@ function showEntrance(kind){
  e._h=setTimeout(function(){e.classList.remove("on");e.innerHTML=""},kind==="official"?4600:3400);
 }
 window.previewEntrance=function(){if(ghost){toast("Ghost Mode is on — your entrance does not show in ghost mode");return}
- showModal('<h3 style="text-align:center">Your entrance</h3><div class="epreview"><img src="'+ENTRANCE_IMG+'" alt="ROXY OFFICIAL entrance"></div><p class="note" style="text-align:center">This is how it appears inside every party and chat room when you enter.</p><button class="btn wide" onclick="closeModal()">Close</button>');
+ showModal('<h3 style="text-align:center">Your entrance</h3><div class="epreview"><img src="'+ENTRANCE_IMG+'" alt="OFFICIAL entrance"></div><p class="note" style="text-align:center">This is how it appears inside every party and chat room when you enter.</p><button class="btn wide" onclick="closeModal()">Close</button>');
  playEntranceSound()};
 /* PROFILES */
 function profileBG(p){
@@ -2130,7 +2132,7 @@ function pendPreview(item){if(item.img)return '<div class="luxprev" style="--pc:
  var top=item.anim;
  return '<div class="pendprev'+(top?" top":"")+'" style="--c:'+item.color+'">'+(item.wings?wingSVG("storewings"):"")+
  '<span class="pendspin"></span><span class="pendring"></span><span class="pendcore" aria-hidden="true"></span>'+
- '<span class="pendgem">'+esc(item.gem||"◆")+'</span>'+(top?'<span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">◆</span><span class="spark s4">✦</span>':"")+'</div>'}
+(top?'<span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">◆</span><span class="spark s4">✦</span>':"")+'</div>'}
 window.openPendantStore=async function(){if(!profile){toast("Sign in first");return}await loadStoreDb();var st=myPend();
  var bal=isHighest(profile)?"∞ (Official)":(profile.coins||0);
  var html='<div class="storepage"><button class="btn ghost" onclick="closeModal()">‹ Back</button><h3>◆ Pendant Store</h3>'+
@@ -2264,7 +2266,7 @@ function wornEntranceFor(p){if(!p)return null;var all=lsGet("vvi_pendants",{}),s
  if(profile&&String(p.id)===String(profile.id)&&myPend().entranceWorn)return entById(myPend().entranceWorn);return null}
 function entranceScene(it,name,small){var mot="";for(var i=0;i<10;i++)mot+='<span class="entmotif" style="left:'+(4+i*10)+'%;animation-delay:'+(i*0.22)+'s;color:'+it.color+'">'+it.motif+'</span>';
  return '<div class="entscene'+(small?" small":"")+(it.anim?" luxury":"")+'" style="--c:'+it.color+'">'+mot+
- '<div class="entname">'+esc(name||"")+'</div><div class="entsub">'+esc(it.name)+'</div></div>'}
+ (name?'<div class="entname">'+esc(name)+'</div><div class="entsub">'+esc(it.name)+'</div>':'<div class="entbig" aria-hidden="true">'+it.motif+'</div>')+'</div>'}
 function entranceStoreHTML(){var st=myPend();var owned=st.entranceOwned||[];
  return '<h3>✦ Entrances</h3><p class="note">Animated entrances that play when you enter party and chat rooms. Beautiful, and never like the Official or VIP 17 entrances.</p><div class="storegrid">'+
  ENTRANCES.map(function(it){var own=owned.indexOf(it.id)>-1,worn=st.entranceWorn===it.id;
