@@ -864,6 +864,18 @@ h3{color:#2a1c02}
 /* ===== fix9: panels close on send, small GIFs/comments, fresh room on entry ===== */
 #chatstrip{font-size:14px!important;line-height:1.45!important}
 #chatstrip img.gif{width:min(120px,38vw)!important;max-width:120px!important;max-height:120px!important;border-radius:10px;margin:3px 0}
+
+.evcard{display:flex;gap:12px;align-items:center;border-radius:16px;border:1.5px solid #f3d98b;padding:12px;color:#fff;background:linear-gradient(160deg,#171106,#3a2a08);box-shadow:0 8px 20px #0007;margin:10px 0;cursor:pointer;text-align:left;width:100%}
+.evcard b{color:#ffe9a8;font-size:17px}.evcard .muted{color:#fff3d6;font-size:13px}
+.evposter{width:76px;height:96px;object-fit:cover;border-radius:12px;border:1.5px solid #f3d98b;flex:none;background:#241a05}
+.evdate{font-weight:800;color:#f3d98b;font-size:13px;margin:2px 0}
+.adminpage{padding:18px 16px 30px;color:#2a1c02;background:#fffaf0;min-height:100%}.adminpage h2,.adminpage h3,.adminpage label{color:#2a1c02!important}.adminpage .note{color:#5c430e}.adminpage p{color:#2a1c02}
+.adminpage h2{margin:4px 0 2px}.adminpage label{font-weight:700;display:block;margin-top:10px}
+.adminpage input,.adminpage textarea{margin:4px 0 6px}
+.evpreview{width:100%;max-height:320px;object-fit:contain;border-radius:14px;border:1.5px solid #c9a24b;background:#171106;margin:6px 0}
+.evvideo{width:100%;max-height:340px;border-radius:14px;background:#000;margin:8px 0}
+.evrow{display:flex;gap:10px;align-items:center}.evrow .evposter{width:52px;height:66px}
+.evbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 </style></head><body>
 <div id="app">
 <div id="bannerbar"></div><div id="ghostind">Ghost Mode ON — only you see this</div>
@@ -911,7 +923,7 @@ h3{color:#2a1c02}
  </div></div>
  <div class="sechead"><h3>Live Rooms</h3><span id="livecount"></span></div><div id="homeRooms"></div>
  <div class="sechead"><h3>Upcoming Events</h3><span>See all</span></div>
- <div class="eventcard scenic" data-art="lobby"><div class="datebox">SOON</div><div><b>Official events</b><div class="muted">No events announced yet. Official events will be posted here by the Highest Official.</div></div><span class="eventic"><svg class="svgic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span></div>
+ <div id="homeEvents"></div>
 </section>
 
 <!-- SING -->
@@ -1144,7 +1156,7 @@ function renderLobby(){var q=(($("lobbysearch")||{}).value||"").toLowerCase();
  var list=rooms.filter(function(rm){if(!q)return true;var h=profilesById[rm.host_id||rm.owner_id];return (rm.title+" "+(h?h.stage_name:"")).toLowerCase().indexOf(q)>-1});
  $("featuredlabel").textContent="FEATURED ROOMS"+(rooms.length?" · "+rooms.length+(rooms.length===1?" LIVE NOW":" LIVE NOW"):"");
  $("lobbylist").innerHTML=list.length?list.map(roomCard).join(""):'<div class="card note">No rooms open yet. Create your room above.</div>'}
-function renderHome(){$("livecount").textContent=rooms.length?rooms.length+" live now":"";
+function renderHome(){$("livecount").textContent=rooms.length?rooms.length+" live now":"";renderHomeEvents();if(!officialEventsLoaded)loadOfficialEvents();
  $("homeRooms").innerHTML=rooms.length?rooms.slice(0,4).map(roomCard).join(""):'<div class="card note">No live rooms right now. Tap Rooms to create your room.</div>'}
 if($("lobbysearch"))$("lobbysearch").oninput=renderLobby;
 $("createroomtoggle").onclick=function(){var b=$("createroombox");b.style.display=b.style.display==="none"?"block":"none"};
@@ -1637,6 +1649,8 @@ function ownExtras(p){
  if(isHighest(p)){
   html+='<div class="card"><b>Highest Official — only you see this</b>'+
    '<button class="btn wide" onclick="previewEntrance()">Preview my entrance</button>'+
+    '<button class="btn wide" onclick="openOfficialEventsAdmin()">Official Events — Create &amp; Post</button>'+
+    '<p class="note">Create official events with a poster announcement or video. Published events show to all users under Upcoming Events on Home.</p>'+
     '<label style="display:block"><input type="checkbox" id="ghostToggle" style="width:auto" '+(ghost?"checked":"")+'> Ghost Mode on/off</label>'+
    '<p class="note">In ghost mode nobody sees or hears you, no entrance shows, and you can enter any locked party or chat room to monitor. Report-saving and mute/remove/ban/close controls appear in the room menu.</p>'+
    '<label>Message monitoring — search stage name or VID #</label><input id="monitorsearch" placeholder="Stage name or VID #"><div id="monitorresults"></div></div>';
@@ -1730,6 +1744,183 @@ window.signOut=async function(){try{await sb.auth.signOut()}catch(e){}location.r
 window.showProfile=function(p){
  showModal(profileHTML(p,p.id===profile.id)+'<button class="btn wide" onclick="closeModal()">Close</button>');
  if(isHighest(p)){var a=new Audio(PROFILE_MUSIC);a.play().catch(function(){});window._profileAudio=a}
+};
+
+/* OFFICIAL EVENTS — Highest Official creates/posts; everyone views on Home */
+var officialEvents=[],officialEventsLoaded=false,officialEventsTable=null,officialEventsNote="",editingEventId=null,pendingPoster="",pendingVideo="";
+function evLocalLoad(){try{return JSON.parse(localStorage.getItem("vvi_official_events")||"[]")}catch(e){return[]}}
+function evLocalSave(){try{localStorage.setItem("vvi_official_events",JSON.stringify(officialEvents));return true}catch(e){return false}}
+function evNorm(r){return{id:String(r.id||("ev"+Date.now())),title:r.title||"",date:r.date||r.event_date||"",time:r.time||r.event_time||"",description:r.description||r.announcement||"",poster:r.poster||r.poster_url||"",video:r.video||r.video_url||r.video_link||"",created_at:r.created_at||""}}
+function evSort(){officialEvents.sort(function(a,b){return String(a.date+" "+a.time).localeCompare(String(b.date+" "+b.time))})}
+async function loadOfficialEvents(){
+ var local=evLocalLoad().map(evNorm),byId={};
+ local.forEach(function(e){byId[e.id]=e});
+ officialEvents=local;evSort();renderHomeEvents();
+ if(sb){
+  var tables=["official_events","events"],got=false;
+  for(var i=0;i<tables.length;i++){
+   try{var r=await sb.from(tables[i]).select("*").limit(100);
+    if(!r.error){officialEventsTable=tables[i];got=true;(r.data||[]).map(evNorm).forEach(function(e){byId[e.id]=e});break}
+   }catch(e){}
+  }
+  officialEvents=Object.values(byId);evSort();
+  officialEventsNote=got?"Events save to the app database ("+officialEventsTable+") and show to all users.":"Note for you only: no events table answered in the database yet, so events are saved on this device for now. They show here, but other phones will see them once the database events table is connected.";
+ }else officialEventsNote="Note for you only: database connection did not load, so events are saved on this device for now.";
+ officialEventsLoaded=true;renderHomeEvents();
+}
+function evWhen(e){
+ var d=e.date?new Date(e.date+"T12:00:00"):null;
+ var ds=d&&!isNaN(d)?d.toLocaleDateString(undefined,{weekday:"short",month:"long",day:"numeric",year:"numeric"}):(e.date||"Date to be announced");
+ var ts="";
+ if(e.time){var t=new Date("2000-01-01T"+e.time);ts=isNaN(t)?e.time:t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
+ return ds+(ts?" · "+ts:"");
+}
+function renderHomeEvents(){
+ var box=$("homeEvents");if(!box)return;
+ if(!officialEvents.length){
+  box.innerHTML='<div class="eventcard scenic" data-art="lobby"><div class="datebox">SOON</div><div><b>Official events</b><div class="muted">No events announced yet. Official events will be posted here by the Highest Official.</div></div><span class="eventic">'+ic("cal",30)+'</span></div>';
+  var el=box.querySelector(".scenic");if(el&&ART.lobby)el.style.backgroundImage="linear-gradient(180deg,#0000 42%,#000c),url("+ART.lobby+")";
+  return;
+ }
+ box.innerHTML=officialEvents.map(function(e){
+  return '<button class="evcard" onclick="openOfficialEvent(\''+esc(e.id)+'\')">'+
+   (e.poster?'<img class="evposter" src="'+esc(e.poster)+'" alt="Event poster">':'<div class="datebox">OFFICIAL<br>EVENT</div>')+
+   '<span style="flex:1;min-width:0"><b>'+esc(e.title)+'</b><div class="evdate">'+esc(evWhen(e))+'</div>'+
+   '<div class="muted">'+esc((e.description||"Tap to see the announcement").slice(0,110))+'</div></span>'+ic("cal",28)+'</button>';
+ }).join("");
+}
+function evVideoHTML(e){
+ if(!e.video)return"";
+ var v=e.video,yt=v.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+ if(yt)return '<iframe class="evvideo" style="height:220px;border:0" src="https://www.youtube.com/embed/'+yt[1]+'" allowfullscreen title="Event video"></iframe>';
+ if(/^data:video\//.test(v)||/\.(mp4|webm|mov)(\?|$)/i.test(v))return '<video class="evvideo" controls playsinline src="'+esc(v)+'"></video>';
+ return '<a class="btn wide" style="display:block;text-align:center;text-decoration:none" href="'+esc(v)+'" target="_blank" rel="noopener">Watch the event video</a>';
+}
+window.openOfficialEvent=function(id){
+ var e=officialEvents.find(function(x){return x.id===id});if(!e)return;
+ showModal('<div class="adminpage"><p class="evdate">✓ OFFICIAL EVENT</p><h2>'+esc(e.title)+'</h2>'+
+  '<p class="evdate">'+esc(evWhen(e))+'</p>'+
+  (e.poster?'<img class="evpreview" src="'+esc(e.poster)+'" alt="Event poster">':"")+
+  evVideoHTML(e)+
+  (e.description?'<p style="white-space:pre-wrap">'+esc(e.description)+'</p>':"")+
+  '<button class="btn wide" onclick="closeModal()">Close</button></div>');
+};
+function evAdminListHTML(){
+ if(!officialEvents.length)return '<p class="note">No official events posted yet. Create your first one above.</p>';
+ return officialEvents.map(function(e){
+  return '<div class="card evrow">'+(e.poster?'<img class="evposter" src="'+esc(e.poster)+'" alt="">':'<div class="datebox">SOON</div>')+
+   '<div style="flex:1;min-width:0"><b>'+esc(e.title)+'</b><div class="evdate">'+esc(evWhen(e))+'</div>'+
+   '<div class="evbtns"><button class="btn ghost" onclick="editOfficialEvent(\''+esc(e.id)+'\')">Edit</button>'+
+   '<button class="btn ghost" onclick="deleteOfficialEvent(\''+esc(e.id)+'\')">Delete</button>'+
+   '<button class="btn ghost" onclick="openOfficialEvent(\''+esc(e.id)+'\')">View</button></div></div></div>';
+ }).join("");
+}
+window.openOfficialEventsAdmin=async function(){
+ if(!isHighest(profile)){toast("Only the Highest Official can create official events");return}
+ if(!officialEventsLoaded)await loadOfficialEvents();
+ editingEventId=null;pendingPoster="";pendingVideo="";
+ showModal('<div class="adminpage"><p class="evdate">HIGHEST OFFICIAL ADMINISTRATIVE PAGE</p>'+
+  '<h2>Official Events — Create &amp; Post</h2>'+
+  '<p class="note">Post a poster announcement or video to promote your event. Published events show to all users under Upcoming Events on Home.</p>'+
+  (officialEventsNote?'<p class="note"><b>'+esc(officialEventsNote)+'</b></p>':"")+
+  '<label>Event title</label><input id="evTitle" placeholder="Example: Golden Voices Night">'+
+  '<label>Date</label><input id="evDate" type="date">'+
+  '<label>Time</label><input id="evTime" type="time">'+
+  '<label>Announcement</label><textarea id="evDesc" rows="4" placeholder="Tell everyone about your event…"></textarea>'+
+  '<label>Poster image from your phone</label><input id="evPosterFile" type="file" accept="image/*"><div id="evPosterPrev"></div>'+
+  '<label>Video from your phone (short video)</label><input id="evVideoFile" type="file" accept="video/*"><div id="evVideoPrev"></div>'+
+  '<label>Or video link</label><input id="evVideoLink" type="url" placeholder="Paste a video link (YouTube or MP4)">'+
+  '<p class="note" id="evMsg"></p>'+
+  '<button class="btn wide" id="evPublish" onclick="publishOfficialEvent()">Publish event</button>'+
+  '<button class="btn ghost wide" onclick="closeModal()">Close</button>'+
+  '<h3 style="margin-top:22px">Your posted events</h3><div id="evAdminList">'+evAdminListHTML()+'</div></div>');
+ $("evPosterFile").onchange=function(){evPickPoster(this)};
+ $("evVideoFile").onchange=function(){evPickVideo(this)};
+};
+function evMsg(m){var el=$("evMsg");if(el)el.textContent=m;if(m)toast(m)}
+function evShowPoster(){var b=$("evPosterPrev");if(b)b.innerHTML=pendingPoster?'<img class="evpreview" src="'+pendingPoster+'" alt="Poster preview"><button class="btn ghost" onclick="pendingPoster=\'\';evShowPoster()">Remove poster</button>':""}
+function evShowVideo(){var b=$("evVideoPrev");if(b)b.innerHTML=pendingVideo?'<video class="evvideo" controls playsinline src="'+pendingVideo+'"></video><button class="btn ghost" onclick="pendingVideo=\'\';evShowVideo()">Remove video</button>':""}
+window.evShowPoster=evShowPoster;window.evShowVideo=evShowVideo;
+function evPickPoster(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ var img=new Image(),url=URL.createObjectURL(f);
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  var max=900,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale),out="";
+  for(var q=0.82;q>=0.45;q-=0.12){
+   var c=document.createElement("canvas");c.width=w;c.height=h;
+   c.getContext("2d").drawImage(img,0,0,w,h);out=c.toDataURL("image/jpeg",q);
+   if(out.length<700000)break;
+   w=Math.round(w*0.8);h=Math.round(h*0.8);
+  }
+  if(out.length>=900000){evMsg("That poster is too large even after shrinking. Please choose a smaller poster image.");return}
+  pendingPoster=out;evShowPoster();evMsg("Poster ready.");
+ };
+ img.onerror=function(){evMsg("That poster image could not be read. Please choose another image.")};
+ img.src=url;
+}
+function evPickVideo(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ if(f.size>2400000){evMsg("That video is too large to post here (over about 2.4 MB). Please choose a shorter video, or paste a video link instead.");input.value="";return}
+ var r=new FileReader();
+ r.onload=function(){pendingVideo=String(r.result||"");evShowVideo();evMsg("Video ready.")};
+ r.onerror=function(){evMsg("That video could not be read. Please choose another video or paste a link.")};
+ r.readAsDataURL(f);
+}
+async function evDbSave(e,isNew){
+ if(!sb||!officialEventsTable)return{ok:false,why:"no database events table"};
+ var row={id:e.id,title:e.title,event_date:e.date||null,event_time:e.time||null,description:e.description,poster_url:e.poster||null,video_url:e.video||null};
+ try{
+  var r=isNew?await sb.from(officialEventsTable).insert(row):await sb.from(officialEventsTable).update(row).eq("id",e.id);
+  if(r.error&&/column|schema/i.test(r.error.message||"")){
+   var row2={id:e.id,title:e.title,date:e.date||null,time:e.time||null,description:e.description,poster:e.poster||null,video:e.video||null};
+   r=isNew?await sb.from(officialEventsTable).insert(row2):await sb.from(officialEventsTable).update(row2).eq("id",e.id);
+  }
+  return r.error?{ok:false,why:r.error.message}:{ok:true};
+ }catch(err){return{ok:false,why:String(err&&err.message||err)}}
+}
+window.publishOfficialEvent=async function(){
+ if(!isHighest(profile)){toast("Only the Highest Official can create official events");return}
+ var title=$("evTitle").value.trim(),date=$("evDate").value,time=$("evTime").value,desc=$("evDesc").value.trim(),link=$("evVideoLink").value.trim();
+ if(!title){evMsg("Write the event title first.");return}
+ if(!date){evMsg("Choose the event date.");return}
+ if(link&&!/^https?:\/\//i.test(link)){evMsg("The video link must start with https://");return}
+ var isNew=!editingEventId;
+ var e={id:editingEventId||("ev"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),title:title,date:date,time:time,description:desc,poster:pendingPoster,video:link||pendingVideo};
+ var btn=$("evPublish");if(btn){btn.disabled=true;btn.textContent="Publishing…"}
+ var db=await evDbSave(e,isNew);
+ if(isNew)officialEvents.push(e);else officialEvents=officialEvents.map(function(x){return x.id===e.id?e:x});
+ evSort();var localOk=evLocalSave();renderHomeEvents();
+ if(!db.ok&&!localOk){evMsg("The event could not be saved — the poster/video may be too large for this device. Remove the video or use a video link, then publish again.");if(btn){btn.disabled=false;btn.textContent="Publish event"}return}
+ toast(db.ok?"Official event published — it now shows on Home for all users":"Official event published on this device — database events table is not connected yet, see the note on your admin page");
+ openOfficialEventsAdmin();
+};
+window.editOfficialEvent=function(id){
+ if(!isHighest(profile))return;
+ var e=officialEvents.find(function(x){return x.id===id});if(!e)return;
+ editingEventId=id;pendingPoster=e.poster||"";pendingVideo=/^data:video\//.test(e.video||"")?e.video:"";
+ $("evTitle").value=e.title;$("evDate").value=e.date||"";$("evTime").value=e.time||"";$("evDesc").value=e.description||"";
+ $("evVideoLink").value=pendingVideo?"":(e.video||"");
+ evShowPoster();evShowVideo();
+ var btn=$("evPublish");if(btn)btn.textContent="Save changes & publish";
+ evMsg("Editing: "+e.title);window.scrollTo(0,0);
+ var sheet=document.querySelector("#modal .sheet");if(sheet)sheet.scrollTop=0;
+};
+window.deleteOfficialEvent=function(id){
+ if(!isHighest(profile))return;
+ var e=officialEvents.find(function(x){return x.id===id});if(!e)return;
+ showModal('<div class="adminpage"><h2>Delete this event?</h2><p><b>'+esc(e.title)+'</b><br>'+esc(evWhen(e))+'</p>'+
+  '<button class="btn wide" onclick="confirmDeleteOfficialEvent(\''+esc(id)+'\')">Yes, delete event</button>'+
+  '<button class="btn ghost wide" onclick="openOfficialEventsAdmin()">Cancel</button></div>');
+};
+window.confirmDeleteOfficialEvent=async function(id){
+ if(!isHighest(profile))return;
+ var dbWhy="";
+ if(sb&&officialEventsTable){try{var r=await sb.from(officialEventsTable).delete().eq("id",id);if(r.error)dbWhy=r.error.message}catch(err){dbWhy=String(err&&err.message||err)}}
+ officialEvents=officialEvents.filter(function(x){return x.id!==id});
+ evLocalSave();renderHomeEvents();
+ toast(dbWhy?"Event deleted on this device. Database said: "+dbWhy:"Event deleted");
+ openOfficialEventsAdmin();
 };
 function showModal(html){$("modalbody").innerHTML=html;$("modal").classList.add("on")}
 window.closeModal=function(){$("modal").classList.remove("on");
