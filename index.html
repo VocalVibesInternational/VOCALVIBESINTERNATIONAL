@@ -884,6 +884,7 @@ h3{color:#2a1c02}
 .storegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .pendcard{background:linear-gradient(165deg,#171106,#050505);border:1.5px solid #c9a24b;border-radius:18px;padding:14px 10px;text-align:center;color:#ffe9a8;box-shadow:0 8px 22px #0009;overflow:visible}
 .pendcard.luxury{border-color:#ffe9a8;background:radial-gradient(circle at 50% 0%,#c9a24b55,transparent 55%),linear-gradient(165deg,#241a05,#050505);box-shadow:0 0 24px #c9a24b88,0 8px 22px #0009}
+.teamcard .pendprev .storewings{width:136px}.teamcard{border-color:#ffe9a8;background:radial-gradient(circle at 50% 0%,#7c1d3f66,transparent 55%),linear-gradient(165deg,#160a24,#050505)}.banrow{background:#160f04;border:1px solid #c9a24b;border-radius:14px;padding:12px;margin:10px 0;color:#ffe9a8;text-align:left}.banrow small{display:block;color:#d8bd76;margin:3px 0}.adminbadge{background:linear-gradient(90deg,#7c1d3f,#c9a24b);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.06em}
 .pendcard b{display:block;margin-top:8px;font-size:15px}.pendcard small{display:block;color:#d8bd76;margin:3px 0}
 .pendprice{font-weight:900;color:#fff3c4;margin:7px 0}
 .pendprev{position:relative;width:112px;height:112px;margin:4px auto}
@@ -1129,7 +1130,7 @@ function isHighest(p){return !!(p&&(p.role==="highest_official"))}
 function isOfficial(p){return !!(p&&(p.is_official||isHighest(p)))}
 function vipOf(p){if(!p||isHighest(p))return 0;return Math.max(0,Math.min(17,Math.floor(+p.vip_level||0)))}
 function vidOf(p){if(!p)return "";if(p.vid)return p.vid;var h=0,s=String(p.id||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "VID #"+String(h%1000000).padStart(6,"0")}
-function tagOf(p){if(isHighest(p))return '<span class="official">✓ OFFICIAL</span>';if(isOfficial(p))return '<span class="official">✓ OFFICIAL</span>';var v=vipOf(p);return v?'<span class="vip" style="background:'+VIP_COLORS[v][1]+';color:#241a05">VIP '+v+'</span>':""}
+function tagOf(p){if(p&&typeof isTeamAdmin==="function"&&isTeamAdmin(p)&&!isHighest(p))return '<span class="adminbadge">♛ ADMIN</span>';if(isHighest(p))return '<span class="official">✓ OFFICIAL</span>';if(isOfficial(p))return '<span class="official">✓ OFFICIAL</span>';var v=vipOf(p);return v?'<span class="vip" style="background:'+VIP_COLORS[v][1]+';color:#241a05">VIP '+v+'</span>':""}
 function avatarHTML(p,size){var v=vipOf(p);var wp=(typeof wornPendantFor==="function")?wornPendantFor(p):null;
  var pc=isHighest(p)?"#c9a24b":(wp?wp.color:(v?VIP_COLORS[v][1]:"#0f766e"));
  var inner=isHighest(p)?'<img src="'+OFFICIAL_AVATAR+'" alt="OFFICIAL">':(p&&p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(((p&&p.stage_name)||"?").slice(0,2).toUpperCase());
@@ -1273,6 +1274,7 @@ function clearRoomSession(){
  closeRoomPanels();
 }
 async function openRoom(rm){
+ if(typeof activeBanFor==="function"&&profile&&!isHighest(profile)){var _ban=activeBanFor(profile.id,rm.id);if(_ban){toast("You are banned from this room. Reason: "+_ban.reason);go("rooms");return}}
  roomSession++;roomEntryAt=Date.now();messages=[];closeRoomPanels();
  currentRoom=rm;roomMode=roomModeOf(rm);mySeat=null;mySeatRoomId=rm.id;displacedAudience=[];
  $("roomview").classList.add("on");$("roomview").classList.toggle("officialroom",!!rm.is_official);$("roombg").style.background=bgFor(rm);
@@ -1733,7 +1735,8 @@ function ownExtras(p){
   html+='<div class="card"><b>Highest Official — only you see this</b>'+
    '<button class="btn wide" onclick="previewEntrance()">Preview my entrance</button>'+
     '<button class="btn wide" onclick="openOfficialEventsAdmin()">Official Events — Create &amp; Post</button>'+
-    '<button class="btn wide" onclick="openOfficialGiftPanel()">♛ Official Gift &amp; Apply — coins, entrances, pendants, backgrounds (free, unlimited)</button>'+
+     '<button class="btn wide" onclick="openOfficialGiftPanel()">♛ Official Gift &amp; Apply — coins, entrances, pendants, backgrounds (free, unlimited)</button>'+
+    '<button class="btn wide" onclick="openOfficialTeamAdmin()">♛ Official Team &amp; Ban Log — assign administrators, view bans</button>'+
     '<p class="note">Create official events with a poster announcement or video. Published events show to all users under Upcoming Events on Home.</p>'+
     '<label style="display:block"><input type="checkbox" id="ghostToggle" style="width:auto" '+(ghost?"checked":"")+'> Ghost Mode on/off</label>'+
    '<p class="note">In ghost mode nobody sees or hears you, no entrance shows, and you can enter any locked party or chat room to monitor. Report-saving and mute/remove/ban/close controls appear in the room menu.</p>'+
@@ -1794,7 +1797,8 @@ function profileHTML(p,own){
   html+='<div class="profileactions"><button class="btn" onclick="toast(\'Following saved\')">＋ Follow</button><button class="btn" onclick="toast(\'Private messages open from Chat\')">'+ic("chat",18)+' Message</button><button class="btn" onclick="toast(\'Send gifts inside a party room\')">'+ic("gift",18)+' Gift</button></div>';
   html+='<div class="covertabs"><span class="on">Covers</span><span>Posts</span></div>'+coverTiles(p)+'<p class="note" style="text-align:center">Shared covers will appear here.</p>';
  }
- return html+"</div>";
+ if(!own&&typeof moderationHTML==="function")html+=moderationHTML(p);
+  return html+"</div>";
 }
 function renderMe(){
  if(!profile)return;
@@ -2086,14 +2090,14 @@ var FRIEND_DECOR=[
  {id:"turquoise-link",name:"Turquoise Link Glow",price:900,color:"#2dd4bf"},
  {id:"diamond-link",name:"Diamond Link Glow",price:2000,color:"#ffffff",anim:true}];
 var storeNote="",friendNote="",storeLoaded=false,friendLoaded=false;
-function pendById(id){return PENDANTS.find(function(x){return x.id===id})||FRIEND_DECOR.find(function(x){return x.id===id})}
+function pendById(id){return PENDANTS.find(function(x){return x.id===id})||FRIEND_DECOR.find(function(x){return x.id===id})||(typeof TEAM_PENDANTS!=="undefined"?TEAM_PENDANTS.find(function(x){return x.id===id}):null)}
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function myKey(){return profile?String(profile.id):"guest"}
 function pendState(){var all=lsGet("vvi_pendants",{});if(!all[myKey()])all[myKey()]={owned:[],worn:"",decorOwned:[],decorWorn:"gold-link",gifted:[]};return all}
 function pendSave(all){lsSet("vvi_pendants",all)}
 function myPend(){return pendState()[myKey()]}
-function wornPendantFor(p){if(!p)return null;if(p.pendant_id&&pendById(p.pendant_id))return pendById(p.pendant_id);
+function wornPendantFor(p){if(!p)return null;if(typeof teamPendantFor==="function"){var _tp=teamPendantFor(p);if(_tp)return _tp}if(p.pendant_id&&pendById(p.pendant_id))return pendById(p.pendant_id);
  var all=lsGet("vvi_pendants",{});var st=all[String(p.id)];if(st&&st.worn)return pendById(st.worn);
  if(profile&&String(p.id)===String(profile.id)){var m=myPend();if(m.worn)return pendById(m.worn)}return null}
 function friendState(){var all=lsGet("vvi_friendship",{});if(!all[myKey()])all[myKey()]={friends:[],invitesIn:[],invitesOut:[],blocked:[],following:[],points:0,tasks:{},rewards:[]};return all}
@@ -2342,6 +2346,131 @@ window.officialApplyBackground=function(){if(!isHighest(profile))return;
  var rm=rooms.find(function(r){return String(r.id)===String(roomId)})||currentRoom;
  giftRecord({stage_name:rm?(rm.is_official?"OFFICIAL ROOM":rm.title):roomId,id:roomId},"background",bgId);
  toast(bgById(bgId).name+" applied to "+(rm?(rm.is_official?"the OFFICIAL ROOM":rm.title):"the room")+" — free, unlimited")};
+
+/* ===== OFFICIAL TEAM + MODERATION (Roxy assigns administrators) ===== */
+var TEAM_PENDANTS=[
+ {id:"team-admin-crown",name:"Official Admin Crown",color:"#c9a24b",gem:"♛",tier:"OFFICIAL TEAM · ANIMATED",anim:true,wings:true,team:true,role:"Administrator"},
+ {id:"team-staff-diamond",name:"Official Staff Diamond",color:"#7dd3fc",gem:"◆",tier:"OFFICIAL TEAM · ANIMATED",anim:true,wings:true,team:true,role:"Official Staff"},
+ {id:"team-guardian-ruby",name:"Official Guardian Ruby",color:"#e0115f",gem:"✦",tier:"OFFICIAL TEAM · ANIMATED",anim:true,wings:true,team:true,role:"Guardian"},
+ {id:"team-royal-amethyst",name:"Official Royal Amethyst",color:"#9966cc",gem:"♛",tier:"OFFICIAL TEAM · ANIMATED",anim:true,wings:true,team:true,role:"Administrator"}];
+var modNote="";
+function teamList(){return lsGet("vvi_official_team",[])}
+function teamSave(a){lsSet("vvi_official_team",a)}
+function teamRec(p){if(!p)return null;return teamList().find(function(x){return x.active!==false&&String(x.user_id)===String(p.id)})||null}
+function isTeamAdmin(p){return !!(p&&(teamRec(p)||p.role==="admin"||p.role==="official_staff"||p.is_admin))}
+function teamPendantFor(p){var r=teamRec(p);if(!r)return null;return TEAM_PENDANTS.find(function(x){return x.id===r.pendant_id})||TEAM_PENDANTS[0]}
+function banLog(){return lsGet("vvi_ban_log",[])}
+function banSave(a){lsSet("vvi_ban_log",a)}
+function activeBanFor(uid,roomId){return banLog().find(function(x){return x.action==="ban"&&x.active!==false&&String(x.user_id)===String(uid)&&String(x.room_id)===String(roomId)})||null}
+function roomOwnerId(rm){return rm?(rm.owner_id||rm.host_id):null}
+function canModerateRoom(rm){if(!profile||!rm)return false;if(isHighest(profile)||isTeamAdmin(profile))return true;
+ return String(roomOwnerId(rm))===String(profile.id)||String(rm.co_owner_id||"")===String(profile.id)}
+function modScopeLabel(rm){if(isHighest(profile))return "Highest Official — any room";if(isTeamAdmin(profile))return "Official Administrator — any party/chat room";return "Room owner — your own room only"}
+async function modDb(row){var ok=await dbTry("room_bans",row);if(!ok)ok=await dbTry("moderation_log",row);
+ if(!ok)modNote="Saved on this device for now — database moderation table is not connected yet, so bans from other phones will show in the log once it is connected.";return ok}
+async function loadModDb(){if(!sb)return;var tables=["room_bans","moderation_log"];
+ for(var i=0;i<tables.length;i++){try{var r=await sb.from(tables[i]).select("*").order("created_at",{ascending:false}).limit(500);
+  if(!r.error){var log=banLog(),ids={};log.forEach(function(x){ids[x.id]=1});
+   (r.data||[]).forEach(function(x){var rec={id:String(x.id),action:x.action||"ban",user_id:x.user_id,stage_name:x.stage_name||"Singer",vid:x.vid||"",by_id:x.by_id||x.banned_by,by_name:x.by_name||"Moderator",by_role:x.by_role||"",room_id:x.room_id,room_name:x.room_name||"Room",reason:x.reason||"",at:x.created_at||x.at||"",active:x.active!==false};
+    if(!ids[rec.id])log.push(rec)});banSave(log);return}}catch(e){}}}
+function moderationHTML(p){
+ if(!profile||!p||String(p.id)===String(profile.id)||isHighest(p))return "";
+ var rm=currentRoom;if(!rm&&!isTeamAdmin(profile)&&!isHighest(profile))return "";
+ if(rm&&!canModerateRoom(rm))return "";
+ return '<div class="card"><b>Moderation — '+esc(rm?(rm.is_official?"OFFICIAL ROOM":rm.title):"choose a room")+'</b>'+
+ '<p class="note">'+esc(modScopeLabel(rm))+'. A reason is required and Roxy can see it in her Ban Log.</p>'+
+ '<label>Reason (required)</label><input id="modreason" placeholder="Why? Example: bullying in chat">'+
+ (rm?"":'<label>Room</label><select id="modroom">'+rooms.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.is_official?"OFFICIAL ROOM":r.title)+'</option>'}).join("")+'</select>')+
+ '<button class="btn wide" onclick="moderateUser(\''+p.id+'\',\'remove_seat\')">Remove from seat</button>'+
+ '<button class="btn wide" onclick="moderateUser(\''+p.id+'\',\'remove_room\')">Remove from room</button>'+
+ '<button class="btn wide" onclick="moderateUser(\''+p.id+'\',\'ban\')">Ban from this room</button></div>'}
+window.moderateUser=async function(uid,action){
+ var target=profilesById[uid]||{id:uid,stage_name:"Singer"};
+ var rm=currentRoom;if(!rm){var sel=$("modroom");if(sel)rm=rooms.find(function(r){return String(r.id)===String(sel.value)})}
+ if(!rm){toast("Enter a room first");return}
+ if(!canModerateRoom(rm)){toast("Only the room owner, an Official Administrator, or the Highest Official can do that here");return}
+ if(isHighest(target)){toast("The Highest Official cannot be removed or banned");return}
+ if(isTeamAdmin(target)&&!isHighest(profile)){toast("Only the Highest Official can remove or ban an Official Administrator");return}
+ var reason=(($("modreason")||{}).value||"").trim();
+ if(!reason){toast("Write the reason first — it is required");if($("modreason"))$("modreason").focus();return}
+ var rec={id:"mod"+Date.now()+Math.floor(Math.random()*9999),action:action,user_id:String(uid),stage_name:target.stage_name||"Singer",vid:vidOf(target),
+  by_id:String(profile.id),by_name:isHighest(profile)?"OFFICIAL":profile.stage_name,by_role:isHighest(profile)?"Highest Official":(isTeamAdmin(profile)?"Official Administrator":"Room owner"),
+  room_id:String(rm.id),room_name:rm.is_official?"OFFICIAL ROOM":rm.title,reason:reason,at:new Date().toISOString(),active:action==="ban"};
+ var log=banLog();log.unshift(rec);banSave(log);
+ /* remove from seat locally + DB */
+ seats=seats.filter(function(x){return String(x.user_id)!==String(uid)});
+ if(sb){try{await sb.from("room_seats").delete().eq("room_id",rm.id).eq("user_id",uid)}catch(e){}}
+ await modDb({user_id:uid,stage_name:rec.stage_name,vid:rec.vid,by_id:profile.id,by_name:rec.by_name,by_role:rec.by_role,room_id:rm.id,room_name:rec.room_name,action:action,reason:reason,active:rec.active});
+ if(currentRoom&&String(currentRoom.id)===String(rm.id)){
+  var notice={room_id:rm.id,user_id:profile.id,sender_name:isHighest(profile)?"OFFICIAL":profile.stage_name,
+   message:"◆◆ "+rec.stage_name+(action==="ban"?" was banned from this room":action==="remove_room"?" was removed from this room":" was removed from their seat")+". Reason: "+reason};
+  messages.push(notice);renderChatStrip();renderRoom();
+  try{if(sb)sb.from("room_messages").insert(notice).then(function(){},function(){})}catch(e){}}
+ closeModal();
+ toast(action==="ban"?rec.stage_name+" banned from "+rec.room_name:action==="remove_room"?rec.stage_name+" removed from "+rec.room_name:rec.stage_name+" removed from their seat");
+};
+window.openOfficialTeamAdmin=async function(){
+ if(!isHighest(profile)){toast("Only the Highest Official");return}
+ await loadModDb();
+ var team=teamList().filter(function(x){return x.active!==false});
+ var userOpts=Object.values(profilesById).filter(function(p){return String(p.id)!==String(profile.id)})
+  .map(function(p){return '<option value="'+esc(p.stage_name)+'">'+esc(vidOf(p))+'</option>'}).join("");
+ var html='<div class="friendpage"><button class="btn ghost" onclick="closeModal()">‹ Back</button><h3>♛ Official Team &amp; Ban Log</h3>'+
+ '<p class="note"><b>Only you see this, Roxy.</b> Hire administrators, assign their Official Team pendant, and see every ban/removal: who, by whom, which room, reason, date and time.</p>'+
+ (modNote?'<p class="note muted">'+esc(modNote)+'</p>':"")+
+ '<h3>Official Team pendants</h3><div class="storegrid">'+TEAM_PENDANTS.map(function(it){
+  return '<div class="pendcard luxury teamcard">'+pendPreview(it,"♛")+'<b>'+esc(it.name)+'</b><small>'+esc(it.tier)+'</small><div class="pendprice">'+esc(it.role)+'</div></div>'}).join("")+'</div>'+
+ '<div class="card"><b>Hire / assign administrator</b><label>Stage name or VID #</label><input id="teamuser" list="teamusers" placeholder="Stage name or VID #"><datalist id="teamusers">'+userOpts+'</datalist>'+
+ '<label>Team pendant</label><select id="teampendant">'+TEAM_PENDANTS.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' — '+esc(e.role)+'</option>'}).join("")+'</select>'+
+ '<button class="btn wide" onclick="assignTeamAdmin()">Assign to my Official Team</button>'+
+ '<p class="note">Administrators can remove and ban people from <b>all</b> party and chat rooms, with a reason. Room owners can only ban/remove in their own rooms.</p></div>'+
+ '<h3>My Official Team ('+team.length+')</h3>'+
+ (team.length?team.map(function(x){var it=TEAM_PENDANTS.find(function(e){return e.id===x.pendant_id})||TEAM_PENDANTS[0];
+   return '<div class="banrow"><b>'+esc(x.stage_name)+'</b> <span class="adminbadge">♛ ADMIN</span><small>'+esc(x.vid||"")+' · '+esc(it.name)+' · assigned '+esc(new Date(x.at).toLocaleString())+'</small>'+
+   '<button class="btn ghost" onclick="revokeTeamAdmin(\''+x.user_id+'\')">Revoke administrator</button></div>'}).join(""):'<p class="note">No administrators yet. Hire a user above when you are ready.</p>')+
+ '<h3>Ban &amp; removal log — all rooms</h3>'+banLogHTML()+
+ '<button class="btn wide" onclick="closeModal()">Close</button></div>';
+ showModal(html)};
+function banLogHTML(){
+ var log=banLog();
+ if(!log.length)return '<p class="note">No bans or removals yet. When an administrator or room owner bans/removes someone, it will show here with the reason.</p>';
+ return log.map(function(x){
+  var label=x.action==="ban"?(x.active===false?"Ban (lifted)":"BANNED"):x.action==="remove_room"?"Removed from room":"Removed from seat";
+  return '<div class="banrow"><b>'+esc(x.stage_name)+'</b> — '+label+'<small>'+esc(x.vid||"")+'</small>'+
+  '<small>Room: <b>'+esc(x.room_name)+'</b></small><small>By: '+esc(x.by_name)+' ('+esc(x.by_role||"Moderator")+')</small>'+
+  '<small>Reason: '+esc(x.reason)+'</small><small>'+esc(new Date(x.at).toLocaleString())+'</small>'+
+  (x.action==="ban"&&x.active!==false?'<button class="btn ghost" onclick="unbanUser(\''+x.id+'\')">Unban / reverse</button>':"")+'</div>'}).join("")}
+window.assignTeamAdmin=async function(){
+ if(!isHighest(profile))return;
+ var q=($("teamuser").value||"").trim();if(!q){toast("Choose a user first — stage name or VID #");return}
+ var t=findSinger(q)||{id:"name:"+q.toLowerCase(),stage_name:q,_unknown:true};
+ var pid=$("teampendant").value;
+ var team=teamList().filter(function(x){return String(x.user_id)!==String(t.id)});
+ team.unshift({user_id:String(t.id),stage_name:t.stage_name,vid:vidOf(t),pendant_id:pid,active:true,at:new Date().toISOString(),assigned_by:"OFFICIAL"});
+ teamSave(team);
+ if(!t._unknown){t.is_official=true;t.role="admin";profilesById[t.id]=t;
+  if(sb){try{await sb.from("profiles").update({is_official:true}).eq("id",t.id)}catch(e){}}
+  await dbTry("official_team",{user_id:t.id,stage_name:t.stage_name,pendant_id:pid,active:true,assigned_by:profile.id});
+  await dbTry("user_pendants",{user_id:t.id,pendant_id:pid,worn:true,gifted_by:profile.id,price:0});}
+ toast(t.stage_name+" is now on your Official Team with the "+(TEAM_PENDANTS.find(function(e){return e.id===pid})||{}).name+" pendant");
+ openOfficialTeamAdmin()};
+window.revokeTeamAdmin=async function(uid){
+ if(!isHighest(profile))return;
+ var team=teamList();var rec=team.find(function(x){return String(x.user_id)===String(uid)});
+ teamSave(team.filter(function(x){return String(x.user_id)!==String(uid)}));
+ var t=profilesById[uid];if(t){t.is_official=false;if(t.role==="admin")t.role="singer";profilesById[uid]=t;
+  if(sb){try{await sb.from("profiles").update({is_official:false}).eq("id",uid)}catch(e){}}}
+ await dbTry("official_team",null,true,{user_id:uid});
+ toast((rec?rec.stage_name:"Administrator")+" removed from your Official Team");
+ openOfficialTeamAdmin()};
+window.unbanUser=async function(id){
+ if(!isHighest(profile))return;
+ var log=banLog();var rec=log.find(function(x){return String(x.id)===String(id)});
+ if(rec){rec.active=false;rec.unbanned_at=new Date().toISOString();rec.unbanned_by="OFFICIAL";banSave(log);
+  await dbTry("room_bans",null,true,{user_id:rec.user_id,room_id:rec.room_id});
+  toast(rec.stage_name+" unbanned from "+rec.room_name)}
+ openOfficialTeamAdmin()};
+
 
 function showModal(html){$("modalbody").innerHTML=html;$("modal").classList.add("on")}
 window.closeModal=function(){$("modal").classList.remove("on");
