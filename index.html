@@ -1002,6 +1002,21 @@ h3{color:#2a1c02}
 .storeclose{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #ffe9a8;background:linear-gradient(180deg,#f3d98b,#c9a24b);color:#241a05;font-size:24px;font-weight:900;cursor:pointer}
 .storepreview{margin:10px 0;padding:12px;border:2px solid #e8c96a;border-radius:18px;background:#00000055;text-align:center}
 </style>
+<style id="fix25-compact-chat-audience-gift">
+/* FIX25: compact chat, audience entry, Sing Gift works; dock always visible */
+#roomview{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+.roomtop{flex:none!important}
+#roombody{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+#chatwrap{flex:none!important;margin:4px 10px 4px!important;border:1px solid #c9a24baa;border-radius:16px;background:#04150fe8;overflow:hidden;box-shadow:0 4px 16px #0006;position:relative;z-index:25}
+#chathead{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 12px;color:#f3d98b;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+#chattoggle{width:34px;height:24px;border-radius:999px;border:1px solid #e8c96a;background:#06382c;color:#ffe9a8;font-size:17px;font-weight:900;line-height:1;cursor:pointer}
+#chatstrip{height:clamp(96px,17dvh,148px)!important;min-height:0!important;max-height:148px!important;margin:0!important;border:0!important;border-radius:0!important;padding:4px 12px 9px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;font-size:14px!important;line-height:1.42!important}
+#chatwrap.collapsed #chatstrip{display:none!important}
+#chatstrip img.gif{width:min(110px,34vw)!important;max-width:110px!important;max-height:110px!important}
+.dock{flex:none!important;position:relative!important;z-index:70!important;margin:4px 10px calc(8px + env(safe-area-inset-bottom))!important;padding:7px 8px!important}
+#pickerpanel,#giftpanel,#cmdpanel{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+@media (max-height:700px){#chatstrip{height:92px!important}.lyrics{min-height:82px!important}}
+</style>
 </head><body>
 <div id="app">
 <div id="bannerbar"></div><div id="ghostind">Ghost Mode ON — only you see this</div>
@@ -1102,7 +1117,7 @@ h3{color:#2a1c02}
    <button type="button" class="iconbtn" id="roommenu" title="Room menu" aria-label="Room menu"><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div>
  <div id="roombody"></div>
- <div id="chatstrip"></div>
+ <div id="chatwrap"><div id="chathead"><span>Chat</span><button type="button" id="chattoggle" aria-label="Minimize chat" aria-expanded="true" onclick="toggleChatStrip(event)">−</button></div><div id="chatstrip"></div></div>
  <div class="dock">
   <input id="chatinput" placeholder="Let's talk…">
   <button class="iconbtn" id="emojibtn" aria-label="Emoji"><svg class="svgic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01" stroke-width="2.4"/></svg></button>
@@ -1330,12 +1345,13 @@ function closeRoomPanels(){
  if(ae&&ae.id==="gifsearch")ae.blur();
 }
 window.closeRoomPanels=closeRoomPanels;
+window.toggleChatStrip=function(e){if(e){e.preventDefault();e.stopPropagation()}var w=$("chatwrap"),b=$("chattoggle");if(!w)return;var collapsed=w.classList.toggle("collapsed");if(b){b.textContent=collapsed?"+":"−";b.setAttribute("aria-expanded",collapsed?"false":"true");b.setAttribute("aria-label",collapsed?"Show chat":"Minimize chat")}if(!collapsed){var c=$("chatstrip");if(c)c.scrollTop=c.scrollHeight}};
 function panelHead(title){return '<div class="panelhead"><b>'+title+'</b><button type="button" class="panelclose" aria-label="Close panel" onclick="closeRoomPanels()">×</button></div>'}
 document.addEventListener("click",function(e){
  var pp=$("pickerpanel"),gp=$("giftpanel");
  var cp=$("cmdpanel");if(!(pp&&pp.classList.contains("on"))&&!(gp&&gp.classList.contains("on"))&&!(cp&&cp.classList.contains("on")))return;
  if(!document.contains(e.target))return;
- if(e.target.closest&&e.target.closest("#pickerpanel,#giftpanel,#cmdpanel,.dock,#modal,.seat,#roommenu,#roomflip,#roomshare,#singbtn"))return;
+ if(e.target.closest&&e.target.closest("#pickerpanel,#giftpanel,#cmdpanel,.dock,#modal,.seat,#roommenu,#roomflip,#roomshare,#singbtn,#singgiftbtn,#chattoggle,#chatwrap"))return;
  closeRoomPanels();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeRoomPanels()});
@@ -1354,9 +1370,14 @@ async function openRoom(rm){
  $("roomtitle").textContent=rm.is_official?"OFFICIAL ROOM":rm.title;
  $("roomsub").innerHTML=rm.is_official?"♛ OFFICIAL LEVEL":("Level "+roomLevel(rm)+" · "+(roomMode==="chat"?"Chat":"Singing")+'<span class="expbar"><i style="width:'+Math.min(100,(rm.xp||rm.exp||0)%100)+'%"></i></span>');
  await loadRoomData();
- var _mine=seats.find(function(x){return profile&&String(x.user_id)===String(profile.id)});
- if(_mine&&!ghost)mySeat=_mine.seat_index;
+ /* Enter as audience every time — never auto-seat, including Official/owner.
+    A seat saved from an earlier visit is cleared; sitting is by tap only. */
+ mySeat=null;mySeatRoomId=rm.id;
+ var _hadSeat=false;
+ seats.forEach(function(x){if(profile&&String(x.user_id)===String(profile.id)){x.user_id=null;_hadSeat=true}});
+ var _cw=$("chatwrap");if(_cw)_cw.classList.remove("collapsed");var _ct=$("chattoggle");if(_ct){_ct.textContent="−";_ct.setAttribute("aria-expanded","true")}
  renderRoom();
+ if(_hadSeat&&!ghost){var _seq=++_seatSyncSeq;syncSeatToDb(null,_seq)}
  if(!ghost){
   if(isHighest(profile))showEntrance("official");
   else if(typeof wornEntranceFor==="function"&&wornEntranceFor(profile))showEntrance("store");
@@ -1375,15 +1396,7 @@ function seatPerson(i){
   if(profile&&String(row.user_id)===String(profile.id))return profile;
   return profilesById[row.user_id]||{id:row.user_id,stage_name:"Singer"};
  }
- if(i===0){
-  var hostId=currentRoom.host_id||currentRoom.owner_id;
-  var hostSeated=seats.some(function(x){return x.seat_index!==0&&hostId&&String(x.user_id)===String(hostId)});
-  if(hostSeated)return null;
-  if(mySeat!==null&&mySeat!==0&&profile&&hostId&&String(hostId)===String(profile.id))return null;
-  if(hostId&&displacedAudience.some(function(x){return String(x.id)===String(hostId)}))return null;
-  return profilesById[hostId]||{id:hostId,stage_name:currentRoom.is_official?"OFFICIAL":(currentRoom.host_name||"Host")};
- }
- return null;
+ return null; /* HOST/owner is seated only after tapping Sit here */
 }
 function renderRoom(){
  var body=$("roombody");
@@ -1412,7 +1425,7 @@ function renderRoom(){
     '<div id="queueStrip"><span class="otlchip">'+ic("list",16)+' ON THE LIST · '+Math.max(0,queue.length-1)+'</span>'+
     '<span class="nextup">'+esc(nxt?("Up next: "+(nxt.added_by_name||"Singer")+" — "+nxt.title):"On the List: —")+'</span><span>'+queue.length+' queued</span></div>'+
     '<div class="singgiftrow"><button id="singbtn" onclick="openSingQueue()">'+ic("mic",20)+' Sing</button>'+
-    '<button id="singgiftbtn" onclick="document.getElementById(\'giftbtn\').click()">'+ic("gift",20)+' Gift</button></div>';
+    '<button type="button" id="singgiftbtn" onclick="openSingGift(event)">'+ic("gift",20)+' Gift</button></div>';
   }
  renderChatStrip();
 }
@@ -1491,7 +1504,14 @@ window.showCmd=showCmd;
 window.openGiftFor=function(uid){
  closeRoomPanels();
  if(uid)selRecipient=uid;
- var gp=$("giftpanel");gp.classList.add("on");$("giftbtn").setAttribute("aria-expanded","true");renderGiftPanel();
+ var gp=$("giftpanel");gp.classList.add("on");var gb=$("giftbtn");if(gb)gb.setAttribute("aria-expanded","true");renderGiftPanel();gp.scrollTop=0;
+};
+window.openSingGift=function(e){
+ if(e){e.preventDefault();e.stopPropagation()}
+ var now=(typeof queue!=="undefined"&&queue&&queue[0])?queue[0]:null;
+ var singer=null;
+ if(now){singer=Object.values(profilesById).find(function(x){return (now.added_by_id&&String(x.id)===String(now.added_by_id))||x.stage_name===now.added_by_name})}
+ openGiftFor(singer?singer.id:null);
 };
 window.openBoxFromCmd=function(){closeRoomPanels();openTaskBox(3)};
 function cmdExtraButtons(uid){
@@ -1735,13 +1755,22 @@ function chime(){try{var ctx=new(window.AudioContext||window.webkitAudioContext)
  o.start(ctx.currentTime+i*.12);o.stop(ctx.currentTime+i*.12+.55)})}catch(e){}}
 $("giftbtn").onclick=function(){var gp=$("giftpanel");if(gp.classList.contains("on")){closeRoomPanels();return}$("pickerpanel").classList.remove("on");$("cmdpanel").classList.remove("on");gp.classList.add("on");$("giftbtn").setAttribute("aria-expanded","true");renderGiftPanel()};
 function roomPeople(){
- var people=[];for(var i=0;i<=seatCount(currentRoom);i++){var p=seatPerson(i);if(p&&p.id&&!people.find(function(x){return x.id===p.id}))people.push(p)}
- if(!people.find(function(x){return x.id===profile.id}))people.push(profile);return people;
+ var people=[];
+ function add(p){if(p&&p.id&&!people.find(function(x){return String(x.id)===String(p.id)})){if(!profilesById[p.id])profilesById[p.id]=p;people.push(profilesById[p.id])}}
+ for(var i=0;i<=seatCount(currentRoom);i++)add(seatPerson(i));
+ var now=(typeof queue!=="undefined"&&queue&&queue[0])?queue[0]:null;
+ if(now)add(Object.values(profilesById).find(function(x){return (now.added_by_id&&String(x.id)===String(now.added_by_id))||x.stage_name===now.added_by_name}));
+ var hostId=currentRoom&&(currentRoom.host_id||currentRoom.owner_id);
+ if(hostId)add(profilesById[hostId]||{id:hostId,stage_name:currentRoom.is_official?"OFFICIAL":(currentRoom.host_name||currentRoom.owner_name||"Room host")});
+ (messages||[]).forEach(function(m){if(m.user_id)add(profilesById[m.user_id]||{id:m.user_id,stage_name:m.sender_name||"Singer"})});
+ add(profile);
+ return people;
 }
 var giftQty=1;
 window.giftQtyChange=function(d){giftQty=isHighest(profile)?Math.max(1,giftQty+d):Math.max(1,Math.min(99,giftQty+d));renderGiftPanel()};
 function renderGiftPanel(){
- var people=roomPeople();if(!selRecipient&&people[0])selRecipient=people[0].id;
+ var people=roomPeople();
+ if(!people.find(function(x){return String(x.id)===String(selRecipient)})){var _pref=people.find(function(x){return profile&&String(x.id)!==String(profile.id)})||people[0];selRecipient=_pref?_pref.id:null}
  var tabs=["Gifts","Bag","Special","Task Box","Custom"];
  var selName=(typeof selGift==="number"&&GIFTS[selGift])?GIFTS[selGift][0]:(typeof selGift==="string"&&bag[+selGift.slice(3)])?bag[+selGift.slice(3)][0]:null;
  var total=(typeof selGift==="number"&&GIFTS[selGift])?(isHighest(profile)?"Free":(GIFTS[selGift][1]*giftQty)+" Coins"):(selName?"Owned":"—");
