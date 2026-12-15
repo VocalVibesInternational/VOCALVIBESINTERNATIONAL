@@ -1049,7 +1049,7 @@ h3{color:#2a1c02}
   <button class="iconbtn" id="emojibtn" aria-label="Emoji"><svg class="svgic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01" stroke-width="2.4"/></svg></button>
   <button class="iconbtn" id="gifbtn" style="font-size:11px">GIF</button>
   <button type="button" class="iconbtn" id="mutebtn" aria-label="Mute"><svg class="svgic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-  <button id="giftbtn"><svg class="svgic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v9h13v-9M12 8v13M12 8c-4 0-5.5-1.2-5.5-2.8C6.5 3.4 8 2.5 9.3 3.2 11 4.1 12 6.4 12 8zm0 0c4 0 5.5-1.2 5.5-2.8 0-1.8-1.5-2.7-2.8-2C13 4.1 12 6.4 12 8z"/></svg> GIFT</button>
+  <button id="openboxbtn" style="display:none;background:linear-gradient(180deg,#f3d98b,#c9a24b);color:#241a05;border:2px solid #ffe9a8;border-radius:12px;padding:8px 10px;font-weight:900;font-size:12px" onclick="openTaskBox(3)" aria-label="Open box unlimited">OPEN BOX</button><button id="giftbtn"><svg class="svgic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4"/><path d="M5.5 12v9h13v-9M12 8v13M12 8c-4 0-5.5-1.2-5.5-2.8C6.5 3.4 8 2.5 9.3 3.2 11 4.1 12 6.4 12 8zm0 0c4 0 5.5-1.2 5.5-2.8 0-1.8-1.5-2.7-2.8-2C13 4.1 12 6.4 12 8z"/></svg> GIFT</button>
  </div>
  <div class="panel" id="pickerpanel"></div>
  <div class="panel" id="giftpanel"></div>
@@ -1600,7 +1600,7 @@ function roomPeople(){
  if(!people.find(function(x){return x.id===profile.id}))people.push(profile);return people;
 }
 var giftQty=1;
-window.giftQtyChange=function(d){giftQty=Math.max(1,Math.min(99,giftQty+d));renderGiftPanel()};
+window.giftQtyChange=function(d){giftQty=isHighest(profile)?Math.max(1,giftQty+d):Math.max(1,Math.min(99,giftQty+d));renderGiftPanel()};
 function renderGiftPanel(){
  var people=roomPeople();if(!selRecipient&&people[0])selRecipient=people[0].id;
  var tabs=["Gifts","Bag","Special","Task Box","Custom"];
@@ -1619,7 +1619,7 @@ function renderGiftPanel(){
    :'<p class="note">Your Bag is empty. Gifts from open boxes are stored here automatically for regifting.</p>';
  }else if(giftTab==="Task Box"){
   html+='<p class="note">Task boxes (not mystery boxes) give gifts and coins'+(currentRoom&&currentRoom.is_official?"":" and room EXP")+". "+(isHighest(profile)?"As Official yours are unlimited and free.":"Owners may buy task boxes; recharge is not open yet.")+'</p>'+
-   [1,2,3].map(function(n){return '<button class="btn" style="margin:4px" onclick="openTaskBox('+n+')">Open Task '+n+" Box</button>"}).join("");
+   [1,2,3].map(function(n){return '<button class="btn" style="margin:4px" onclick="openTaskBox('+n+')">Open Task '+n+" Box"+(isHighest(profile)?" — unlimited, free":"")+"</button>"}).join("")+(isHighest(profile)?'<p class="note">Official: open boxes and send gifts unlimited times, any amount, in chat or singing, in any party room — no cost, no cooldown, no task required.</p>':"");
  }else{
   html+='<p class="note">Custom gifts are coming with the gift store. Nothing is faked here.</p>';
  }
@@ -1637,25 +1637,32 @@ window.sendGift=async function(regift){if(ghost){toast("Ghost mode: nobody can s
  if(!g){toast("Tap a gift first");return}
  var recip=profilesById[selRecipient]||profile;
  if(!isHighest(profile)&&typeof selGift==="number"&&(profile.coins||0)<g[1]*giftQty){toast("Not enough gold coins — recharge is not open yet");return}
- if(typeof selGift==="string"){bag.splice(+selGift.slice(3),1);localStorage.setItem("vvi_bag",JSON.stringify(bag))}
+ if(typeof selGift==="string"&&!isHighest(profile)){bag.splice(+selGift.slice(3),1);localStorage.setItem("vvi_bag",JSON.stringify(bag))}
  $("giftpanel").classList.remove("on");
  bigGift(g,recip);
  try{await sb.from("gift_transactions").insert({room_id:currentRoom.id,sender_id:profile.id,receiver_id:recip.id,gift_name:g[0]+(giftQty>1?" x"+giftQty:""),coins:isHighest(profile)?0:g[1]*giftQty})}catch(e){}
- sendChat("Gift: "+g[0]+(giftQty>1?" x"+giftQty:"")+" for "+(isHighest(recip)?"OFFICIAL":recip.stage_name));giftQty=1;selGift=null;
+ sendChat("Gift: "+g[0]+(giftQty>1?" x"+giftQty:"")+" for "+(isHighest(recip)?"OFFICIAL":recip.stage_name));if(!isHighest(profile)){giftQty=1;selGift=null}
 };
 function bigGift(g,recip){
  var b=$("biggift");b.innerHTML='<div class="biggi">'+giftIcon(g[0],86)+"</div><b class='biggiftlabel'>"+esc(g[0])+(giftQty>1?" x"+giftQty:"")+" for "+esc(isHighest(recip)?"OFFICIAL":recip.stage_name)+"</b>";
- b.classList.add("on");chime();setTimeout(function(){b.classList.remove("on")},2600);
+ b.classList.add("on");chime();clearTimeout(window._bigGiftTimer);window._bigGiftTimer=setTimeout(function(){if(!window._boxPrize)b.classList.remove("on")},2600);
 }
 window.openTaskBox=function(n){
+ if(!currentRoom){toast("Enter a room first");return}
  var prizes=[["Rose",10,"🌹"],["Diamond",100,"💎"],["Golden Microphone",1000,"🎙️"]];
- var g=prizes[n-1];
+ var official=isHighest(profile);
+ if(official&&window._boxPrize){bag.push(window._boxPrize);localStorage.setItem("vvi_bag",JSON.stringify(bag));window._boxPrize=null}
+ window._boxOpenCount=(window._boxOpenCount||0)+1;
+ var g=official?prizes[(window._boxOpenCount-1)%3]:prizes[n-1];
  $("giftpanel").classList.remove("on");
- var b=$("biggift");b.innerHTML='<div class="biggi">'+ic("gift",86)+'</div><b class="biggiftlabel">Task '+n+" Box opened BIG — "+esc(g[0])+'<br><button class="btn" style="pointer-events:auto" onclick="grabBox()">Grab free</button></b>';
+ var b=$("biggift");b.innerHTML='<div class="biggi">'+ic("gift",86)+'</div><b class="biggiftlabel">Task Box opened BIG — '+esc(g[0])+(official?'<br>Official open box #'+window._boxOpenCount+' — unlimited':'')+'<br><button class="btn" style="pointer-events:auto" onclick="grabBox()">Grab free</button>'+(official?' <button class="btn" style="pointer-events:auto" onclick="openTaskBox(3)">Open another box</button>':"")+'</b>';
  b.classList.add("on");b.style.pointerEvents="auto";chime();
  window._boxPrize=g;
- if(isHighest(profile)&&bannersOn)showBanner("A Task Box is open in "+(currentRoom.is_official?"the OFFICIAL ROOM":currentRoom.title)+" — come grab the free gift!");
+ if(official)showBanner("A Task Box is open in "+(currentRoom.is_official?"the OFFICIAL ROOM":currentRoom.title)+" — come grab the free gift!");
+ try{sendChat("Task Box opened — "+g[0]+" free to grab!")}catch(e){}
 };
+function syncOpenBoxBtn(){var b=$("openboxbtn");if(b)b.style.display=(profile&&isHighest(profile)&&currentRoom)?"":"none"}
+setInterval(syncOpenBoxBtn,800);
 window.grabBox=function(){
  if(window._boxPrize){bag.push(window._boxPrize);localStorage.setItem("vvi_bag",JSON.stringify(bag));
   toast(window._boxPrize[0]+" stored in your Bag for regifting");window._boxPrize=null}
@@ -2143,7 +2150,7 @@ window.buyDecor=async function(id){var it=pendById(id);if(!await spendCoins(it.p
  if(st.decorOwned.indexOf(id)<0)st.decorOwned.push(id);st.decorWorn=id;pendSave(all);toast(it.name+" wearing");openPendantStore();if(currentRoom)renderRoom()};
 window.wearDecor=function(id){var all=pendState(),st=all[myKey()];st.decorWorn=id;pendSave(all);toast("Wearing "+pendById(id).name);openPendantStore();if(currentRoom)renderRoom()};
 window.giftPendantPrompt=function(id){var it=pendById(id);
- showModal('<h3>Gift '+esc(it.name)+'</h3>'+pendPreview(it,"♪")+'<p class="note">As Highest Official you gift this pendant free. Type the user\'s stage name or VID #.</p>'+
+ showModal('<h3>Gift '+esc(it.name)+'</h3>'+pendPreview(it,"♪")+'<p class="note">As Highest Official you gift this pendant free, unlimited times to as many users as you want. Type the user\'s stage name or VID #.</p>'+
  '<label>Stage name or VID #</label><input id="giftpendto" placeholder="Stage name or VID #">'+
  '<button class="btn wide" onclick="giftPendant(\''+id+'\')">Send pendant gift — free</button>'+
  '<button class="btn ghost wide" onclick="openPendantStore()">Back to store</button>')};
