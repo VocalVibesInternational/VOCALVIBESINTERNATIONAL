@@ -876,7 +876,70 @@ h3{color:#2a1c02}
 .evvideo{width:100%;max-height:340px;border-radius:14px;background:#000;margin:8px 0}
 .evrow{display:flex;gap:10px;align-items:center}.evrow .evposter{width:52px;height:66px}
 .evbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-</style></head><body>
+</style>
+<style id="fix12storefriend">
+/* Pendant Store + Friendship Area */
+.storepage,.friendpage{padding:6px 2px 30px;color:#fff3c4}
+.storepage h3,.friendpage h3{color:#ffe9a8;font-size:24px;margin:12px 0 6px}
+.storegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pendcard{background:linear-gradient(165deg,#171106,#050505);border:1.5px solid #c9a24b;border-radius:18px;padding:14px 10px;text-align:center;color:#ffe9a8;box-shadow:0 8px 22px #0009;overflow:visible}
+.pendcard.luxury{border-color:#ffe9a8;background:radial-gradient(circle at 50% 0%,#c9a24b55,transparent 55%),linear-gradient(165deg,#241a05,#050505);box-shadow:0 0 24px #c9a24b88,0 8px 22px #0009}
+.pendcard b{display:block;margin-top:8px;font-size:15px}.pendcard small{display:block;color:#d8bd76;margin:3px 0}
+.pendprice{font-weight:900;color:#fff3c4;margin:7px 0}
+.pendprev{position:relative;width:112px;height:112px;margin:4px auto}
+.pendprev .storewings{position:absolute;width:154px;max-width:none;left:50%;top:16px;transform:translateX(-50%);z-index:0;animation:storeFlap 1.4s ease-in-out infinite alternate;transform-origin:50% 62%}
+@keyframes storeFlap{from{transform:translateX(-50%) translateY(0) scale(1)}to{transform:translateX(-50%) translateY(-5px) scale(1.05)}}
+.pendring{position:absolute;inset:14px;border-radius:50%;border:5px solid var(--c);box-shadow:0 0 0 3px #8a6a1f,0 0 0 6px #e8c96a,0 0 20px var(--c),inset 0 0 18px #0009;background:radial-gradient(circle at 35% 28%,#fff6df,var(--c) 58%,#241a05);z-index:1}
+.pendcore{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;font-weight:900;font-size:22px;color:#241a05;text-shadow:0 1px 0 #fff8}
+.pendgem{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:3;color:var(--c);font-size:20px;text-shadow:0 0 0 #fff,0 2px 4px #000,0 0 12px #ffe9a8}
+.pendspin{display:none}
+.pendprev.top .pendspin{display:block;position:absolute;inset:2px;border-radius:50%;z-index:2;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 62%,#ffffffee 74%,transparent 86% 100%);
+ -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 72%,transparent 74%);
+ animation:pendSpin 2s linear infinite}
+@keyframes pendSpin{to{transform:rotate(360deg)}}
+.pendprev.top .pendring{animation:pendGlow 1.3s ease-in-out infinite alternate}
+@keyframes pendGlow{from{box-shadow:0 0 0 3px #8a6a1f,0 0 0 6px #e8c96a,0 0 14px var(--c),inset 0 0 14px #0009}to{box-shadow:0 0 0 3px #8a6a1f,0 0 0 7px #fff3c4,0 0 38px var(--c),0 0 54px #ffe9a8,inset 0 0 22px #0007}}
+.spark{position:absolute;z-index:3;color:#fff3c4;text-shadow:0 0 10px #ffe9a8;animation:sparkPop 1.1s ease-in-out infinite alternate}
+.spark.s1{left:2px;top:14px}.spark.s2{right:2px;top:20px;animation-delay:.3s}.spark.s3{left:10px;bottom:8px;animation-delay:.55s}.spark.s4{right:10px;bottom:12px;animation-delay:.8s}
+@keyframes sparkPop{from{opacity:.25;transform:scale(.7) rotate(0deg)}to{opacity:1;transform:scale(1.35) rotate(35deg)}}
+/* worn pendant on profile + seats */
+.pendwrap{position:relative;display:inline-block;overflow:visible}
+.pendwrap .wingsvg{position:absolute;width:190%;max-width:none;left:50%;top:-38%;transform:translateX(-50%);z-index:0;pointer-events:none;animation:storeFlap 1.4s ease-in-out infinite alternate}
+.pendwrap .avatar{position:relative;z-index:1}
+.avatar.worn{border-color:var(--pc)!important;box-shadow:0 0 0 3px #8a6a1f,0 0 0 6px var(--pc),0 0 0 8px #e8c96a,0 0 22px var(--pc)!important}
+.avatar.worn-anim{animation:pendGlow 1.3s ease-in-out infinite alternate!important}
+.seat .avatar.worn,.profilepage .avatar.worn{background:radial-gradient(circle at 35% 28%,#fff6df,var(--pc) 58%,#241a05)!important;color:#241a05!important}
+/* friendship */
+.friendbar{height:12px;border:1px solid #c9a24b;border-radius:999px;overflow:hidden;background:#0008;margin:8px 0}
+.friendbar span{display:block;height:100%;background:linear-gradient(90deg,#c9a24b,#ffe9a8,#f9a8d4);transition:width .4s}
+.friendrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #c9a24b44;flex-wrap:wrap}
+.friendmeta{flex:1;min-width:110px}.friendmeta small{display:block;color:#d8bd76}
+.friendbtns{display:flex;gap:6px;flex-wrap:wrap}.friendbtns .btn{padding:7px 11px;font-size:13px}
+.homeactions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.homeactions button{border-radius:16px;padding:15px 8px;font-weight:900;font-size:15px;border:1.5px solid #ffe9a8;color:#241a05;background:linear-gradient(180deg,#ffe9a8,#c9a24b);box-shadow:0 6px 18px #5c430e55}
+.homeactions button small{display:block;font-weight:600;font-size:11.5px;margin-top:3px}
+.seat.friendlink .avatar{box-shadow:0 0 0 3px #fff3c4,0 0 0 6px var(--friendc,#e8c96a),0 0 30px var(--friendc,#e8c96a),0 0 46px #f9a8d4!important;animation:friendPulse 1s ease-in-out infinite alternate!important}
+.seat.friendlink:before{content:"♥";color:#f9a8d4!important;text-shadow:0 0 14px #f9a8d4,0 0 24px #ffe9a8}
+.seat.friendlink small{box-shadow:0 0 16px var(--friendc,#e8c96a)}
+@keyframes friendPulse{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+</style>
+
+<style id="fix12entrances">
+.entscene{position:relative;height:118px;border-radius:14px;overflow:hidden;margin-bottom:8px;
+ background:radial-gradient(circle at 50% 0%,var(--c)66,transparent 60%),linear-gradient(180deg,#241a05,#050505);
+ border:1.5px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.entscene.small{height:96px}
+.entscene.luxury{box-shadow:0 0 26px var(--c)}
+.entname{position:relative;z-index:2;font-weight:900;font-size:19px;color:#fff3c4;text-shadow:0 2px 10px #000;letter-spacing:.5px}
+.entsub{position:relative;z-index:2;color:var(--c);font-weight:800;font-size:12.5px;text-shadow:0 1px 6px #000}
+.entmotif{position:absolute;top:-14px;z-index:1;font-size:19px;text-shadow:0 0 12px currentColor;animation:entFall 2.6s ease-in infinite}
+@keyframes entFall{0%{transform:translateY(0) rotate(0deg);opacity:0}18%{opacity:1}100%{transform:translateY(128px) rotate(160deg);opacity:0}}
+.bgprev{height:96px;border-radius:14px;background-size:cover;background-position:center;border:1.5px solid #c9a24b;margin-bottom:8px}
+#entrance .entscene{width:min(88vw,380px);height:190px;margin:0 auto;box-shadow:0 0 44px var(--c)}
+#entrance .entname{font-size:28px}
+</style>
+</head><body>
 <div id="app">
 <div id="bannerbar"></div><div id="ghostind">Ghost Mode ON — only you see this</div>
 
@@ -915,7 +978,7 @@ h3{color:#2a1c02}
  <div class="banner"><span class="pill">✦ FEATURED</span><h2 id="featuredTitle">Beverly Hills Luxury Sessions</h2>
  <p class="note" id="featuredText">The Official Room — hosted by the Highest Official. Scan live rooms before entering.</p>
  <button class="btn joinbtn" onclick="go('rooms')">Join Now →</button></div>
- <div class="sechead"><h3>Covers — Trending</h3><span>See all</span></div>
+ <div class="homeactions"><button onclick="openPendantStore()">◆ Pendant Store<small>Beautiful pendants · animated luxury</small></button><button onclick="openFriendship()">♥ Friendship Area<small>Friends, invites &amp; levels</small></button></div><div class="sechead"><h3>Covers — Trending</h3><span>See all</span></div>
  <div id="homeCovers"><div class="covertiles">
   <div class="scenic covertile" data-art="singing"><span class="playbtn"><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/></svg></span><b>Your cover here</b><small>No covers shared yet</small></div>
   <div class="scenic covertile" data-art="chat15"><span class="playbtn"><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/></svg></span><b>Sing &amp; save a cover</b><small>Shared covers appear here</small></div>
@@ -962,7 +1025,7 @@ h3{color:#2a1c02}
 <!-- CHAT / MESSAGES -->
 <section class="screen" id="scr-chat">
  <h1 class="logo">Chat<small>MESSAGES</small></h1>
- <div id="chatlist"><div class="card note">No private conversations yet. Tap a singer's picture in a room to view their profile.</div></div>
+ <div class="homeactions"><button onclick="openFriendship()">♥ Friendship Area<small>Invites, friends &amp; daily tasks</small></button><button onclick="openPendantStore()">◆ Pendant Store<small>Pendants &amp; decorations</small></button></div><div id="chatlist"><div class="card note">No private conversations yet. Tap a singer's picture in a room to view their profile.</div></div>
  <div id="monitorbox"></div>
 </section>
 
@@ -1067,9 +1130,12 @@ function isOfficial(p){return !!(p&&(p.is_official||isHighest(p)))}
 function vipOf(p){if(!p||isHighest(p))return 0;return Math.max(0,Math.min(17,Math.floor(+p.vip_level||0)))}
 function vidOf(p){if(!p)return "";if(p.vid)return p.vid;var h=0,s=String(p.id||"");for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "VID #"+String(h%1000000).padStart(6,"0")}
 function tagOf(p){if(isHighest(p))return '<span class="official">✓ OFFICIAL</span>';if(isOfficial(p))return '<span class="official">✓ OFFICIAL</span>';var v=vipOf(p);return v?'<span class="vip" style="background:'+VIP_COLORS[v][1]+';color:#241a05">VIP '+v+'</span>':""}
-function avatarHTML(p,size){var v=vipOf(p);var pc=isHighest(p)?"#c9a24b":(v?VIP_COLORS[v][1]:"#0f766e");
+function avatarHTML(p,size){var v=vipOf(p);var wp=(typeof wornPendantFor==="function")?wornPendantFor(p):null;
+ var pc=isHighest(p)?"#c9a24b":(wp?wp.color:(v?VIP_COLORS[v][1]:"#0f766e"));
  var inner=isHighest(p)?'<img src="'+OFFICIAL_AVATAR+'" alt="OFFICIAL">':(p&&p.avatar_url)?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(((p&&p.stage_name)||"?").slice(0,2).toUpperCase());
- return '<div class="avatar'+((v||isHighest(p))?" pendant":"")+'" style="--pc:'+pc+(size?";width:"+size+"px;height:"+size+"px":"")+'">'+inner+"</div>"}
+ var av='<div class="avatar'+((v||isHighest(p))?" pendant":"")+(wp?" worn":"")+(wp&&wp.anim?" worn-anim":"")+'" style="--pc:'+pc+(size?";width:"+size+"px;height:"+size+"px":"")+'">'+inner+"</div>";
+ if(wp&&wp.wings&&!isHighest(p))return '<span class="pendwrap">'+wingSVG("")+av+"</span>";
+ return av}
 function go(name){if(!profile&&name!=="auth")name="auth";document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});
  $("scr-"+name).classList.add("on");
  document.querySelectorAll("#bottomnav button").forEach(function(b){b.classList.toggle("on",b.dataset.go===name)});
@@ -1175,6 +1241,8 @@ $("createroombtn").onclick=async function(){
 };
 /* ROOM */
 function bgFor(rm){
+ var _ov=(typeof roomBgOverride==="function")?roomBgOverride(rm.id):"";
+ if(_ov&&typeof bgById==="function"&&bgById(_ov))return "url("+ART[bgById(_ov).art]+")";
  var art=rm.is_official?({NYC:ART.offNYC,Ivory:ART.offIvory,Sapphire:ART.offSapphire,"Paris daytime":ART.offParis,"Black/gold/diamond":"linear-gradient(180deg,#050505,#2a1e05 45%,#050505)"}[localStorage.getItem("vvi_official_bg")||"NYC"]||ART.offNYC):roomMode==="singing"?ART.singing:roomLevel(rm)>=14?ART.l1420:roomLevel(rm)>=9?ART.l913:roomLevel(rm)>=6?ART.chat68:ART.chat15;
  var gem=rm.is_official?"#1a1a1a":roomLevel(rm)>=14?"#0e7a7a":roomLevel(rm)>=9?"#8b2fc9":roomLevel(rm)>=6?"#1fb6c9":"#0e9f6e";
  var rv=$("roomview");rv.style.setProperty("--gem",gem);
@@ -1216,6 +1284,7 @@ async function openRoom(rm){
  renderRoom();
  if(!ghost){
   if(isHighest(profile))showEntrance("official");
+  else if(typeof wornEntranceFor==="function"&&wornEntranceFor(profile))showEntrance("store");
   else if(vipOf(profile)===17)showEntrance("vip17");
  }
 }
@@ -1245,8 +1314,11 @@ function renderRoom(){
  var body=$("roombody");
  if(roomMode==="chat"){
   var n=seatCount(currentRoom),html='<div class="seats n'+n+'">';
+  var _friendSeated=false;for(var _fi=0;_fi<=n;_fi++){var _fp=seatPerson(_fi);if(_fp&&typeof isFriendId==="function"&&isFriendId(_fp.id))_friendSeated=true}
+  var _decor=(typeof pendById==="function"&&typeof myPend==="function")?(pendById(myPend().decorWorn)||{}):{};
   for(var i=0;i<=n;i++){var p=seatPerson(i);
-   html+='<button type="button" data-seat="'+i+'" data-uid="'+(p?p.id||"":"")+'" aria-label="'+(p?esc(p.stage_name||"Singer")+" sitting in ":"Tap to sit in ")+(i===0?"HOST seat":"seat NO."+i)+'" class="seat'+(i===0?" host":"")+(p?"":" empty")+((mySeat===i&&p&&profile&&String(p.id)===String(profile.id))?" mine":"")+((p&&profile&&String(p.id)===String(profile.id)&&typeof _micStream!=="undefined"&&_micStream)?" talking":"")+'" onclick="seatTap('+i+')">'+
+   var _link=!!(p&&profile&&mySeat!==null&&typeof isFriendId==="function"&&((String(p.id)===String(profile.id)&&_friendSeated)||isFriendId(p.id)));
+   html+='<button type="button" data-seat="'+i+'" data-uid="'+(p?p.id||"":"")+'" aria-label="'+(p?esc(p.stage_name||"Singer")+" sitting in ":"Tap to sit in ")+(i===0?"HOST seat":"seat NO."+i)+'" class="seat'+(i===0?" host":"")+(p?"":" empty")+((mySeat===i&&p&&profile&&String(p.id)===String(profile.id))?" mine":"")+((p&&profile&&String(p.id)===String(profile.id)&&typeof _micStream!=="undefined"&&_micStream)?" talking":"")+(_link?" friendlink":"")+'" style="--friendc:'+(_decor.color||"#e8c96a")+'" onclick="seatTap('+i+')">'+
     (p?(isHighest(p)?'<span class="wingwrap'+(i===0?"":" small")+'"><img class="bigwings" src="'+OFF_WINGS+'" alt=""><span class="avatar" style="--pc:#c9a24b"><img src="'+OFFICIAL_AVATAR+'" alt="OFFICIAL"></span></span>':avatarHTML(p)):'<div class="avatar">✦</div>')+
     "<small>"+esc(p?(currentRoom.is_official&&i===0&&isHighest(p)?"OFFICIAL":p.stage_name+(ghost&&profile&&String(p.id)===String(profile.id)?" · Ghost":"")):"Open")+"</small>"+
     '<span class="no">'+(i===0?"HOST":"NO."+i)+"</span></button>"}
@@ -1611,9 +1683,11 @@ function showEntrance(kind){
  if(ghost)return;
  var e=$("entrance");
  if(kind==="official"){e.innerHTML=entranceHTML();playEntranceSound()}
+ else if(kind==="store"){var _it=(typeof wornEntranceFor==="function")?wornEntranceFor(profile):null;
+  e.innerHTML=_it?entranceScene(_it,profile.stage_name):""}
  else e.innerHTML='<div class="vip17">'+wingSVG("entrancewings")+'<b>VIP 17</b><br>'+esc(profile.stage_name)+" has entered</div>";
  e.classList.add("on");clearTimeout(e._h);
- e._h=setTimeout(function(){e.classList.remove("on");e.innerHTML=""},kind==="official"?4600:3100);
+ e._h=setTimeout(function(){e.classList.remove("on");e.innerHTML=""},kind==="official"?4600:3400);
 }
 window.previewEntrance=function(){if(ghost){toast("Ghost Mode is on — your entrance does not show in ghost mode");return}
  showModal('<h3 style="text-align:center">Your entrance</h3><div class="epreview"><img src="'+ENTRANCE_IMG+'" alt="ROXY OFFICIAL entrance"></div><p class="note" style="text-align:center">This is how it appears inside every party and chat room when you enter.</p><button class="btn wide" onclick="closeModal()">Close</button>');
@@ -1638,6 +1712,8 @@ function ocards(p){
   card(ic("diamond",34),"Diamonds",(p.diamonds||0),"Rewards • Redeem")+
   card(ic("bag",34),"Bag",bag.length+(bag.length===1?" item":" items"),"View Items • Shop")+
   card(ic("image",34),"Covers",cc+(cc===1?" cover":" covers"),"Manage • Upload")+
+  '<div class="ocard" onclick="openPendantStore()" style="cursor:pointer"><span class="corner2">❦</span><span class="corner3">❦</span><div class="oic">'+ic("diamond",34)+'</div><div class="ot">Pendant Store</div><div class="ov">◆</div><div class="os">Buy • Wear • Gift</div></div>'+
+  '<div class="ocard" onclick="openFriendship()" style="cursor:pointer"><span class="corner2">❦</span><span class="corner3">❦</span><div class="oic">'+ic("users",34)+'</div><div class="ot">Friendship Area</div><div class="ov">♥</div><div class="os">Friends • Invites • Levels</div></div>'+
   '<div class="ocard wide"><span class="corner2">❦</span><span class="corner3">❦</span><div class="oic">'+ic("gear",34)+'</div><div class="ot">Settings</div><div class="os">Account • Privacy • Notifications</div></div></div>'+
   '<div id="settingsPanel" class="card"><label style="display:block"><input type="checkbox" id="bannersToggle2" style="width:auto" '+(bannersOn?"checked":"")+'> Banners On/Off</label>'+
   '<button class="btn ghost wide" onclick="signOut()">Sign out</button></div>';
@@ -1650,6 +1726,7 @@ function ownExtras(p){
   html+='<div class="card"><b>Highest Official — only you see this</b>'+
    '<button class="btn wide" onclick="previewEntrance()">Preview my entrance</button>'+
     '<button class="btn wide" onclick="openOfficialEventsAdmin()">Official Events — Create &amp; Post</button>'+
+    '<button class="btn wide" onclick="openOfficialGiftPanel()">♛ Official Gift &amp; Apply — coins, entrances, pendants, backgrounds (free, unlimited)</button>'+
     '<p class="note">Create official events with a poster announcement or video. Published events show to all users under Upcoming Events on Home.</p>'+
     '<label style="display:block"><input type="checkbox" id="ghostToggle" style="width:auto" '+(ghost?"checked":"")+'> Ghost Mode on/off</label>'+
    '<p class="note">In ghost mode nobody sees or hears you, no entrance shows, and you can enter any locked party or chat room to monitor. Report-saving and mute/remove/ban/close controls appear in the room menu.</p>'+
@@ -1981,6 +2058,284 @@ window.confirmDeleteOfficialEvent=async function(id){
  toast(dbWhy?"Event deleted on this device. Database said: "+dbWhy:"Event deleted");
  openOfficialEventsAdmin();
 };
+
+/* ===== PENDANT STORE + FRIENDSHIP AREA (original designs) ===== */
+var PENDANTS=[
+ {id:"teal-gold",name:"Teal & Gold Singer",price:50,color:"#0f766e",gem:"◆",tier:"Elegant"},
+ {id:"bronze-laurel",name:"Bronze Laurel",price:120,color:"#b08d57",gem:"❦",tier:"Elegant"},
+ {id:"sky-pearl",name:"Sky Pearl",price:200,color:"#7dd3fc",gem:"●",tier:"Elegant"},
+ {id:"turquoise-wave",name:"Turquoise Wave",price:350,color:"#2dd4bf",gem:"◆",tier:"Elegant"},
+ {id:"silver-moon",name:"Silver Moonlight",price:600,color:"#c0c0c0",gem:"☾",tier:"Shimmering"},
+ {id:"lavender-dream",name:"Lavender Dream",price:900,color:"#c4b5fd",gem:"✦",tier:"Shimmering"},
+ {id:"champagne-royal",name:"Champagne Royal",price:1500,color:"#e7ce8b",gem:"♛",tier:"Shimmering"},
+ {id:"rose-garden",name:"Rose Garden",price:2500,color:"#fb7185",gem:"❀",tier:"Shimmering"},
+ {id:"ruby-crown",name:"Ruby Crown Wings",price:5000,color:"#e0115f",gem:"♛",tier:"Animated Luxury",anim:true,wings:true},
+ {id:"amethyst-wings",name:"Amethyst Diamond Wings",price:8000,color:"#9966cc",gem:"◆",tier:"Animated Luxury",anim:true,wings:true},
+ {id:"sapphire-wings",name:"Sapphire Star Wings",price:12000,color:"#2563eb",gem:"✦",tier:"Animated Luxury",anim:true,wings:true},
+ {id:"platinum-diamond",name:"Platinum Diamond Wings",price:20000,color:"#e5e4e2",gem:"◆",tier:"Animated Luxury",anim:true,wings:true}];
+var FRIEND_DECOR=[
+ {id:"gold-link",name:"Golden Link Glow",price:300,color:"#e8c96a"},
+ {id:"rose-link",name:"Rose Link Glow",price:600,color:"#f9a8d4"},
+ {id:"turquoise-link",name:"Turquoise Link Glow",price:900,color:"#2dd4bf"},
+ {id:"diamond-link",name:"Diamond Link Glow",price:2000,color:"#ffffff",anim:true}];
+var storeNote="",friendNote="",storeLoaded=false,friendLoaded=false;
+function pendById(id){return PENDANTS.find(function(x){return x.id===id})||FRIEND_DECOR.find(function(x){return x.id===id})}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function myKey(){return profile?String(profile.id):"guest"}
+function pendState(){var all=lsGet("vvi_pendants",{});if(!all[myKey()])all[myKey()]={owned:[],worn:"",decorOwned:[],decorWorn:"gold-link",gifted:[]};return all}
+function pendSave(all){lsSet("vvi_pendants",all)}
+function myPend(){return pendState()[myKey()]}
+function wornPendantFor(p){if(!p)return null;if(p.pendant_id&&pendById(p.pendant_id))return pendById(p.pendant_id);
+ var all=lsGet("vvi_pendants",{});var st=all[String(p.id)];if(st&&st.worn)return pendById(st.worn);
+ if(profile&&String(p.id)===String(profile.id)){var m=myPend();if(m.worn)return pendById(m.worn)}return null}
+function friendState(){var all=lsGet("vvi_friendship",{});if(!all[myKey()])all[myKey()]={friends:[],invitesIn:[],invitesOut:[],blocked:[],following:[],points:0,tasks:{},rewards:[]};return all}
+function friendSave(all){lsSet("vvi_friendship",all)}
+function myFriends(){return friendState()[myKey()]}
+function isFriendId(id){if(!profile||!id||String(id)===String(profile.id))return false;return myFriends().friends.some(function(f){return String(f.id)===String(id)})}
+function friendLevel(points){return Math.min(10,1+Math.floor((points||0)/50))}
+async function dbTry(table,row,del,match){if(!sb)return false;try{var q=del?sb.from(table).delete():sb.from(table).insert(row);
+ if(match)Object.keys(match).forEach(function(k){q=q.eq(k,match[k])});var r=await q;return !r.error}catch(e){return false}}
+async function loadStoreDb(){if(storeLoaded||!sb||!profile)return;storeLoaded=true;var tables=["user_pendants","pendant_purchases","pendants_owned"];
+ for(var i=0;i<tables.length;i++){try{var r=await sb.from(tables[i]).select("*").eq("user_id",profile.id).limit(200);
+  if(!r.error){var all=pendState(),st=all[myKey()];(r.data||[]).forEach(function(x){var pid=x.pendant_id||x.item_id;if(pid&&st.owned.indexOf(pid)<0)st.owned.push(pid);if(x.worn||x.is_worn)st.worn=pid});pendSave(all);return}}catch(e){}}
+ storeNote="Saved on this device for now — the database pendant table is not connected yet, so purchases from other phones will show once it is connected."}
+async function loadFriendDb(){if(friendLoaded||!sb||!profile)return;friendLoaded=true;var ok=false;
+ try{var r=await sb.from("friendships").select("*").or("user_id.eq."+profile.id+",friend_id.eq."+profile.id).limit(500);
+  if(!r.error){ok=true;var all=friendState(),st=all[myKey()];(r.data||[]).forEach(function(x){var other=String(x.user_id)===String(profile.id)?x.friend_id:x.user_id;
+   var rec={id:String(other),stage_name:x.friend_name||x.stage_name||"Singer",vid:x.vid||"",since:x.created_at||""};
+   if((x.status||"accepted")==="accepted"&&!st.friends.some(function(f){return String(f.id)===rec.id}))st.friends.push(rec);
+   if(x.status==="pending"&&String(x.friend_id)===String(profile.id)&&!st.invitesIn.some(function(f){return String(f.id)===String(x.user_id)}))st.invitesIn.push({id:String(x.user_id),stage_name:x.stage_name||"Singer",vid:x.vid||"",at:x.created_at||""})});
+   friendSave(all)}}catch(e){}
+ if(!ok)friendNote="Saved on this device for now — the database friendship table is not connected yet, so invites from other phones will show here once it is connected."}
+function pendPreview(item,initials){var top=item.anim;
+ return '<div class="pendprev'+(top?" top":"")+'" style="--c:'+item.color+'">'+(item.wings?wingSVG("storewings"):"")+
+ '<span class="pendspin"></span><span class="pendring"></span><span class="pendcore">'+esc(initials||"♪")+'</span>'+
+ '<span class="pendgem">'+esc(item.gem||"◆")+'</span>'+(top?'<span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">◆</span><span class="spark s4">✦</span>':"")+'</div>'}
+window.openPendantStore=async function(){if(!profile){toast("Sign in first");return}await loadStoreDb();var st=myPend();
+ var bal=isHighest(profile)?"∞ (Official)":(profile.coins||0);
+ var html='<div class="storepage"><button class="btn ghost" onclick="closeModal()">‹ Back</button><h3>◆ Pendant Store</h3>'+
+ '<p class="note">Beautiful avatar pendants for your profile and your seat. <b>Your gold coins: '+bal+'</b>. The most expensive pendants are animated — moving wings, sparkles and glow.</p>'+
+ (storeNote?'<p class="note muted">'+esc(storeNote)+'</p>':"")+
+ (isHighest(profile)?'<button class="btn wide" onclick="openOfficialGiftPanel()">♛ Official Gift &amp; Apply — free, unlimited</button>':"")+
+ '<div class="storegrid">'+PENDANTS.map(function(it){var owned=st.owned.indexOf(it.id)>-1,worn=st.worn===it.id;
+  return '<div class="pendcard'+(it.anim?" luxury":"")+'">'+pendPreview(it,(profile.stage_name||"?").slice(0,2).toUpperCase())+
+  '<b>'+esc(it.name)+'</b><small>'+esc(it.tier)+(it.anim?" · ANIMATED":"")+'</small><div class="pendprice">'+it.price.toLocaleString()+' gold coins</div>'+
+  (worn?'<button class="btn wide" disabled>Wearing ✓</button>':owned?'<button class="btn wide" onclick="wearPendant(\''+it.id+'\')">Wear</button>':
+  '<button class="btn wide" onclick="buyPendant(\''+it.id+'\')">Buy</button>')+
+  (isHighest(profile)?'<button class="btn ghost wide" onclick="giftPendantPrompt(\''+it.id+'\')">Gift to a user — free</button>':"")+'</div>'}).join("")+'</div>'+
+ entranceStoreHTML()+bgStoreHTML()+'<h3>Friendship decorations</h3><p class="note">Glow that lights and connects your seat with a friend\'s seat when you sit together.</p><div class="storegrid">'+
+ FRIEND_DECOR.map(function(it){var owned=st.decorOwned.indexOf(it.id)>-1||it.id==="gold-link",worn=st.decorWorn===it.id;
+  return '<div class="pendcard'+(it.anim?" luxury":"")+'">'+pendPreview(it,"♥")+'<b>'+esc(it.name)+'</b><small>Friendship decoration'+(it.anim?" · ANIMATED":"")+'</small><div class="pendprice">'+it.price.toLocaleString()+' gold coins</div>'+
+  (worn?'<button class="btn wide" disabled>Wearing ✓</button>':owned?'<button class="btn wide" onclick="wearDecor(\''+it.id+'\')">Wear</button>':'<button class="btn wide" onclick="buyDecor(\''+it.id+'\')">Buy</button>')+'</div>'}).join("")+'</div>'+
+ '<button class="btn wide" onclick="closeModal()">Close store</button></div>';
+ showModal(html)};
+async function spendCoins(price){if(isHighest(profile))return true;if((profile.coins||0)<price){toast("Not enough gold coins — you have "+(profile.coins||0)+", this needs "+price.toLocaleString());return false}
+ profile.coins-=price;try{await sb.from("profiles").update({coins:profile.coins}).eq("id",profile.id)}catch(e){}return true}
+window.buyPendant=async function(id){var it=pendById(id);if(!it)return;if(!await spendCoins(it.price))return;
+ var all=pendState(),st=all[myKey()];if(st.owned.indexOf(id)<0)st.owned.push(id);st.worn=id;pendSave(all);
+ var db=await dbTry("user_pendants",{user_id:profile.id,pendant_id:id,worn:true,price:it.price});
+ if(!db)db=await dbTry("pendant_purchases",{user_id:profile.id,pendant_id:id,coins:it.price});
+ toast(it.name+" is yours and now wearing"+(db?"":" (saved on this device)"));openPendantStore();if(currentRoom)renderRoom()};
+window.wearPendant=function(id){var all=pendState(),st=all[myKey()];st.worn=id;pendSave(all);dbTry("user_pendants",{user_id:profile.id,pendant_id:id,worn:true});
+ toast("Wearing "+pendById(id).name);openPendantStore();if(currentRoom)renderRoom();renderMe()};
+window.buyDecor=async function(id){var it=pendById(id);if(!await spendCoins(it.price))return;var all=pendState(),st=all[myKey()];
+ if(st.decorOwned.indexOf(id)<0)st.decorOwned.push(id);st.decorWorn=id;pendSave(all);toast(it.name+" wearing");openPendantStore();if(currentRoom)renderRoom()};
+window.wearDecor=function(id){var all=pendState(),st=all[myKey()];st.decorWorn=id;pendSave(all);toast("Wearing "+pendById(id).name);openPendantStore();if(currentRoom)renderRoom()};
+window.giftPendantPrompt=function(id){var it=pendById(id);
+ showModal('<h3>Gift '+esc(it.name)+'</h3>'+pendPreview(it,"♪")+'<p class="note">As Highest Official you gift this pendant free. Type the user\'s stage name or VID #.</p>'+
+ '<label>Stage name or VID #</label><input id="giftpendto" placeholder="Stage name or VID #">'+
+ '<button class="btn wide" onclick="giftPendant(\''+id+'\')">Send pendant gift — free</button>'+
+ '<button class="btn ghost wide" onclick="openPendantStore()">Back to store</button>')};
+window.giftPendant=async function(id){var q=($("giftpendto").value||"").trim().toLowerCase();if(!q){toast("Type a stage name or VID #");return}
+ var target=Object.values(profilesById).find(function(p){return p.stage_name.toLowerCase()===q||vidOf(p).toLowerCase()===q||vidOf(p).toLowerCase().replace("vid #","")===q.replace("vid #","")});
+ var all=pendState();var key=target?String(target.id):("name:"+q);if(!all[key])all[key]={owned:[],worn:"",decorOwned:[],decorWorn:"gold-link",gifted:[]};
+ if(all[key].owned.indexOf(id)<0)all[key].owned.push(id);all[key].gifted.push({pendant:id,from:"OFFICIAL",at:new Date().toISOString()});pendSave(all);
+ var db=target?await dbTry("user_pendants",{user_id:target.id,pendant_id:id,gifted_by:profile.id,price:0}):false;
+ toast(pendById(id).name+" gifted to "+(target?target.stage_name:q)+(db?"":" (saved — they will see it when the database table is connected)"));openPendantStore()};
+function friendTasksHTML(st){var today=new Date().toISOString().slice(0,10);
+ var tasks=[["sing","Sing together in a room",10],["gift","Send a gift to a friend",10],["chat","Chat with a friend",5],["visit","Visit a friend's room",5],["duet","Join a duet with a friend",15]];
+ return tasks.map(function(t){var done=st.tasks[today+":"+t[0]];
+  return '<div class="songrow"><span>'+t[1]+' <small>('+t[2]+' friendship points)</small></span>'+(done?'<b>Done ✓</b>':'<button class="btn ghost" onclick="claimFriendTask(\''+t[0]+'\','+t[2]+')">Done</button>')+'</div>'}).join("")}
+window.openFriendship=async function(){if(!profile){toast("Sign in first");return}await loadFriendDb();var st=myFriends();
+ var lvl=friendLevel(st.points),decor=pendById(myPend().decorWorn)||FRIEND_DECOR[0];
+ var html='<div class="friendpage"><button class="btn ghost" onclick="closeModal()">‹ Back</button><h3>♥ Friendship Area</h3>'+
+ '<p class="note">Friends only — not couples. Invite a friend, grow your friendship level together, and when you sit together in a room your seats light up and connect with your <b>'+esc(decor.name)+'</b>.</p>'+
+ (friendNote?'<p class="note muted">'+esc(friendNote)+'</p>':"")+
+ '<div class="card"><b>Your friendship level: '+lvl+'</b><div class="friendbar"><span style="width:'+Math.min(100,(st.points%50)*2)+'%"></span></div>'+
+ '<p class="note">'+st.points+' friendship points · Level rewards: Lv2 gold frame · Lv4 rose frame · Lv6 diamond frame · Lv8 animated wings frame · Lv10 platinum friendship pendant</p></div>'+
+ '<div class="card"><b>Invite a friend</b><label>Stage name or VID #</label><input id="friendinvite" placeholder="Stage name or VID #">'+
+ '<button class="btn wide" onclick="inviteFriend()">Send friendship invite</button></div>';
+ if(st.invitesIn.length)html+='<div class="card"><b>Invites for you ('+st.invitesIn.length+')</b>'+st.invitesIn.map(function(f){
+  return '<div class="songrow"><span>'+esc(f.stage_name)+' · '+esc(f.vid||"")+'</span><span><button class="btn" onclick="acceptFriend(\''+esc(f.id)+'\')">Accept</button> <button class="btn ghost" onclick="declineFriend(\''+esc(f.id)+'\')">Decline</button></span></div>'}).join("")+'</div>';
+ if(st.invitesOut.length)html+='<div class="card"><b>Invites you sent</b>'+st.invitesOut.map(function(f){
+  return '<div class="songrow"><span>'+esc(f.stage_name)+' · '+esc(f.vid||"")+'</span><small>Waiting</small></div>'}).join("")+'</div>';
+ html+='<div class="card"><b>Your friends ('+st.friends.length+')</b>'+(st.friends.length?st.friends.map(function(f){
+  var fol=st.following.indexOf(String(f.id))>-1,blk=st.blocked.indexOf(String(f.id))>-1;
+  return '<div class="friendrow">'+avatarHTML(profilesById[f.id]||f,46)+'<div class="friendmeta"><b>'+esc(f.stage_name)+'</b><small>'+esc(f.vid||"")+' · Friendship Lv '+lvl+'</small></div>'+
+  '<div class="friendbtns"><button class="btn ghost" onclick="toggleFollow(\''+esc(f.id)+'\')">'+(fol?"Following ✓":"Follow")+'</button>'+
+  '<button class="btn ghost" onclick="toggleBlock(\''+esc(f.id)+'\')">'+(blk?"Unblock":"Block")+'</button>'+
+  '<button class="btn ghost" onclick="terminateFriend(\''+esc(f.id)+'\')">End friendship</button></div></div>'}).join(""):
+  '<p class="note">No friends yet. Invite someone by stage name or VID # above.</p>')+'</div>';
+ html+='<div class="card"><b>Daily friendship tasks</b>'+friendTasksHTML(st)+'</div>';
+ html+='<div class="card"><b>Friendship gifts &amp; frames</b><p class="note">Send gifts to friends in rooms to earn friendship points. Frames unlock as your level rises; decorations are in the Pendant Store.</p>'+
+ '<button class="btn wide" onclick="openPendantStore()">Pendant Store &amp; friendship decorations</button></div>';
+ html+='<button class="btn wide" onclick="closeModal()">Close</button></div>';
+ showModal(html)};
+function findSinger(q){q=q.trim().toLowerCase();return Object.values(profilesById).find(function(p){
+ return p.stage_name.toLowerCase()===q||vidOf(p).toLowerCase()===q||vidOf(p).toLowerCase().replace("vid #","")===q.replace("vid #","").replace("#","")})}
+window.inviteFriend=async function(){var q=($("friendinvite").value||"").trim();if(!q){toast("Type a stage name or VID #");return}
+ var target=findSinger(q);var all=friendState(),st=all[myKey()];
+ if(target&&String(target.id)===String(profile.id)){toast("That is you");return}
+ var rec={id:target?String(target.id):("name:"+q.toLowerCase()),stage_name:target?target.stage_name:q,vid:target?vidOf(target):"",at:new Date().toISOString()};
+ if(st.blocked.indexOf(rec.id)>-1){toast("You blocked this singer — unblock first");return}
+ if(st.friends.some(function(f){return String(f.id)===rec.id})){toast("Already your friend");return}
+ if(!st.invitesOut.some(function(f){return String(f.id)===rec.id}))st.invitesOut.push(rec);friendSave(all);
+ var db=target?await dbTry("friendships",{user_id:profile.id,friend_id:target.id,stage_name:profile.stage_name,vid:vidOf(profile),status:"pending"}):false;
+ toast("Friendship invite sent to "+rec.stage_name+(db?"":" (saved on this device until the database table is connected)"));openFriendship()};
+window.acceptFriend=async function(id){var all=friendState(),st=all[myKey()];var inv=st.invitesIn.find(function(f){return String(f.id)===String(id)});
+ if(!inv)return;st.invitesIn=st.invitesIn.filter(function(f){return String(f.id)!==String(id)});
+ if(!st.friends.some(function(f){return String(f.id)===String(id)}))st.friends.push({id:String(id),stage_name:inv.stage_name,vid:inv.vid||"",since:new Date().toISOString()});
+ st.points+=10;friendSave(all);await dbTry("friendships",{user_id:profile.id,friend_id:id,stage_name:profile.stage_name,status:"accepted"});
+ toast(inv.stage_name+" is now your friend ♥");openFriendship();if(currentRoom)renderRoom()};
+window.declineFriend=function(id){var all=friendState(),st=all[myKey()];st.invitesIn=st.invitesIn.filter(function(f){return String(f.id)!==String(id)});
+ friendSave(all);toast("Invite declined");openFriendship()};
+window.terminateFriend=async function(id){var all=friendState(),st=all[myKey()];var f=st.friends.find(function(x){return String(x.id)===String(id)});
+ st.friends=st.friends.filter(function(x){return String(x.id)!==String(id)});friendSave(all);
+ await dbTry("friendships",null,true,{user_id:profile.id,friend_id:id});
+ toast("Friendship ended with "+(f?f.stage_name:""));openFriendship();if(currentRoom)renderRoom()};
+window.toggleFollow=function(id){var all=friendState(),st=all[myKey()];var i=st.following.indexOf(String(id));
+ if(i>-1)st.following.splice(i,1);else st.following.push(String(id));friendSave(all);
+ toast(i>-1?"Unfollowed":"Following ✓");openFriendship()};
+window.toggleBlock=function(id){var all=friendState(),st=all[myKey()];var i=st.blocked.indexOf(String(id));
+ if(i>-1)st.blocked.splice(i,1);else st.blocked.push(String(id));friendSave(all);
+ toast(i>-1?"Unblocked":"Blocked — they cannot invite you");openFriendship()};
+window.claimFriendTask=function(key,pts){var all=friendState(),st=all[myKey()];var today=new Date().toISOString().slice(0,10);
+ if(st.tasks[today+":"+key])return;st.tasks[today+":"+key]=true;st.points+=pts;friendSave(all);
+ toast("+"+pts+" friendship points · Level "+friendLevel(st.points));openFriendship()};
+window.inviteFriendById=function(id){var p=profilesById[id];if(!p)return;var all=friendState(),st=all[myKey()];
+ if(st.friends.some(function(f){return String(f.id)===String(id)})){toast("Already your friend");return}
+ if(!st.invitesOut.some(function(f){return String(f.id)===String(id)}))st.invitesOut.push({id:String(id),stage_name:p.stage_name,vid:vidOf(p),at:new Date().toISOString()});
+ friendSave(all);dbTry("friendships",{user_id:profile.id,friend_id:id,stage_name:profile.stage_name,vid:vidOf(profile),status:"pending"});
+ toast("Friendship invite sent to "+p.stage_name)};
+
+window.toggleFollowProfile=function(id){var all=friendState(),st=all[myKey()];var i=st.following.indexOf(String(id));if(i>-1)st.following.splice(i,1);else st.following.push(String(id));friendSave(all);toast(i>-1?"Unfollowed":"Following ✓")};
+
+/* ===== ENTRANCES + BACKGROUNDS + OFFICIAL GIFT/APPLY (unlimited) ===== */
+var ENTRANCES=[
+ {id:"rose-petals",name:"Rose Petals Entrance",price:300,color:"#f9a8d4",motif:"❀",desc:"Soft rose petals fall as you enter"},
+ {id:"golden-notes",name:"Golden Music Notes",price:600,color:"#e8c96a",motif:"♪",desc:"Golden notes float around your name"},
+ {id:"starlight",name:"Starlight Entrance",price:1000,color:"#7dd3fc",motif:"✦",desc:"Sparkling stars light your arrival"},
+ {id:"butterfly-garden",name:"Butterfly Garden",price:1800,color:"#2dd4bf",motif:"🦋",desc:"Butterflies dance into the room"},
+ {id:"heart-glow",name:"Heart Glow Entrance",price:2500,color:"#fb7185",motif:"♥",desc:"Glowing hearts rise around you"},
+ {id:"diamond-rain",name:"Diamond Rain",price:5000,color:"#e5e4e2",motif:"◆",desc:"Diamonds rain down in gold light",anim:true},
+ {id:"fireworks-night",name:"Fireworks Night",price:9000,color:"#9966cc",motif:"✺",desc:"Fireworks burst over the seats",anim:true},
+ {id:"royal-stage",name:"Royal Stage Lights",price:15000,color:"#e0115f",motif:"✦",desc:"Stage lights sweep the room for you",anim:true}];
+var BACKGROUNDS=[
+ {id:"palace",name:"Beverly Palace",price:500,art:"chat15"},
+ {id:"turquoise-pool",name:"Turquoise Pool Terrace",price:900,art:"chat68"},
+ {id:"amethyst-sunset",name:"Amethyst Sunset Terrace",price:1500,art:"l913"},
+ {id:"ballroom",name:"Black Teal Gold Ballroom",price:2500,art:"l1420"},
+ {id:"singing-stage",name:"Singing Stage",price:1200,art:"singing"},
+ {id:"gold-lobby",name:"Golden Lobby",price:800,art:"lobby"}];
+function entById(id){return ENTRANCES.find(function(x){return x.id===id})}
+function bgById(id){return BACKGROUNDS.find(function(x){return x.id===id})}
+function wornEntranceFor(p){if(!p)return null;var all=lsGet("vvi_pendants",{}),st=all[String(p.id)];
+ if(st&&st.entranceWorn)return entById(st.entranceWorn);
+ if(profile&&String(p.id)===String(profile.id)&&myPend().entranceWorn)return entById(myPend().entranceWorn);return null}
+function entranceScene(it,name,small){var mot="";for(var i=0;i<10;i++)mot+='<span class="entmotif" style="left:'+(4+i*10)+'%;animation-delay:'+(i*0.22)+'s;color:'+it.color+'">'+it.motif+'</span>';
+ return '<div class="entscene'+(small?" small":"")+(it.anim?" luxury":"")+'" style="--c:'+it.color+'">'+mot+
+ '<div class="entname">'+esc(name||"")+'</div><div class="entsub">'+esc(it.name)+'</div></div>'}
+function entranceStoreHTML(){var st=myPend();var owned=st.entranceOwned||[];
+ return '<h3>✦ Entrances</h3><p class="note">Animated entrances that play when you enter party and chat rooms. Beautiful, and never like the Official or VIP 17 entrances.</p><div class="storegrid">'+
+ ENTRANCES.map(function(it){var own=owned.indexOf(it.id)>-1,worn=st.entranceWorn===it.id;
+  return '<div class="pendcard'+(it.anim?" luxury":"")+'">'+entranceScene(it,profile.stage_name,true)+'<b>'+esc(it.name)+'</b><small>'+esc(it.desc)+'</small><div class="pendprice">'+it.price.toLocaleString()+' gold coins</div>'+
+  '<button class="btn ghost wide" onclick="previewStoreEntrance(\''+it.id+'\')">Preview</button>'+
+  (worn?'<button class="btn wide" disabled>Wearing ✓</button>':own?'<button class="btn wide" onclick="wearEntrance(\''+it.id+'\')">Wear</button>':'<button class="btn wide" onclick="buyEntrance(\''+it.id+'\')">Buy</button>')+'</div>'}).join("")+'</div>'}
+function bgStoreHTML(){var st=myPend();var owned=st.bgOwned||[];
+ return '<h3>Room backgrounds</h3><p class="note">Backgrounds for your own party room.'+(isHighest(profile)?' As Highest Official yours are <b>free and unlimited</b> — gift and apply to any user\'s room from your Official panel.':"")+'</p><div class="storegrid">'+
+ BACKGROUNDS.map(function(it){var own=owned.indexOf(it.id)>-1,worn=st.bgWorn===it.id;
+  return '<div class="pendcard"><div class="bgprev" style="background-image:url('+ART[it.art]+')"></div><b>'+esc(it.name)+'</b><div class="pendprice">'+it.price.toLocaleString()+' gold coins</div>'+
+  (worn?'<button class="btn wide" disabled>Applied ✓</button>':own?'<button class="btn wide" onclick="wearBackground(\''+it.id+'\')">Apply to my room</button>':'<button class="btn wide" onclick="buyBackground(\''+it.id+'\')">Buy</button>')+'</div>'}).join("")+'</div>'}
+window.previewStoreEntrance=function(id){var it=entById(id);
+ showModal('<h3 style="text-align:center">'+esc(it.name)+'</h3>'+entranceScene(it,profile.stage_name)+
+ '<p class="note" style="text-align:center">This animated entrance plays inside the room when you enter.</p>'+
+ '<button class="btn wide" onclick="openPendantStore()">Back to store</button>')};
+window.buyEntrance=async function(id){var it=entById(id);if(!await spendCoins(it.price))return;
+ var all=pendState(),st=all[myKey()];st.entranceOwned=st.entranceOwned||[];
+ if(st.entranceOwned.indexOf(id)<0)st.entranceOwned.push(id);st.entranceWorn=id;pendSave(all);
+ var db=await dbTry("user_entrances",{user_id:profile.id,entrance_id:id,worn:true,price:isHighest(profile)?0:it.price});
+ toast(it.name+" is yours and wearing"+(isHighest(profile)?" — free, Official":"")+(db?"":" (saved on this device)"));openPendantStore()};
+window.wearEntrance=function(id){var all=pendState(),st=all[myKey()];st.entranceWorn=id;pendSave(all);
+ toast("Wearing "+entById(id).name+" — it plays when you enter rooms");openPendantStore()};
+window.buyBackground=async function(id){var it=bgById(id);if(!await spendCoins(it.price))return;
+ var all=pendState(),st=all[myKey()];st.bgOwned=st.bgOwned||[];
+ if(st.bgOwned.indexOf(id)<0)st.bgOwned.push(id);pendSave(all);wearBackground(id)};
+window.wearBackground=function(id){var all=pendState(),st=all[myKey()];st.bgWorn=id;pendSave(all);
+ var myRoom=rooms.find(function(r){return profile&&(String(r.host_id)===String(profile.id)||String(r.owner_id)===String(profile.id))});
+ var target=currentRoom||myRoom;
+ if(target)applyRoomBackground(target.id,id);
+ toast(bgById(id).name+(target?" applied to "+(target.is_official?"the OFFICIAL ROOM":target.title):" saved — open your room and it will show"));
+ openPendantStore()};
+function roomBgOverride(roomId){var map=lsGet("vvi_room_bg",{});return map[String(roomId)]||""}
+function applyRoomBackground(roomId,bgId){var map=lsGet("vvi_room_bg",{});map[String(roomId)]=bgId;lsSet("vvi_room_bg",map);
+ if(currentRoom&&String(currentRoom.id)===String(roomId)){var it=bgById(bgId);if(it)$("roombg").style.background="url("+ART[it.art]+")"}
+ if(sb)sb.from("rooms").update({background_id:bgId}).eq("id",roomId).then(function(){},function(){})}
+/* OFFICIAL GIFT / APPLY — Highest Official only, free, unlimited amount & times */
+window.openOfficialGiftPanel=function(){if(!isHighest(profile)){toast("Only the Highest Official");return}
+ var userOpts=Object.values(profilesById).filter(function(p){return String(p.id)!==String(profile.id)})
+  .map(function(p){return '<option value="'+esc(p.stage_name)+'">'+esc(vidOf(p))+'</option>'}).join("");
+ var roomOpts=rooms.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(r.is_official?"OFFICIAL ROOM":r.title)+'</option>'}).join("");
+ if(currentRoom&&!rooms.some(function(r){return String(r.id)===String(currentRoom.id)}))
+  roomOpts='<option value="'+esc(currentRoom.id)+'">'+esc(currentRoom.is_official?"OFFICIAL ROOM":currentRoom.title)+' (this room)</option>'+roomOpts;
+ showModal('<div class="friendpage"><button class="btn ghost" onclick="closeModal()">‹ Back</button><h3>♛ Official Gift &amp; Apply</h3>'+
+ '<p class="note"><b>Highest Official only.</b> Coins, entrances, pendants and backgrounds are <b>free and unlimited</b> for you — any amount, as many times as you want, no restrictions. Gift to any user, apply a background to any user\'s party room.</p>'+
+ '<div class="card"><b>Choose user</b><label>Stage name or VID #</label><input id="offgiftuser" list="offgiftusers" placeholder="Stage name or VID #"><datalist id="offgiftusers">'+userOpts+'</datalist>'+
+ '<label>Gift gold coins — any amount</label><input id="offgiftcoins" type="number" min="1" placeholder="Example: 10000">'+
+ '<button class="btn wide" onclick="officialGiftCoins()">Gift coins — free, unlimited</button></div>'+
+ '<div class="card"><b>Gift an entrance</b><label>Entrance</label><select id="offgiftentrance">'+ENTRANCES.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' ('+e.price.toLocaleString()+' coins)</option>'}).join("")+'</select>'+
+ '<button class="btn wide" onclick="officialGiftEntrance()">Gift entrance — free</button>'+
+ '<label>Gift a pendant</label><select id="offgiftpendant">'+PENDANTS.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+' ('+e.price.toLocaleString()+' coins)</option>'}).join("")+'</select>'+
+ '<button class="btn wide" onclick="officialGiftPendant()">Gift pendant — free</button></div>'+
+ '<div class="card"><b>Apply background to a party room</b><label>Room</label><select id="offbgroom">'+(roomOpts||'<option value="">No rooms loaded — enter a room first</option>')+'</select>'+
+ '<label>Background</label><select id="offbgpick">'+BACKGROUNDS.map(function(b){return '<option value="'+b.id+'">'+esc(b.name)+'</option>'}).join("")+'</select>'+
+ '<button class="btn wide" onclick="officialApplyBackground()">Apply background — free, unlimited</button>'+
+ '<p class="note">Works on any user\'s party room, as many times as you want.</p></div>'+
+ '<button class="btn ghost wide" onclick="openPendantStore()">Open Pendant &amp; Entrance Store</button></div>')};
+function officialTarget(){var q=($("offgiftuser").value||"").trim();if(!q){toast("Choose a user first — stage name or VID #");return null}
+ var t=findSinger(q);return t||{id:"name:"+q.toLowerCase(),stage_name:q,_unknown:true}}
+function giftRecord(target,kind,detail){var log=lsGet("vvi_official_gifts",[]);
+ log.push({to:target.stage_name,to_id:target.id,kind:kind,detail:detail,at:new Date().toISOString()});lsSet("vvi_official_gifts",log)}
+window.officialGiftCoins=async function(){if(!isHighest(profile))return;var t=officialTarget();if(!t)return;
+ var amt=Math.floor(+$("offgiftcoins").value||0);if(amt<=0){toast("Write how many coins to gift");return}
+ if(!t._unknown){t.coins=(t.coins||0)+amt;profilesById[t.id]=t;
+  if(sb){try{await sb.from("profiles").update({coins:t.coins}).eq("id",t.id)}catch(e){}}}
+ giftRecord(t,"coins",amt);
+ toast(amt.toLocaleString()+" gold coins gifted to "+t.stage_name+" — free, unlimited. Gift again anytime.")};
+function officialGiftItem(kind,id){var t=officialTarget();if(!t)return null;
+ var all=pendState(),key=String(t.id);
+ if(!all[key])all[key]={owned:[],worn:"",decorOwned:[],decorWorn:"gold-link",gifted:[],entranceOwned:[],bgOwned:[]};
+ var st=all[key];
+ if(kind==="entrance"){st.entranceOwned=st.entranceOwned||[];if(st.entranceOwned.indexOf(id)<0)st.entranceOwned.push(id);st.entranceWorn=id}
+ if(kind==="pendant"){if(st.owned.indexOf(id)<0)st.owned.push(id);st.worn=id}
+ st.gifted=st.gifted||[];st.gifted.push({kind:kind,item:id,from:"OFFICIAL",at:new Date().toISOString()});
+ pendSave(all);giftRecord(t,kind,id);return t}
+window.officialGiftEntrance=async function(){if(!isHighest(profile))return;var id=$("offgiftentrance").value;
+ var t=officialGiftItem("entrance",id);if(!t)return;
+ if(!t._unknown)await dbTry("user_entrances",{user_id:t.id,entrance_id:id,worn:true,gifted_by:profile.id,price:0});
+ toast(entById(id).name+" gifted to "+t.stage_name+" and wearing — free, unlimited")};
+window.officialGiftPendant=async function(){if(!isHighest(profile))return;var id=$("offgiftpendant").value;
+ var t=officialGiftItem("pendant",id);if(!t)return;
+ if(!t._unknown)await dbTry("user_pendants",{user_id:t.id,pendant_id:id,worn:true,gifted_by:profile.id,price:0});
+ toast(pendById(id).name+" gifted to "+t.stage_name+" and wearing — free, unlimited")};
+window.officialApplyBackground=function(){if(!isHighest(profile))return;
+ var roomId=$("offbgroom").value,bgId=$("offbgpick").value;
+ if(!roomId){toast("Choose a room first");return}
+ applyRoomBackground(roomId,bgId);
+ var rm=rooms.find(function(r){return String(r.id)===String(roomId)})||currentRoom;
+ giftRecord({stage_name:rm?(rm.is_official?"OFFICIAL ROOM":rm.title):roomId,id:roomId},"background",bgId);
+ toast(bgById(bgId).name+" applied to "+(rm?(rm.is_official?"the OFFICIAL ROOM":rm.title):"the room")+" — free, unlimited")};
+
 function showModal(html){$("modalbody").innerHTML=html;$("modal").classList.add("on")}
 window.closeModal=function(){$("modal").classList.remove("on");
  if(window._profileAudio){window._profileAudio.pause();window._profileAudio=null}};
