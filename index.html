@@ -1676,12 +1676,18 @@ function bgFor(rm){
 function thumbFor(rm){return rm.is_official?ART.offNYC:roomModeOf(rm)==="singing"?ART.singing:roomLevel(rm)>=14?ART.l1420:roomLevel(rm)>=9?ART.l913:roomLevel(rm)>=6?ART.chat68:ART.chat15}
 window.enterRoomById=function(id){var rm=rooms.find(function(x){return String(x.id)===String(id)});if(rm)openRoom(rm)};
 function isGifMsg(m){return /^◆GIF:/.test((m&&m.message)||"")}
-function gifVisible(m){
- if(!isGifMsg(m))return true;
+function messageVisible(m){
+ /* Fresh room chat on every entry: text, system notices and GIFs from
+    before this entry stay hidden, including old DB rows. Local notices
+    created during this session carry _session; everything else must
+    have a timestamp at/after the entry moment. */
+ if(!m||!currentRoom||roomEntryAt<=0)return false;
+ if(m.room_id&&String(m.room_id)!==String(currentRoom.id))return false;
  if(m._session)return m._session===roomSession;
  var t=m.created_at?Date.parse(m.created_at):NaN;
- return !isNaN(t)&&roomEntryAt>0&&t>=roomEntryAt;
+ return !isNaN(t)&&t>=roomEntryAt;
 }
+function gifVisible(m){return messageVisible(m)}
 function closeRoomPanels(){
  var pp=$("pickerpanel");if(pp)pp.classList.remove("on");
  var gp=$("giftpanel");if(gp)gp.classList.remove("on");
@@ -1706,8 +1712,8 @@ function clearEntrance(){var e=$("entrance");if(_entranceTimer){clearTimeout(_en
 function clearRoomSession(){
  clearEntrance();
  roomSession++;roomEntryAt=0;
- messages=messages.filter(function(m){return !isGifMsg(m)});
  messages=[];
+ var _cs=$("chatstrip");if(_cs)_cs.innerHTML="";
  closeRoomPanels();
 }
 async function openRoom(rm){
@@ -1715,6 +1721,7 @@ async function openRoom(rm){
  clearEntrance();try{Object.keys(localStorage).forEach(function(k){if(/seat/i.test(k)&&/^vvi_/i.test(k))localStorage.removeItem(k)})}catch(e){}
  roomSession++;roomEntryAt=Date.now();messages=[];closeRoomPanels();
  currentRoom=rm;roomMode=roomModeOf(rm);mySeat=null;mySeatRoomId=rm.id;displacedAudience=[];
+ var _cs2=$("chatstrip");if(_cs2)_cs2.innerHTML=""; /* fresh chat: no old text/GIF flash while loading */
  if(typeof recordRoomHistory==="function")recordRoomHistory(rm.id);
  if(typeof syncRoomSaveBtn==="function")syncRoomSaveBtn();
  $("roomview").classList.add("on");$("roomview").classList.toggle("officialroom",!!rm.is_official);$("roombg").style.background=bgFor(rm);
@@ -1739,7 +1746,7 @@ async function loadRoomData(){
  seats=[];queue=[];messages=[];
  try{var s=await sb.from("room_seats").select("*").eq("room_id",currentRoom.id).order("seat_index");if(s.error)console.warn("[VVI seats] load failed, seats still tappable locally:",s.error.message);seats=s.data||[]}catch(e){console.warn("[VVI seats] load failed, seats still tappable locally:",e)}
  try{var q=await sb.from("song_queue").select("*").eq("room_id",currentRoom.id).order("created_at");queue=q.data||[]}catch(e){}
- try{var m=await sb.from("room_messages").select("*").eq("room_id",currentRoom.id).order("created_at",{ascending:false}).limit(60);messages=(m.data||[]).reverse().filter(gifVisible)}catch(e){}
+ try{var m=await sb.from("room_messages").select("*").eq("room_id",currentRoom.id).gte("created_at",new Date(roomEntryAt).toISOString()).order("created_at",{ascending:false}).limit(60);messages=(m.data||[]).reverse().filter(messageVisible)}catch(e){}
 }
 function seatPerson(i){
  var row=seats.find(function(x){return x.seat_index===i});
@@ -1781,7 +1788,7 @@ function renderRoom(){
  renderChatStrip();if(typeof updatePeopleCount==="function")updatePeopleCount();
 }
 function renderChatStrip(){
- var visible=messages.filter(gifVisible);
+ var visible=messages.filter(messageVisible);
  var welcome='<div class="sys">Welcome to '+esc(currentRoom.is_official?"the VOCAL VIBES INTERNATIONAL OFFICIAL ROOM":currentRoom.title)+"</div>";
  $("chatstrip").innerHTML=welcome+(visible.length?visible.map(function(m){
    if(/^◆◆/.test(m.message||""))return '<div class="sys">'+esc(String(m.message).replace(/^◆◆\s*/,""))+"</div>";
@@ -1968,9 +1975,9 @@ window.confirmSit=function(i){
   if(!displacedAudience.some(function(x){return String(x.id)===String(displaced.id)}))
    displacedAudience.push({id:displaced.id,stage_name:displaced.stage_name||"Singer"});
   renderRoom();
-  var notice={room_id:currentRoom.id,user_id:profile.id,sender_name:"OFFICIAL",message:"◆◆ OFFICIAL is now in "+seatLabel(i)};
+  var notice={room_id:currentRoom.id,user_id:profile.id,sender_name:"OFFICIAL",message:"◆◆ OFFICIAL is now in "+seatLabel(i),created_at:new Date().toISOString(),_session:roomSession};
   messages.push(notice);renderChatStrip();
-  try{if(sb)sb.from("room_messages").insert(notice).then(function(){},function(){})}catch(e){}
+  try{if(sb)sb.from("room_messages").insert({room_id:notice.room_id,user_id:notice.user_id,sender_name:notice.sender_name,message:notice.message}).then(function(){},function(){})}catch(e){}
  }
   toast(ghost?("Ghost mode: you are sitting unseen in "+seatLabel(i)):("You are sitting in "+seatLabel(i)+" — turning your microphone on"));
   if(!ghost&&window.__vviVoiceSeatChanged)window.__vviVoiceSeatChanged(true);
@@ -3109,9 +3116,9 @@ window.moderateUser=async function(uid,action){
  await modDb({user_id:uid,stage_name:rec.stage_name,vid:rec.vid,by_id:profile.id,by_name:rec.by_name,by_role:rec.by_role,room_id:rm.id,room_name:rec.room_name,action:action,reason:reason,active:rec.active});
  if(currentRoom&&String(currentRoom.id)===String(rm.id)){
   var notice={room_id:rm.id,user_id:profile.id,sender_name:isHighest(profile)?"OFFICIAL":profile.stage_name,
-   message:"◆◆ "+rec.stage_name+(action==="ban"?" was banned from this room":action==="remove_room"?" was removed from this room":" was removed from their seat")+". Reason: "+reason};
+   message:"◆◆ "+rec.stage_name+(action==="ban"?" was banned from this room":action==="remove_room"?" was removed from this room":" was removed from their seat")+". Reason: "+reason,created_at:new Date().toISOString(),_session:roomSession};
   messages.push(notice);renderChatStrip();renderRoom();
-  try{if(sb)sb.from("room_messages").insert(notice).then(function(){},function(){})}catch(e){}}
+  try{if(sb)sb.from("room_messages").insert({room_id:notice.room_id,user_id:notice.user_id,sender_name:notice.sender_name,message:notice.message}).then(function(){},function(){})}catch(e){}}
  closeRoomPanels();closeModal();
  toast(action==="ban"?rec.stage_name+" banned from "+rec.room_name:action==="remove_room"?rec.stage_name+" removed from "+rec.room_name:rec.stage_name+" removed from their seat");
 };
@@ -4338,6 +4345,7 @@ function msgKey(m){
 }
 function mergeMessage(m){
  if(!m||!m.message)return false;
+ if(typeof messageVisible==="function"&&!messageVisible(m))return false;
  if(m.user_id)mergeProfile({id:String(m.user_id),stage_name:m.sender_name||"Singer"});
  var k=msgKey(m);
  for(var i=0;i<messages.length;i++){
@@ -4436,6 +4444,7 @@ async function poll(){
  var id=rid();
  try{
   var m=await sb.from("room_messages").select("*").eq("room_id",id)
+   .gte("created_at",new Date(typeof roomEntryAt!=="undefined"&&roomEntryAt?roomEntryAt:Date.now()).toISOString())
    .order("created_at",{ascending:false}).limit(60);
   if(S.roomId!==id)return;
   var changed=false;
@@ -4991,7 +5000,16 @@ var ghostEndpoint="listener-"+Math.random().toString(36).slice(2,12);
 var engine=null,audios={},analysers={},audioCtx=null,talkTimer=null,pollTimer=null;
 var failedToastAt=0,unlocked=false,seatGonePolls=0,monitorToastShown=false;
 var statusClosed=false,monitorClosed=false; /* X-closed pills; reopen via mic icon or seat tap */
-function reopenVoicePills(){statusClosed=false;monitorClosed=false;updateStatus()}
+function roomVisible(){
+ var rv=document.getElementById("roomview");
+ return !!(typeof currentRoom!=="undefined"&&currentRoom&&rv&&rv.classList.contains("on"));
+}
+function roomHost(){return document.getElementById("roomview")||document.body}
+function hideVoiceBars(){
+ ["vvi-voice-status","vvi-monitor","vvi-hear-btn"].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.classList.remove("on")});
+}
+function reopenVoicePills(){if(!roomVisible())return;statusClosed=false;monitorClosed=false;updateStatus()}
 document.addEventListener("click",function(e){try{if(e.target.closest&&e.target.closest("#mutebtn,.seat"))reopenVoicePills()}catch(err){}},true);
 var monitor={ctx:null,src:null,gain:null,stream:null,
  enabled:true,level:0.12};
@@ -5036,8 +5054,8 @@ function hearBtn(){
   b=document.createElement("button");b.id="vvi-hear-btn";b.type="button";
   b.textContent="🔊 Tap to hear voices";
   b.onclick=function(){unlockAudio(true)};
-  document.body.appendChild(b);
  }
+ if(b.parentNode!==roomHost())roomHost().appendChild(b);
  return b;
 }
 function audioBox(){
@@ -5046,7 +5064,7 @@ function audioBox(){
   box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
  return box;
 }
-function showHear(show){hearBtn().classList.toggle("on",!!show)}
+function showHear(show){hearBtn().classList.toggle("on",!!show&&roomVisible())}
 function statusBtn(){
  var b=document.getElementById("vvi-voice-status");
  if(!b){
@@ -5065,8 +5083,8 @@ function statusBtn(){
       typeof startMic==="function")startMic();
    updateStatus();
   };
-  document.body.appendChild(b);
  }
+ if(b.parentNode!==roomHost())roomHost().appendChild(b);
  return b;
 }
 function monitorBox(){
@@ -5084,8 +5102,8 @@ function monitorBox(){
   x.textContent="✕";x.setAttribute("aria-label","Close Hear me bar");
   x.onclick=function(e){e.stopPropagation();monitorClosed=true;updateStatus()};
   box.appendChild(btn);box.appendChild(rng);box.appendChild(x);
-  document.body.appendChild(box);
  }
+ if(box.parentNode!==roomHost())roomHost().appendChild(box);
  return box;
 }
 function stopMonitor(){
@@ -5130,7 +5148,8 @@ function setMonitor(enabled,level,announce){
 }
 function updateStatus(){
  var b=statusBtn(),box=monitorBox();
- var inRoom=!!currentRoom;
+ var inRoom=roomVisible();
+ if(!inRoom)hideVoiceBars();
  b.classList.toggle("on",inRoom&&!statusClosed);
  var seated=canPublish();
  var micOn=!!(typeof _micStream!=="undefined"&&_micStream);
@@ -5271,7 +5290,8 @@ function syncLocal(){
  engine.setStream(canPublish()&&(typeof _micStream!=="undefined")?_micStream:null);
 }
 function poll(){
- if(!currentRoom||!engine)return;
+ if(!roomVisible()){hideVoiceBars();return}
+ if(!engine)return;
  /* owner/co-owner forced mute reaches the muted phone via room state */
  if(me()&&ownerMuted(me().id)&&!(typeof isHighest==="function"&&isHighest(me()))&&
     typeof _micStream!=="undefined"&&_micStream&&typeof stopMic==="function"){
@@ -5317,11 +5337,7 @@ window.__vviVoiceLeave=function(){statusClosed=false;monitorClosed=false;
  stopMonitor();
  if(engine)engine.leave();
  Object.keys(audios).slice().forEach(function(id){onRemoteStream(id,null,null)});
- showHear(false);
- var sb2=document.getElementById("vvi-voice-status");
- if(sb2)sb2.classList.remove("on");
- var mb2=document.getElementById("vvi-monitor");
- if(mb2)mb2.classList.remove("on");
+ hideVoiceBars();
  if(talkTimer){clearInterval(talkTimer);talkTimer=null}
  if(pollTimer){clearInterval(pollTimer);pollTimer=null}
 };
@@ -5360,6 +5376,12 @@ window.__vviVoiceSeatChanged=function(fromTap){
   }else if(typeof toast==="function")toast("Tap the mic 🎤 to unmute so the room can hear you");
  }catch(e){}
 };
+try{
+ var _rv=document.getElementById("roomview");
+ if(_rv&&window.MutationObserver)new MutationObserver(function(){
+  if(roomVisible())updateStatus();else hideVoiceBars();
+ }).observe(_rv,{attributes:true,attributeFilter:["class"]});
+}catch(e){}
 window.addEventListener("pagehide",function(){window.__vviVoiceLeave()});
 window.__vviVoice={engine:function(){return engine},canPublish:canPublish,
  unlock:unlockAudio,state:localState,updateStatus:updateStatus,
