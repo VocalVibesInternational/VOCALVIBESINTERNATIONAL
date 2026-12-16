@@ -1262,7 +1262,7 @@ h3{color:#2a1c02}
   </div>
   <button class="btn wide" id="authbtn">Sign in</button>
   <button class="btn ghost wide" id="resetbtn">Forgot password? Reset through your email</button>
-  <button type="button" class="btn ghost wide" id="resendbtn">Resend confirmation email</button>
+  <p class="note" id="resendnote" role="alert" style="font-weight:700"></p><button type="button" class="btn ghost wide" id="resendbtn">Resend confirmation email</button>
   <p class="note" id="authnote"></p>
   <button class="btn ghost wide" disabled>Continue with Google — setup pending</button>
   <p class="note muted">Google sign-in keys are not connected yet, so that button stays off rather than pretending. Email sign-in works.</p>
@@ -1494,11 +1494,11 @@ $("resendbtn").onclick=async function(){
  var btn=this,email=$("authemail").value.trim().toLowerCase();
  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote("Type your email above, then tap Resend confirmation email.","err");$("authemail").focus();return}
  if(!sb){authNote("Confirmation email not sent: connection did not load. Reopen the app and tap Resend confirmation email again.","err");return}
- btn.disabled=true;btn.textContent="Sending confirmation email…";authNote("Sending a confirmation email to "+email+"…","");
+ btn.disabled=true;btn.textContent="Sending confirmation email…";$("resendnote").textContent="Sending a confirmation email to "+email+"…";authNote("Sending a confirmation email to "+email+"…","");
  try{var r=await authTimeout(sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}}),15000,"Resend confirmation email");
-  if(r&&r.error){authNote("Confirmation email not sent: "+friendlyAuthError(r.error)+" Check the email address above, then tap Resend confirmation email again.","err")}
-  else{authNote("Confirmation email sent ✓ to "+email+". Open your inbox (check Spam/Junk too), tap the confirmation link, then come back and sign in here.","ok")}}
- catch(e){authNote("Confirmation email not sent: "+friendlyAuthError(e)+" Tap Resend confirmation email to try again.","err")}
+  if(r&&r.error){$("resendnote").textContent="Not sent: "+friendlyAuthError(r.error);authNote("Confirmation email not sent: "+friendlyAuthError(r.error)+" Check the email address above, then tap Resend confirmation email again.","err")}
+  else{$("resendnote").textContent="Confirmation email sent ✓ Check inbox and Spam/Junk, tap the link, then sign in.";btn.textContent="Sent ✓ Check your email";authNote("Confirmation email sent ✓ to "+email+". Open your inbox (check Spam/Junk too), tap the confirmation link, then come back and sign in here.","ok")}}
+ catch(e){$("resendnote").textContent="Not sent: "+friendlyAuthError(e);authNote("Confirmation email not sent: "+friendlyAuthError(e)+" Tap Resend confirmation email to try again.","err")}
  finally{btn.disabled=false;btn.textContent="Resend confirmation email";btn.style.display="block"}};
 $("authbtn").onclick=async function(){
  if(authBusy)return;
