@@ -1239,7 +1239,7 @@ h3{color:#2a1c02}
 .roomcard .favbtn.on{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-size:18px}
 #roomsavebtn{position:absolute!important;top:54px;right:10px;z-index:85;width:auto!important;min-width:0!important;height:32px!important;border-radius:999px!important;padding:0 13px!important;font-size:13px!important;font-weight:900}
 #roomsavebtn.on{background:linear-gradient(180deg,#06382c,#04241c)!important;color:#ffe9a8!important}
-</style><style id="fix34-naming">#roomtitle{font-size:10.5px!important;letter-spacing:.2px;white-space:normal;line-height:1.15}.lobbyhead .logo small{letter-spacing:1.6px!important}.rname{white-space:normal!important;font-size:12px!important;line-height:1.15!important}</style></head><body>
+</style><style id="fix34-naming">#roomtitle{font-size:10.5px!important;letter-spacing:.2px;white-space:normal;line-height:1.15}.lobbyhead .logo small{letter-spacing:1.6px!important}.rname{white-space:normal!important;font-size:12px!important;line-height:1.15!important}</style><style id="fix42-resend-always-visible">#resendbtn{display:block!important;visibility:visible!important;opacity:1!important}</style></head><body>
 <div id="app">
 <div id="bannerbar"></div><div id="ghostind">Ghost Mode ON — only you see this</div>
 
@@ -1262,7 +1262,7 @@ h3{color:#2a1c02}
   </div>
   <button class="btn wide" id="authbtn">Sign in</button>
   <button class="btn ghost wide" id="resetbtn">Forgot password? Reset through your email</button>
-  <button class="btn ghost wide" id="resendbtn" style="display:none">Resend confirmation email</button>
+  <button type="button" class="btn ghost wide" id="resendbtn">Resend confirmation email</button>
   <p class="note" id="authnote"></p>
   <button class="btn ghost wide" disabled>Continue with Google — setup pending</button>
   <button class="btn ghost wide" disabled>Continue with Facebook — setup pending</button>
@@ -1470,9 +1470,9 @@ function authBusyStart(label){authBusy=true;$("authbtn").disabled=true;$("authbt
  _authWatchdog=setTimeout(function(){if(authBusy){authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode(authMode);
   authNote("This is taking too long, so we stopped waiting. Your information stays filled in. If you were joining, your account may already be created: check your email for a confirmation link, then sign in — do not join again. Or tap once more to retry.","err")}},30000)}
 function authBusyEnd(){clearTimeout(_authWatchdog);clearTimeout(_authProgress);authBusy=false;$("authbtn").disabled=false;setAuthMode(profile?"login":authMode)}
-function authRedirect(){return location.origin+location.pathname}
+function authRedirect(){if(location.protocol==="https:"&&location.hostname)return location.origin+location.pathname;return "https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/"}
 function pendingProfile(save){try{if(save){localStorage.setItem("vvi_pending_profile",JSON.stringify(save));return save}return JSON.parse(localStorage.getItem("vvi_pending_profile")||"null")}catch(e){return null}}
-function setAuthMode(m){authMode=m;$("tab-login").classList.toggle("on",m==="login");$("tab-join").classList.toggle("on",m==="join"||m==="complete");
+function setAuthMode(m){authMode=m;$("resendbtn").style.display="block";$("tab-login").classList.toggle("on",m==="login");$("tab-join").classList.toggle("on",m==="join"||m==="complete");
  $("joinfields").style.display=(m==="join"||m==="complete")?"block":"none";
  $("authbtn").textContent=m==="join"?"Join free · 21+":m==="complete"?"Complete my profile":"Sign in";
  $("authpass").autocomplete=m==="join"?"new-password":"current-password"}
@@ -1484,7 +1484,7 @@ function isAuthTimeout(e){return !!(e&&(e.code==="vvi_timeout"||/timed out/i.tes
 function friendlyAuthError(e,join){
  var m=(e&&e.message)||"Something went wrong. Please try again.";
  if(isAuthTimeout(e))return "This is taking too long — the connection may be slow. Your information stays filled in. Wait a moment, then tap once more. If you were joining, your account may already be created: check your email for a confirmation link, then sign in — do not join again.";
- if(/email not confirmed|confirm your email/i.test(m)){$("resendbtn").style.display="block";return "Your email is not confirmed yet. Open the confirmation email we sent, tap its link, then sign in here. No confirmation email? Tap Resend confirmation email below."}
+ if(/email not confirmed|confirm your email/i.test(m)){$("resendbtn").style.display="block";return "Your email is not confirmed yet — one step left: 1) Open your email inbox (check Spam/Junk too). 2) Open the VOCAL VIBES INTERNATIONAL confirmation email. 3) Tap the confirmation link in that email. 4) Come back here and tap Sign in. No email? Tap Resend confirmation email below, then check again."}
  if(/invalid login credentials/i.test(m))return "That email or password is not correct. Check them and try again, or use Forgot password below.";
  if(/user already registered|already been registered/i.test(m))return "This email already has an account. Tap Sign in above — do not join again.";
  if(/password.*(least|short|weak|characters)/i.test(m))return "Choose a stronger password with at least 6 characters.";
@@ -1492,9 +1492,15 @@ function friendlyAuthError(e,join){
  if(/network|fetch/i.test(m))return "Connection problem. Check your internet and tap once more — your information stays filled in.";
  return m}
 $("resendbtn").onclick=async function(){
- var email=$("authemail").value.trim();if(!email){authNote("Type your email above, then tap Resend confirmation email.","err");return}
- this.disabled=true;try{var r=await authTimeout(sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}}),15000,"Resend");
- authNote(r.error?friendlyAuthError(r.error):"Confirmation email sent again. Open it, tap the link, then sign in here. Check spam too.",r.error?"err":"ok")}catch(e){authNote(friendlyAuthError(e),"err")}finally{this.disabled=false}};
+ var btn=this,email=$("authemail").value.trim().toLowerCase();
+ if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote("Type your email above, then tap Resend confirmation email.","err");$("authemail").focus();return}
+ if(!sb){authNote("Confirmation email not sent: connection did not load. Reopen the app and tap Resend confirmation email again.","err");return}
+ btn.disabled=true;btn.textContent="Sending confirmation email…";authNote("Sending a confirmation email to "+email+"…","");
+ try{var r=await authTimeout(sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}}),15000,"Resend confirmation email");
+  if(r&&r.error){authNote("Confirmation email not sent: "+friendlyAuthError(r.error)+" Check the email address above, then tap Resend confirmation email again.","err")}
+  else{authNote("Confirmation email sent ✓ to "+email+". Open your inbox (check Spam/Junk too), tap the confirmation link, then come back and sign in here.","ok")}}
+ catch(e){authNote("Confirmation email not sent: "+friendlyAuthError(e)+" Tap Resend confirmation email to try again.","err")}
+ finally{btn.disabled=false;btn.textContent="Resend confirmation email";btn.style.display="block"}};
 $("authbtn").onclick=async function(){
  if(authBusy)return;
  if(!sb){authNote("Connection did not load. Reopen the app and try again.","err");return}
@@ -4107,4 +4113,17 @@ if(typeof raSaveMgmt==="function"){
 })();
 })();
 </script>
+<style>/* fix41-fullwidth: Android/phone fills width, no brown side columns */
+html,body{width:100%!important;min-width:0!important;overflow-x:hidden!important;background:linear-gradient(180deg,#e9cd7d,#c9a24b 48%,#a87f2e)!important}
+#app{width:100%!important;max-width:560px!important;margin:0 auto!important}
+.screen,#roomview{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#scr-auth .card{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#scr-auth input,#scr-auth button{max-width:100%!important;box-sizing:border-box!important}
+@media (max-width:700px){
+ #app{max-width:none!important;width:100vw!important;width:100dvw!important;margin:0!important;box-shadow:none!important;border-radius:0!important}
+ .screen{padding-left:12px!important;padding-right:12px!important}
+ #scr-auth{padding:14px 12px 24px!important}
+ #bottomnav{left:8px!important;right:8px!important}
+}
+</style>
 </body></html>
