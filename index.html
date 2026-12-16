@@ -1772,7 +1772,7 @@ function renderRoom(){
     '<div class="singersub">'+esc(now?("Singing live · "+now.title):"Tap Sing to queue a song")+'</div>'+(now&&singer&&typeof isFriendId==="function"&&isFriendId(singer.id)?'<div class="friendbadge">♥ FRIENDS</div>':"")+'</div>'+
     '<div class="lyrics"><div class="lyrichead">'+ic("note",20)+' LYRICS<span>'+esc(now?(now.title+" · Now Playing"):"Lyrics only — no song list here")+'</span></div>'+
     '<div class="line" id="lyricline">'+esc(now?"Lyrics will show here while singing":"No one singing yet — tap Sing to queue")+'</div>'+
-    '<div class="note" style="color:#d8bd76">Live voice is not connected yet.</div></div>'+
+     '<div class="note" style="color:#d8bd76">Live voice is on — seated singers can be heard in this room.</div></div>'+
     '<div id="queueStrip"><span class="otlchip">'+ic("list",16)+' ON THE LIST · '+Math.max(0,queue.length-1)+'</span>'+
     '<span class="nextup">'+esc(nxt?("Up next: "+(nxt.added_by_name||"Singer")+" — "+nxt.title):"On the List: —")+'</span><span>'+queue.length+' queued</span></div>'+
     '<div class="singgiftrow"><button id="singbtn" onclick="openSingQueue()">'+ic("mic",20)+' Sing</button>'+
@@ -1972,7 +1972,8 @@ window.confirmSit=function(i){
   messages.push(notice);renderChatStrip();
   try{if(sb)sb.from("room_messages").insert(notice).then(function(){},function(){})}catch(e){}
  }
- toast(ghost?("Ghost mode: you are sitting unseen in "+seatLabel(i)):("You are sitting in "+seatLabel(i)+" — tap the mic to unmute"));
+  toast(ghost?("Ghost mode: you are sitting unseen in "+seatLabel(i)):("You are sitting in "+seatLabel(i)+" — turning your microphone on"));
+  if(!ghost&&window.__vviVoiceSeatChanged)window.__vviVoiceSeatChanged(true);
  var seq=++_seatSyncSeq;
  syncSeatToDb(i,seq).then(function(ok){
   if(!ok&&seq===_seatSyncSeq&&mySeat===i)toast("You are sitting in "+seatLabel(i)+" — seat saving will retry");
@@ -2019,24 +2020,27 @@ window.ghostReport=function(){var note={room:currentRoom.title,date:new Date().t
 var _talkTimers={},_micStream=null,_micCtx=null,_micAnalyser=null,_micRAF=null;
 window.glowSeat=function(uid,ms){if(!uid)return;document.querySelectorAll('.seat[data-uid="'+uid+'"]').forEach(function(el){el.classList.add("talking")});
  clearTimeout(_talkTimers[uid]);_talkTimers[uid]=setTimeout(function(){if(!_micStream||String(uid)!==String(profile&&profile.id))document.querySelectorAll('.seat[data-uid="'+uid+'"]').forEach(function(el){el.classList.remove("talking")})},ms||2600)};
-function stopMic(){if(_micRAF)cancelAnimationFrame(_micRAF);_micRAF=null;
+function stopMic(){if(window.__vviVoiceMicOff)window.__vviVoiceMicOff();if(_micRAF)cancelAnimationFrame(_micRAF);_micRAF=null;
  if(_micStream)_micStream.getTracks().forEach(function(t){t.stop()});_micStream=null;
  if(_micCtx)_micCtx.close().catch(function(){});_micCtx=null;_micAnalyser=null;muted=true;
- var b=$("mutebtn");if(b){b.innerHTML=ic("mute",22);b.classList.add("muted-on")}
+  var b=$("mutebtn");if(b){b.innerHTML=ic("mute",22);b.classList.add("muted-on");b.setAttribute("aria-label","Unmute microphone")}
  if(profile)document.querySelectorAll('.seat[data-uid="'+profile.id+'"]').forEach(function(el){el.classList.remove("talking")})}
 async function startMic(){try{
-  _micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(window.__vviVoiceCanPublish&&!window.__vviVoiceCanPublish()){toast(ghost?"Ghost mode: nobody can hear you":"Sit in a seat first, then tap the mic to talk");return}
+   if(currentRoom&&profile&&typeof ppData==="function"&&ppData(currentRoom).muted[String(profile.id)]&&!isHighest(profile)){toast("You are muted in this room by the room owner or co-owner");return}
+  _micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
   _micCtx=new (window.AudioContext||window.webkitAudioContext)();
   var src=_micCtx.createMediaStreamSource(_micStream);_micAnalyser=_micCtx.createAnalyser();_micAnalyser.fftSize=512;src.connect(_micAnalyser);
-  muted=false;$("mutebtn").innerHTML=ic("mic",22);$("mutebtn").classList.remove("muted-on");
-  toast("Microphone on — your seat glows when you talk (live voice not connected yet)");
+  muted=false;$("mutebtn").innerHTML=ic("mic",22);$("mutebtn").classList.remove("muted-on");$("mutebtn").setAttribute("aria-label","Mute microphone");
+   if(window.__vviVoiceMicOn)window.__vviVoiceMicOn(_micStream);
+  toast("Microphone on — people in this room can hear you");
   var data=new Uint8Array(_micAnalyser.fftSize);
   (function loop(){if(!_micAnalyser)return;_micAnalyser.getByteTimeDomainData(data);
    var sum=0;for(var i=0;i<data.length;i++){var v=(data[i]-128)/128;sum+=v*v}
    var rms=Math.sqrt(sum/data.length);
    document.querySelectorAll('.seat[data-uid="'+profile.id+'"]').forEach(function(el){el.classList.toggle("talking",rms>0.025)});
    _micRAF=requestAnimationFrame(loop)})();
- }catch(e){muted=true;toast("Microphone permission was not allowed — tap again and allow it to talk")}}
+  }catch(e){muted=true;toast(e&&e.name==="NotFoundError"?"No microphone was found on this phone":"Microphone permission was not allowed — tap the mic again and allow it to talk")}}
 /* CHAT SEND + PICKERS */
 async function sendChat(text){
  closeRoomPanels();
@@ -4260,8 +4264,9 @@ function payload(){
  return {id:String(p.id),stage_name:p.stage_name||"Singer",
   vid:(typeof vidOf==="function")?vidOf(p):(p.vid||""),
   role:p.role||"",is_official:!!p.is_official,vip_level:p.vip_level||0,
-  avatar_url:(p.avatar_url&&/^https?:/.test(p.avatar_url))?p.avatar_url:"",
-  seat:(typeof mySeat!=="undefined"?mySeat:null),at:Date.now()};
+   avatar_url:(p.avatar_url&&/^https?:/.test(p.avatar_url))?p.avatar_url:"",
+   seat:(typeof mySeat!=="undefined"?mySeat:null),
+   voice:(window.__vviVoicePresence?window.__vviVoicePresence():null),at:Date.now()};
 }
 function mergeProfile(p){
  if(!p||!p.id)return null;
@@ -4320,6 +4325,7 @@ function applyPresence(){
  });
  syncAudience();
  if(currentRoom&&typeof renderRoom==="function")renderRoom();
+ if(window.__vviVoicePresenceChanged)window.__vviVoicePresenceChanged(S.presence);
 }
 function msgKey(m){
  if(m.id)return "id:"+m.id;
@@ -4381,6 +4387,7 @@ function applyState(d){
  });
  syncAudience();
  if(typeof renderRoom==="function")renderRoom();
+ if(window.__vviVoiceStateChanged)window.__vviVoiceStateChanged();
 }
 function onChat(d){
  if(!d||!currentRoom||String(d.room_id)!==rid())return;
@@ -4415,7 +4422,8 @@ function onDecision(d){
  }
  syncAudience();
  if(typeof renderRoom==="function")renderRoom();
- if(me()&&String(d.uid)===String(me().id))trackAgain();
+ if(me()&&String(d.uid)===String(me().id)){trackAgain();
+  if(window.__vviVoiceSeatChanged)window.__vviVoiceSeatChanged(false)}
 }
 async function poll(){
  if(!sb||!currentRoom||S.roomId!==rid())return;
@@ -4463,6 +4471,7 @@ async function poll(){
  }catch(e){}
 }
 function leaveSync(){
+ if(window.__vviVoiceLeave)window.__vviVoiceLeave();
  if(S.poll){clearInterval(S.poll);S.poll=null}
  if(S.retry){clearTimeout(S.retry);S.retry=null}
  if(S.ch){try{S.ch.untrack()}catch(e){}
@@ -4483,6 +4492,7 @@ function joinSync(rm){
  ch.on("broadcast",{event:"seat-app"},function(e){onSeatApp(e.payload)});
  ch.on("broadcast",{event:"seat-decision"},function(e){onDecision(e.payload)});
  ch.on("broadcast",{event:"state"},function(e){applyState(e.payload)});
+ ch.on("broadcast",{event:"voice"},function(e){if(window.__vviVoiceSignal)window.__vviVoiceSignal(e.payload)});
  ch.on("broadcast",{event:"request-state"},function(e){
   if(e.payload&&me()&&String(e.payload.from)===String(me().id))return;
   broadcastState("snapshot");
@@ -4502,6 +4512,7 @@ function joinSync(rm){
    if(!isGhost()){try{ch.track(payload())}catch(e){}}
    send("request-state",{from:me()?String(me().id):"",at:Date.now()});
    broadcastState("join");
+   if(window.__vviVoiceJoined)window.__vviVoiceJoined(id);
    poll();
   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
    if(S.retry)clearTimeout(S.retry);
@@ -4574,11 +4585,471 @@ if(typeof _decide==="function")window.ppDecideApp=function(appId,approve){
 var back=document.getElementById("roomback");
 if(back){var _back=back.onclick;
  back.onclick=function(){leaveSync();if(_back)return _back.apply(this,arguments)}}
-window.__vviSync={join:joinSync,leave:leaveSync,state:function(){
+window.__vviSync={join:joinSync,leave:leaveSync,send:send,
+ presence:function(){return S.presence},state:function(){
  return {roomId:S.roomId,presence:Object.keys(S.presence),polling:!!S.poll,
   channel:!!S.ch}},_test:{onChat:onChat,onSeatApp:onSeatApp,
   onDecision:onDecision,applyState:applyState,mergeMessage:mergeMessage,
   broadcastState:broadcastState,payload:payload}};
 })();
 </script>
+
+<style>
+/* FIX46 live voice */
+#vvi-voice-audio{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+#vvi-hear-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:120;display:none;border:1px solid #ffe9a8;background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-weight:900;border-radius:999px;padding:11px 18px;box-shadow:0 4px 18px #000c;font-size:15px}
+#vvi-hear-btn.on{display:block}
+#mutebtn[aria-label="Mute microphone"]{color:#8dffb0!important}
+</style>
+<script>
+/* FIX46 live voice: WebRTC audio mesh. Signaling rides the existing
+   Supabase Realtime broadcast channel for the room (event "voice").
+   Seated singers publish; audience listens (recvonly). STUN only:
+   no TURN server is configured, so strict/symmetric NAT or some
+   carrier networks may fail to connect until a TURN provider is added. */
+/* VVI_VOICE_ENGINE_START */
+(function(root){
+"use strict";
+function createVoiceEngine(opts){
+ opts=opts||{};
+ var sendRaw=opts.send||function(){return false};
+ var RTC=opts.RTCPeerConnection||root.RTCPeerConnection;
+ var setInt=opts.setInterval||root.setInterval, clearInt=opts.clearInterval||root.clearInterval;
+ var setTO=opts.setTimeout||root.setTimeout, clearTO=opts.clearTimeout||root.clearTimeout;
+ var now=opts.now||function(){return Date.now()};
+ var iceServers=opts.iceServers||[
+  {urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},
+  {urls:["stun:stun.cloudflare.com:3478"]}];
+ var peers={}, remotes={}, roomId=null, joined=false;
+ var local={endpoint:"",userId:null,seat:null,publishing:false,micOn:false,session:""};
+ var stream=null, helloTimer=null, seq=0;
+ function clone(o){return JSON.parse(JSON.stringify(o||{}))}
+ function send(msg){
+  if(!joined||!roomId)return false;
+  msg.room_id=roomId;msg.from=local.endpoint;msg.session=local.session;
+  msg.user_id=local.userId;msg.seat=local.seat;
+  msg.publishing=!!local.publishing;msg.micOn=!!local.micOn;msg.at=now();
+  try{return !!sendRaw("voice",msg)}catch(e){return false}
+ }
+ function hello(to){send({kind:"hello",to:to||null})}
+ function desired(r){return !!(r&&(r.publishing||local.publishing))}
+ function track(){return stream&&stream.getAudioTracks?stream.getAudioTracks()[0]||null:null}
+ function applySender(p){
+  if(!p||!p.sender)return;
+  var dir=local.publishing?"sendrecv":"recvonly";
+  try{if(p.transceiver&&p.transceiver.direction!==dir)p.transceiver.direction=dir}catch(e){}
+  var t=local.publishing?track():null;
+  try{var pr=p.sender.replaceTrack(t);if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
+ }
+ function closePeer(id,why){
+  var p=peers[id];if(!p)return;delete peers[id];
+  if(p.restartTimer)clearTO(p.restartTimer);
+  try{p.pc.onicecandidate=null;p.pc.ontrack=null;p.pc.onnegotiationneeded=null;
+      p.pc.onconnectionstatechange=null;p.pc.close()}catch(e){}
+  if(opts.onRemoteStream)opts.onRemoteStream(id,null,remotes[id]||null);
+  if(opts.onPeerState)opts.onPeerState(id,"closed",remotes[id]||null);
+ }
+ function makePeer(id){
+  if(peers[id]||!RTC||id===local.endpoint)return peers[id]||null;
+  var pc=new RTC({iceServers:iceServers,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});
+  var p={id:id,pc:pc,polite:String(local.endpoint)<String(id),
+   makingOffer:false,ignoreOffer:false,settingAnswer:false,
+   candidates:[],sender:null,transceiver:null,retries:0,restartTimer:null};
+  peers[id]=p;
+  try{
+   p.transceiver=pc.addTransceiver("audio",{direction:local.publishing?"sendrecv":"recvonly",
+    streams:stream?[stream]:[]});
+   p.sender=p.transceiver.sender;
+  }catch(e){
+   try{p.sender=pc.addTrack(track(),stream)}catch(e2){}
+  }
+  applySender(p);
+  pc.onicecandidate=function(e){
+   if(e&&e.candidate)send({kind:"ice",to:id,candidate:clone(e.candidate.toJSON?e.candidate.toJSON():e.candidate)});
+  };
+  pc.ontrack=function(e){
+   var st=(e.streams&&e.streams[0])||null;
+   if(!st&&root.MediaStream&&e.track){st=new root.MediaStream([e.track])}
+   if(opts.onRemoteStream)opts.onRemoteStream(id,st,remotes[id]||null);
+  };
+  pc.onnegotiationneeded=function(){negotiate(p)};
+  pc.onconnectionstatechange=function(){
+   var st=pc.connectionState||"";
+   if(opts.onPeerState)opts.onPeerState(id,st,remotes[id]||null);
+   if(st==="connected"){p.retries=0}
+   if(st==="failed"||st==="disconnected"){
+    if(p.restartTimer)clearTO(p.restartTimer);
+    p.restartTimer=setTO(function(){
+     if(peers[id]!==p||!desired(remotes[id]))return;
+     p.retries++;
+     if(p.retries>3){closePeer(id,"failed");hello(id);return}
+     try{if(pc.restartIce)pc.restartIce()}catch(e){}
+     negotiate(p,true);
+    },st==="failed"?800:5000);
+   }
+   if(st==="closed")closePeer(id,"closed");
+  };
+  return p;
+ }
+ async function negotiate(p,force){
+  if(!p||peers[p.id]!==p||p.makingOffer)return;
+  if(!force&&p.pc.signalingState!=="stable")return;
+  try{
+   p.makingOffer=true;
+   var offer=await p.pc.createOffer({iceRestart:!!force});
+   if(p.pc.signalingState!=="stable"&&!p.polite)return;
+   await p.pc.setLocalDescription(offer);
+   send({kind:"description",to:p.id,description:clone(p.pc.localDescription||offer)});
+  }catch(e){
+   if(opts.onError)opts.onError("offer",e,p.id);
+  }finally{p.makingOffer=false}
+ }
+ function reconcile(){
+  if(!joined)return;
+  Object.keys(remotes).forEach(function(id){
+   var r=remotes[id];
+   if(now()-(r.seenAt||0)>45000&&!r.fromPresence){delete remotes[id];closePeer(id,"stale");return}
+   if(desired(r)){var p=makePeer(id);if(p)applySender(p)}
+   else if(peers[id])closePeer(id,"not-publishing");
+  });
+  Object.keys(peers).forEach(function(id){if(!remotes[id])closePeer(id,"gone")});
+ }
+ function noteRemote(msg,fromPresence){
+  var id=msg&&msg.from;if(!id||id===local.endpoint)return null;
+  var old=remotes[id];
+  if(old&&msg.session&&old.session&&msg.session!==old.session)closePeer(id,"new-session");
+  remotes[id]={endpoint:id,userId:msg.user_id||msg.userId||null,
+   seat:(msg.seat===undefined?null:msg.seat),publishing:!!msg.publishing,
+   micOn:!!msg.micOn,session:msg.session||(old&&old.session)||"",
+   seenAt:now(),fromPresence:!!fromPresence||!!(old&&old.fromPresence)};
+  return remotes[id];
+ }
+ async function onDescription(msg){
+  var p=makePeer(msg.from);if(!p)return;
+  var desc=msg.description;if(!desc)return;
+  var collision=desc.type==="offer"&&(p.makingOffer||p.pc.signalingState!=="stable");
+  p.ignoreOffer=!p.polite&&collision;
+  if(p.ignoreOffer)return;
+  try{
+   if(collision)await p.pc.setLocalDescription({type:"rollback"});
+   p.settingAnswer=desc.type==="answer";
+   await p.pc.setRemoteDescription(desc);
+   p.settingAnswer=false;
+   var queued=p.candidates.splice(0);
+   for(var i=0;i<queued.length;i++){
+    try{await p.pc.addIceCandidate(queued[i])}catch(e){}
+   }
+   if(desc.type==="offer"){
+    applySender(p);
+    var answer=await p.pc.createAnswer();
+    await p.pc.setLocalDescription(answer);
+    send({kind:"description",to:msg.from,description:clone(p.pc.localDescription||answer)});
+   }
+  }catch(e){
+   p.settingAnswer=false;
+   if(opts.onError)opts.onError("description",e,msg.from);
+  }
+ }
+ async function signal(msg){
+  if(!joined||!msg||String(msg.room_id)!==String(roomId))return;
+  if(msg.from===local.endpoint)return;
+  if(msg.to&&msg.to!==local.endpoint)return;
+  noteRemote(msg,false);
+  if(msg.kind==="hello"){
+   reconcile();
+   if(!msg.to)hello(msg.from); /* answer discovery so the newcomer finds us */
+   var p=peers[msg.from];
+   if(p&&desired(remotes[msg.from])&&p.pc.signalingState==="stable"&&
+      !p.pc.remoteDescription)negotiate(p);
+   return;
+  }
+  if(msg.kind==="bye"){delete remotes[msg.from];closePeer(msg.from,"bye");return}
+  if(msg.kind==="description"){reconcile();await onDescription(msg);return}
+  if(msg.kind==="ice"){
+   var p=peers[msg.from]||(desired(remotes[msg.from])?makePeer(msg.from):null);
+   if(!p||!msg.candidate)return;
+   if(p.pc.remoteDescription){
+    try{await p.pc.addIceCandidate(msg.candidate)}catch(e){if(!p.ignoreOffer&&opts.onError)opts.onError("ice",e,msg.from)}
+   }else p.candidates.push(msg.candidate);
+  }
+ }
+ function presence(map){
+  var seen={};
+  Object.keys(map||{}).forEach(function(uid){
+   var p=map[uid];if(!p)return;
+   var v=p.voice||{};
+   var endpoint=v.endpoint||uid;
+   if(endpoint===local.endpoint)return;
+   seen[endpoint]=1;
+   noteRemote({from:endpoint,user_id:uid,seat:p.seat,
+    publishing:v.publishing!==undefined?v.publishing:(p.seat!==null&&p.seat!==undefined),
+    micOn:!!v.micOn,session:v.session||""},true);
+  });
+  Object.keys(remotes).forEach(function(id){
+   if(remotes[id].fromPresence&&!seen[id]){delete remotes[id];closePeer(id,"presence-left")}
+  });
+  reconcile();
+ }
+ return {
+  join:function(id,state){
+   if(joined&&String(roomId)===String(id)){this.setLocalState(state);hello();return}
+   this.leave(true);
+   roomId=String(id);joined=true;
+   if(state)this.setLocalState(state,true);
+   hello();
+   if(helloTimer)clearInt(helloTimer);
+   helloTimer=setInt(function(){hello();reconcile()},8000);
+  },
+  leave:function(silent){
+   if(joined&&!silent)send({kind:"bye",to:null});
+   joined=false;roomId=null;
+   if(helloTimer){clearInt(helloTimer);helloTimer=null}
+   Object.keys(peers).forEach(function(id){closePeer(id,"leave")});
+   remotes={};
+  },
+  setLocalState:function(state,skipHello){
+   var changed=false;
+   if(state)Object.keys(state).forEach(function(k){
+    if(local[k]!==state[k])changed=true;local[k]=state[k]});
+   Object.keys(peers).forEach(function(id){applySender(peers[id])});
+   reconcile();
+   if(joined&&!skipHello&&changed)hello();
+  },
+  setStream:function(st){
+   var wasOn=!!track();
+   stream=st||null;
+   local.micOn=!!track();
+   Object.keys(peers).forEach(function(id){applySender(peers[id])});
+   reconcile();
+   if(joined&&wasOn!==local.micOn)hello();
+  },
+  signal:signal,presence:presence,hello:hello,reconcile:reconcile,
+  peers:function(){return Object.keys(peers).map(function(id){
+   return {id:id,state:peers[id].pc.connectionState||"",
+    signaling:peers[id].pc.signalingState||"",remote:remotes[id]||null}})},
+  local:function(){return clone(local)},
+  _test:{remotes:function(){return remotes},peerMap:function(){return peers}}
+ };
+}
+root.VVIVoice={create:createVoiceEngine};
+})(typeof window!=="undefined"?window:globalThis);
+/* VVI_VOICE_ENGINE_END */
+</script>
+<script>
+/* FIX46 app integration: mic, remote audio elements, autoplay unlock,
+   talking glow, owner-mute enforcement, cleanup. */
+(function(){
+"use strict";
+var session="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+var ghostEndpoint="listener-"+Math.random().toString(36).slice(2,12);
+var engine=null,audios={},analysers={},audioCtx=null,talkTimer=null,pollTimer=null;
+var failedToastAt=0,unlocked=false;
+function me(){return (typeof profile!=="undefined")?profile:null}
+function isGhost(){return typeof ghost!=="undefined"&&!!ghost}
+function endpoint(){return isGhost()?ghostEndpoint:(me()?String(me().id):ghostEndpoint)}
+function ownerMuted(uid){
+ try{return !!(currentRoom&&uid&&typeof ppData==="function"&&ppData(currentRoom).muted[String(uid)])}catch(e){return false}
+}
+function singingNow(){
+ try{
+  if(typeof roomMode==="undefined"||roomMode!=="singing"||!me()||!queue||!queue[0])return false;
+  var q=queue[0];
+  return String(q.user_id||q.added_by_id||"")===String(me().id)||
+   q.added_by_name===me().stage_name;
+ }catch(e){return false}
+}
+function canPublish(){
+ if(!currentRoom||!me()||isGhost())return false;
+ if(ownerMuted(me().id)&&!(typeof isHighest==="function"&&isHighest(me())))return false;
+ return (typeof mySeat!=="undefined"&&mySeat!==null&&mySeat!==undefined)||singingNow();
+}
+function localState(){
+ return {endpoint:endpoint(),userId:isGhost()?null:(me()?String(me().id):null),
+  seat:(typeof mySeat!=="undefined"?mySeat:null),publishing:canPublish(),
+  micOn:!!(typeof _micStream!=="undefined"&&_micStream),session:session};
+}
+window.__vviVoiceCanPublish=canPublish;
+window.__vviVoicePresence=function(){
+ var st=localState();
+ return {endpoint:st.endpoint,publishing:st.publishing,micOn:st.micOn,session:session};
+};
+function hearBtn(){
+ var b=document.getElementById("vvi-hear-btn");
+ if(!b){
+  b=document.createElement("button");b.id="vvi-hear-btn";b.type="button";
+  b.textContent="🔊 Tap to hear voices";
+  b.onclick=function(){unlockAudio(true)};
+  document.body.appendChild(b);
+ }
+ return b;
+}
+function audioBox(){
+ var box=document.getElementById("vvi-voice-audio");
+ if(!box){box=document.createElement("div");box.id="vvi-voice-audio";
+  box.setAttribute("aria-hidden","true");document.body.appendChild(box)}
+ return box;
+}
+function showHear(show){hearBtn().classList.toggle("on",!!show)}
+function playAll(manual){
+ var pending=false;
+ Object.keys(audios).forEach(function(id){
+  var a=audios[id];if(!a||!a.srcObject)return;
+  var pr=a.play();
+  if(pr&&pr.catch)pr.catch(function(){pending=true;showHear(true)});
+ });
+ if(manual&&!pending)showHear(false);
+}
+function unlockAudio(manual){
+ unlocked=true;
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+ }catch(e){}
+ playAll(manual);
+ if(manual)showHear(false);
+}
+document.addEventListener("pointerdown",function(){unlockAudio(false)},true);
+document.addEventListener("touchend",function(){unlockAudio(false)},true);
+function stopAnalyser(id){
+ var an=analysers[id];if(!an)return;delete analysers[id];
+ try{an.src.disconnect()}catch(e){}
+ if(an.uid)document.querySelectorAll('.seat[data-uid="'+an.uid+'"]')
+  .forEach(function(el){el.classList.remove("talking")});
+}
+function startAnalyser(id,stream,remote){
+ stopAnalyser(id);
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  var src=audioCtx.createMediaStreamSource(stream);
+  var an=audioCtx.createAnalyser();an.fftSize=512;src.connect(an);
+  analysers[id]={src:src,an:an,uid:remote&&remote.userId,
+   data:new Uint8Array(an.fftSize)};
+ }catch(e){}
+}
+function talkLoop(){
+ Object.keys(analysers).forEach(function(id){
+  var a=analysers[id];if(!a.uid)return;
+  a.an.getByteTimeDomainData(a.data);
+  var sum=0;for(var i=0;i<a.data.length;i++){var v=(a.data[i]-128)/128;sum+=v*v}
+  var rms=Math.sqrt(sum/a.data.length);
+  document.querySelectorAll('.seat[data-uid="'+a.uid+'"]')
+   .forEach(function(el){el.classList.toggle("talking",rms>0.025)});
+ });
+}
+function onRemoteStream(id,stream,remote){
+ if(!stream){
+  stopAnalyser(id);
+  if(audios[id]){try{audios[id].pause();audios[id].srcObject=null;audios[id].remove()}catch(e){}delete audios[id]}
+  if(!Object.keys(audios).length)showHear(false);
+  return;
+ }
+ var a=audios[id];
+ if(!a){
+  a=document.createElement("audio");a.autoplay=true;a.playsInline=true;
+  a.setAttribute("playsinline","");a.volume=1;audios[id]=a;audioBox().appendChild(a);
+ }
+ a.srcObject=stream;
+ a.muted=!!(remote&&remote.userId&&ownerMuted(remote.userId));
+ startAnalyser(id,stream,remote);
+ var pr=a.play();
+ if(pr&&pr.catch)pr.catch(function(){showHear(true)});
+ if(!unlocked)showHear(true);
+}
+function onPeerState(id,state,remote){
+ if(state==="connected")showHear(!unlocked&&Object.keys(audios).length>0);
+ if(state==="failed"&&Date.now()-failedToastAt>30000){
+  failedToastAt=Date.now();
+  if(typeof toast==="function")toast("Voice could not connect on this network — tap 🔊 or check your connection");
+ }
+}
+function ensureEngine(){
+ if(engine)return engine;
+ engine=window.VVIVoice.create({
+  send:function(event,data){
+   return !!(window.__vviSync&&window.__vviSync.send(event,data));
+  },
+  onRemoteStream:onRemoteStream,onPeerState:onPeerState,
+  onError:function(kind,e){try{console.warn("[VVI voice]",kind,e&&e.message)}catch(x){}}
+ });
+ return engine;
+}
+function syncLocal(){
+ if(!engine||!currentRoom)return;
+ engine.setLocalState(localState());
+ engine.setStream(canPublish()&&(typeof _micStream!=="undefined")?_micStream:null);
+}
+function poll(){
+ if(!currentRoom||!engine)return;
+ /* owner/co-owner forced mute reaches the muted phone via room state */
+ if(me()&&ownerMuted(me().id)&&!(typeof isHighest==="function"&&isHighest(me()))&&
+    typeof _micStream!=="undefined"&&_micStream&&typeof stopMic==="function"){
+  stopMic();if(typeof toast==="function")toast("You are muted in this room by the room owner or co-owner");
+ }
+ /* if our seat is gone (removed), stop publishing but keep listening */
+ if(typeof mySeat!=="undefined"&&mySeat!==null&&typeof seatPerson==="function"){
+  var p=seatPerson(mySeat);
+  if(!p||String(p.id)!==String(me()&&me().id)){
+   if(typeof _micStream!=="undefined"&&_micStream&&typeof stopMic==="function")stopMic();
+  }
+ }
+ Object.keys(audios).forEach(function(id){
+  var peers=engine.peers(),peer=null;
+  peers.forEach(function(x){if(x.id===id)peer=x});
+  if(peer&&peer.remote&&peer.remote.userId)
+   audios[id].muted=ownerMuted(peer.remote.userId);
+ });
+ syncLocal();
+}
+window.__vviVoiceJoined=function(roomId){
+ if(!currentRoom||String(currentRoom.id)!==String(roomId))return;
+ ensureEngine().join(roomId,localState());
+ syncLocal();
+ if(window.__vviSync&&window.__vviSync.presence)
+  engine.presence(window.__vviSync.presence());
+ if(talkTimer)clearInterval(talkTimer);
+ talkTimer=setInterval(talkLoop,120);
+ if(pollTimer)clearInterval(pollTimer);
+ pollTimer=setInterval(poll,1000);
+};
+window.__vviVoiceLeave=function(){
+ if(engine)engine.leave();
+ Object.keys(audios).slice().forEach(function(id){onRemoteStream(id,null,null)});
+ showHear(false);
+ if(talkTimer){clearInterval(talkTimer);talkTimer=null}
+ if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+};
+window.__vviVoiceSignal=function(msg){if(engine)engine.signal(msg)};
+window.__vviVoicePresenceChanged=function(map){if(engine)engine.presence(map||{})};
+window.__vviVoiceStateChanged=function(){poll()};
+window.__vviVoiceMicOn=function(stream){
+ ensureEngine();syncLocal();
+ if(engine)engine.setStream(stream);
+ if(window.vviRetrackPresence)window.vviRetrackPresence();
+};
+window.__vviVoiceMicOff=function(){
+ if(engine){engine.setStream(null);engine.setLocalState(localState())}
+ if(window.vviRetrackPresence)setTimeout(window.vviRetrackPresence,30);
+};
+window.__vviVoiceSeatChanged=function(fromTap){
+ syncLocal();
+ if(window.vviRetrackPresence)window.vviRetrackPresence();
+ if(!canPublish()||(typeof _micStream!=="undefined"&&_micStream))return;
+ if(fromTap){if(typeof startMic==="function")startMic();return}
+ /* Approved by someone else: no tap on this phone, so only auto-start
+    when mic permission was already granted; otherwise prompt. */
+ try{
+  if(navigator.permissions&&navigator.permissions.query){
+   navigator.permissions.query({name:"microphone"}).then(function(r){
+    if(r.state==="granted"&&canPublish()&&typeof startMic==="function")startMic();
+    else if(typeof toast==="function")toast("Tap the mic 🎤 to unmute so the room can hear you");
+   }).catch(function(){if(typeof toast==="function")toast("Tap the mic 🎤 to unmute so the room can hear you")});
+  }else if(typeof toast==="function")toast("Tap the mic 🎤 to unmute so the room can hear you");
+ }catch(e){}
+};
+window.addEventListener("pagehide",function(){window.__vviVoiceLeave()});
+window.__vviVoice={engine:function(){return engine},canPublish:canPublish,
+ unlock:unlockAudio,state:localState};
+})();
+</script>
+
 </body></html>
