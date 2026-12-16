@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VOCAL VIBES INTERNATIONAL</title>
-<meta name="theme-color" content="#1e5c40">
+<meta name="theme-color" content="#171106">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--hg1:#4d9a72;--hg2:#2e7a55;--hg3:#1e5c40;--hg4:#14432e;--gold:#e8c96a;--gold2:#c9a24b;--cream:#fff6dd;--ink:#0d2b1e}
@@ -149,12 +149,70 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 .dmmsg.mine{margin-left:auto;background:linear-gradient(160deg,#47916a,#1e5c40)}
 .authwrap{padding-top:6vh;text-align:center}
 .authwrap h1{font-size:31px;letter-spacing:2px;line-height:1.25}
-</style></head>
+</style>
+<style id="photo-theme">
+/* Roxy photos: mint/light-teal, gold, black-brown header/nav, cream cards */
+:root{--mint1:#dcf7ee;--mint2:#b9ecdc;--mint3:#8fdcc6;--black:#171106;--tealink:#0d3b34;--gold:#e8c96a;--gold2:#c9a24b;--cream:#fffdf4}
+body{background:linear-gradient(180deg,var(--mint1),var(--mint2) 55%,var(--mint3)) fixed;color:var(--tealink)}
+#app{background:linear-gradient(180deg,var(--mint1) 0%,#c4f1e2 45%,var(--mint3) 100%);color:var(--tealink)}
+#app:before{color:rgba(201,162,75,.55)}
+.screen{color:var(--tealink)}
+h1,h2,h3{color:var(--tealink)}
+.card,.listrow{background:var(--cream);border:1px solid rgba(201,162,75,.55);color:var(--tealink);box-shadow:0 3px 10px rgba(13,59,52,.08)}
+.mut,.note{color:rgba(13,59,52,.68)}
+label{color:var(--tealink)}
+input,select,textarea{background:var(--cream);border:1px solid rgba(201,162,75,.7);color:var(--tealink)}
+input::placeholder,textarea::placeholder{color:rgba(13,59,52,.45)}
+.searchbar{background:var(--cream);border:1px solid rgba(201,162,75,.6)}
+.searchbar input{background:transparent}
+.tabs button{color:rgba(13,59,52,.6)}
+.tabs button.on{color:var(--tealink);border-bottom:3px solid var(--gold2)}
+.chip{background:var(--cream);color:var(--tealink);border:1px solid rgba(201,162,75,.65)}
+.chip.on{background:linear-gradient(180deg,#fff3c4,#e8c96a);color:#241a05}
+.quick button{background:var(--cream);color:var(--tealink);border:1px solid rgba(201,162,75,.55)}
+.btn{background:linear-gradient(180deg,#ffe9a8,#e8c96a 55%,#c9a24b);color:#241a05;border:1px solid #c9a24b}
+.btn.ghost{background:var(--black);color:#ffe9a8;border:1px solid var(--gold2)}
+#bottomnav{background:var(--black);border-top:1px solid var(--gold2)}
+#bottomnav button{color:rgba(255,233,168,.75)}
+#bottomnav button.on{color:#ffe9a8}
+.avatar{background:linear-gradient(160deg,#fff3c4,#c9a24b);color:#5a430c;border:2px solid var(--gold2)}
+/* black header bar like photos, injected per screen */
+.photohdr{margin:-14px -14px 14px;padding:calc(16px + env(safe-area-inset-top)) 14px 12px;background:var(--black);border-bottom:1px solid var(--gold2);text-align:center}
+.photohdr .t{font-family:Georgia,serif;letter-spacing:3px;color:#ffe9a8;font-size:15px;font-weight:700}
+.photohdr .s{letter-spacing:4px;color:#8fdcc6;font-size:10px;margin-top:3px;text-transform:uppercase}
+/* Messages + Sing photos: deep hunter green */
+#scr-chat,#scr-sing{background:linear-gradient(180deg,#0e5c46,#07382a 60%,#04231a);color:#fff6dd;margin:0}
+#scr-chat h1,#scr-chat h2,#scr-chat h3,#scr-sing h1,#scr-sing h2,#scr-sing h3{color:#fff6dd}
+#scr-chat .card,#scr-chat .listrow,#scr-sing .card,#scr-sing .listrow{background:rgba(255,246,221,.07);color:#fff6dd;border-color:rgba(232,201,106,.4);box-shadow:none}
+#scr-chat .mut,#scr-sing .mut,#scr-chat .note,#scr-sing .note{color:rgba(255,246,221,.7)}
+#scr-chat .searchbar,#scr-sing .searchbar{background:rgba(0,0,0,.35);border-color:rgba(232,201,106,.4)}
+#scr-chat .searchbar input,#scr-sing .searchbar input{color:#fff6dd}
+#scr-chat .tabs button,#scr-sing .tabs button{color:rgba(255,246,221,.65)}
+#scr-chat .tabs button.on,#scr-sing .tabs button.on{color:#fff6dd}
+#scr-sing .chip{background:rgba(0,0,0,.4);color:#fff6dd}
+#scr-sing .chip.on{background:linear-gradient(180deg,#fff3c4,#e8c96a);color:#241a05}
+/* Store photos: dark navy-teal */
+#scr-store{background:linear-gradient(180deg,#0a2e3d,#06202e 60%,#04161f);color:#fff6dd}
+#scr-store h1,#scr-store h2,#scr-store h3{color:#ffe9a8}
+#scr-store .card,#scr-store .listrow{background:rgba(10,50,66,.85);color:#fff6dd;border-color:rgba(232,201,106,.45);box-shadow:none}
+#scr-store .mut,#scr-store .note{color:rgba(255,246,221,.72)}
+#scr-store .tabs button{color:rgba(255,246,221,.65)}
+#scr-store .tabs button.on{color:#fff6dd}
+#scr-store .chip{background:rgba(10,50,66,.9);color:#fff6dd}
+#scr-store .chip.on{background:linear-gradient(180deg,#fff3c4,#e8c96a);color:#241a05}
+#scr-sing .searchbar input::placeholder,#scr-chat .searchbar input::placeholder{color:rgba(255,246,221,.55)}
+/* Login photo: NY hero + mint */
+#scr-auth{padding:0 0 40px}
+#scr-auth .authhero{position:relative;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 22px;background:linear-gradient(180deg,rgba(10,25,35,.25),rgba(10,25,35,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b2a3d'/%3E%3Cstop offset='.6' stop-color='%23124a5e'/%3E%3Cstop offset='1' stop-color='%2307382a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='500' fill='url(%23g)'/%3E%3Cg fill='%23e8c96a' opacity='.85'%3E%3Crect x='60' y='180' width='46' height='320'/%3E%3Crect x='140' y='120' width='38' height='380'/%3E%3Crect x='620' y='140' width='44' height='360'/%3E%3Crect x='700' y='200' width='40' height='300'/%3E%3C/g%3E%3Cg fill='%23fff3c4'%3E%3Ccircle cx='200' cy='90' r='3'/%3E%3Ccircle cx='400' cy='60' r='3'/%3E%3Ccircle cx='580' cy='100' r='3'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+#scr-auth .authhero h1{color:#ffe9a8;letter-spacing:4px;font-size:30px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#scr-auth .authhero p{color:#fff;font-size:14px;line-height:1.5;max-width:320px}
+#scr-auth .authwrap{padding:18px 20px}
+#scr-auth input{border-radius:14px;padding:15px}
+#scr-auth .btn{border-radius:999px;padding:15px}
+</style>
+</head>
 <body><div id="app">
-<section class="screen" id="scr-auth"><div class="authwrap">
-<div style="font-size:44px">🎙️</div>
-<h1>VOCAL VIBES<br>INTERNATIONAL</h1>
-<p class="note">Sing live with people all over the world.<br>21+ only · Login required</p>
+<section class="screen" id="scr-auth"><div class="authhero"><div style="color:#ffe9a8;letter-spacing:8px">◆ ✦ ◆</div><h1>VOCAL VIBES<br>INTERNATIONAL</h1><p>Sing, heal, and make friends — live party rooms, karaoke with lyrics, gifts and family. Adults 21+ only.</p></div><div class="authwrap">
 <div class="tabs" style="justify-content:center"><button id="tab-login" class="on" onclick="setAuthMode('login')">Sign in</button><button id="tab-join" onclick="setAuthMode('join')">Join</button></div>
 <div id="joinfields" style="display:none;text-align:left">
 <label>Stage name (cannot change later)</label><input id="authname" autocomplete="nickname" placeholder="Your stage name">
@@ -168,15 +226,15 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 <p class="mut">By entering you confirm you are 21 or older and agree to be kind — no bullying or hate. Report problems to Official.</p>
 </div></section>
 
-<section class="screen" id="scr-home">
+<section class="screen" id="scr-home"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">HOME</div></div>
 <div class="searchbar">🔍<input id="homesearch" placeholder="Search for a song or a singer" oninput="renderHome()"></div>
 <div class="tabs" id="hometabs"></div>
 <div id="homebody"></div>
 </section>
 
-<section class="screen" id="scr-discover"><h2>Discover</h2><div class="searchbar">🔍<input id="discsearch" placeholder="Search singers" oninput="renderDiscover()"></div><div id="discbody"></div></section>
+<section class="screen" id="scr-discover"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">DISCOVER</div></div><h2>Discover</h2><div class="searchbar">🔍<input id="discsearch" placeholder="Search singers" oninput="renderDiscover()"></div><div id="discbody"></div></section>
 
-<section class="screen" id="scr-party">
+<section class="screen" id="scr-party"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">PARTY ROOMS</div></div>
 <div class="tabs"><button class="on">Party</button><button onclick="go('family')">Family</button><button onclick="go('events')">Events</button><button onclick="partyFilter='history';renderParty()">History</button></div>
 <div class="quick">
 <button onclick="createRoomPrompt()"><span class="qi">➕</span>Create</button>
@@ -199,13 +257,13 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 <div class="tabs"><button class="on" id="msgtab-chat" onclick="msgTab='chat';renderMessages()">Chat</button><button id="msgtab-notice" onclick="msgTab='notice';renderMessages()">Notice</button></div>
 <div id="msgbody"></div></section>
 
-<section class="screen" id="scr-me"><div id="mebody"></div></section>
+<section class="screen" id="scr-me"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">ME</div></div><div id="mebody"></div></section>
 <section class="screen" id="scr-store"><h2>Store</h2><div id="storebody"></div></section>
-<section class="screen" id="scr-official"><div id="officialbody"></div></section>
-<section class="screen" id="scr-settings"><h2>Settings</h2><div id="settingsbody"></div></section>
-<section class="screen" id="scr-family"><h2>Family</h2><div id="familybody"></div></section>
-<section class="screen" id="scr-events"><h2>Events &amp; Daily Tasks</h2><div id="eventsbody"></div></section>
-<section class="screen" id="scr-myroom"><h2>My Room</h2><div id="myroombody"></div></section>
+<section class="screen" id="scr-official"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">HIGHEST OFFICIAL</div></div><div id="officialbody"></div></section>
+<section class="screen" id="scr-settings"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">SETTINGS</div></div><h2>Settings</h2><div id="settingsbody"></div></section>
+<section class="screen" id="scr-family"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">FAMILY</div></div><h2>Family</h2><div id="familybody"></div></section>
+<section class="screen" id="scr-events"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">EVENTS &amp; DAILY TASKS</div></div><h2>Events &amp; Daily Tasks</h2><div id="eventsbody"></div></section>
+<section class="screen" id="scr-myroom"><div class="photohdr"><div class="t">VOCAL VIBES INTERNATIONAL</div><div class="s">MY ROOM</div></div><h2>My Room</h2><div id="myroombody"></div></section>
 
 <div id="roomview">
 <div id="roombg"></div>
