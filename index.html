@@ -1239,7 +1239,15 @@ h3{color:#2a1c02}
 .roomcard .favbtn.on{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-size:18px}
 #roomsavebtn{position:absolute!important;top:54px;right:10px;z-index:85;width:auto!important;min-width:0!important;height:32px!important;border-radius:999px!important;padding:0 13px!important;font-size:13px!important;font-weight:900}
 #roomsavebtn.on{background:linear-gradient(180deg,#06382c,#04241c)!important;color:#ffe9a8!important}
-</style><style id="fix34-naming">#roomtitle{font-size:10.5px!important;letter-spacing:.2px;white-space:normal;line-height:1.15}.lobbyhead .logo small{letter-spacing:1.6px!important}.rname{white-space:normal!important;font-size:12px!important;line-height:1.15!important}</style><style id="fix42-resend-always-visible">#resendbtn{display:block!important;visibility:visible!important;opacity:1!important}</style></head><body>
+</style><style id="fix34-naming">#roomtitle{font-size:10.5px!important;letter-spacing:.2px;white-space:normal;line-height:1.15}.lobbyhead .logo small{letter-spacing:1.6px!important}.rname{white-space:normal!important;font-size:12px!important;line-height:1.15!important}</style><style id="fix42-resend-always-visible">#resendbtn{display:block!important;visibility:visible!important;opacity:1!important}</style><style>/* FIX45 profile avatar photo upload */
+.avatarupload{display:flex;align-items:center;gap:14px;margin:12px 0;padding:12px;border:1px solid #c9a24b66;border-radius:16px;background:#00000022}
+.avatarupload .avatar{flex:0 0 auto}
+.avatarupload label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;padding:10px 16px;text-align:center}
+.avatarupload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#avatarstatus{margin-top:8px}
+.addphotobtn{margin-top:8px;min-height:40px}
+</style>
+</head><body>
 <div id="app">
 <div id="bannerbar"></div><div id="ghostind">Ghost Mode ON — only you see this</div>
 
@@ -2283,6 +2291,103 @@ window.shareProfile=function(){
  else if(navigator.clipboard){navigator.clipboard.writeText(txt+" "+location.href);toast("Profile link copied to share")}
  else toast(txt);
 };
+
+function avatarUploadHTML(p){
+ var has=!!(p&&p.avatar_url);
+ return '<div class="avatarupload">'+avatarHTML(p,72)+'<div style="flex:1;min-width:0"><b>Profile photo</b><p class="note" style="margin:4px 0 8px">Add a photo from your phone. It shows on your profile, in your seat and in People in room.</p>'+
+ '<label class="btn" for="avatarfile">'+(has?'Change profile photo':'＋ Add profile photo')+'</label>'+
+ '<input id="avatarfile" type="file" accept="image/*" onchange="avatarPhotoChosen(this)">'+
+ (has?' <button type="button" class="btn ghost" onclick="removeAvatarPhoto()">Remove</button>':'')+
+ '<div id="avatarstatus" class="note" role="status" aria-live="polite"></div></div></div>';
+}
+function avatarStatus(m){var el=document.getElementById("avatarstatus");if(el)el.textContent=m}
+function avatarLocalKey(){return profile?"vvi_avatar_"+profile.id:""}
+function applyAvatar(url,note){
+ if(!profile)return;profile.avatar_url=url||null;profilesById[profile.id]=profile;
+ try{if(url)localStorage.setItem(avatarLocalKey(),url);else localStorage.removeItem(avatarLocalKey())}catch(e){}
+ renderMe();var f=document.getElementById("editform");if(f)f.classList.add("on");
+ if(note)avatarStatus(note);
+ if(typeof currentRoom!=="undefined"&&currentRoom&&typeof renderRoom==="function")renderRoom();
+ if(window.vviRetrackPresence)window.vviRetrackPresence();
+}
+async function compressAvatar(file){
+ var bmp=null,url=null;
+ try{if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bmp=await createImageBitmap(file)}}}catch(e){}
+ var img=bmp;
+ if(!img){
+  url=URL.createObjectURL(file);
+  img=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("That photo could not be opened. Try a JPG or PNG photo."))};i.src=url});
+ }
+ var iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
+ if(!iw||!ih)throw new Error("That photo could not be opened. Try another photo.");
+ var sizes=[[512,.84],[420,.78],[320,.72],[256,.68]],out="";
+ for(var k=0;k<sizes.length;k++){
+  var size=sizes[k][0],c=document.createElement("canvas");c.width=size;c.height=size;
+  var ctx=c.getContext("2d"),side=Math.min(iw,ih),sx=(iw-side)/2,sy=(ih-side)/2;
+  ctx.fillStyle="#111";ctx.fillRect(0,0,size,size);
+  ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+  out=c.toDataURL("image/jpeg",sizes[k][1]);
+  if(out.length<170000)break;
+ }
+ if(bmp&&bmp.close)bmp.close();if(url)URL.revokeObjectURL(url);
+ return out;
+}
+function dataUrlBlob(d){var parts=d.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg",bin=atob(parts[1]),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
+async function tryAvatarStorage(dataUrl){
+ if(!sb||!sb.storage||!profile)return null;
+ var blob=dataUrlBlob(dataUrl),buckets=["avatars","profile-photos"];
+ for(var i=0;i<buckets.length;i++){
+  try{
+   var path=profile.id+"/avatar-"+Date.now()+".jpg";
+   var up=await Promise.race([sb.storage.from(buckets[i]).upload(path,blob,{contentType:"image/jpeg",upsert:true}),
+    new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},8000)})]);
+   if(up&&!up.error){
+    var pub=sb.storage.from(buckets[i]).getPublicUrl(path);
+    var u=pub&&pub.data&&pub.data.publicUrl;
+    if(u)return u;
+   }
+  }catch(e){}
+ }
+ return null;
+}
+window.avatarPhotoChosen=async function(input){
+ var file=input&&input.files&&input.files[0];
+ if(!file)return;
+ if(!profile){toast("Sign in first");return}
+ if(file.type&&file.type.indexOf("image/")!==0&&!/\\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name||"")){
+  avatarStatus("Please choose a photo image.");input.value="";return}
+ if(file.size>30*1024*1024){avatarStatus("That photo is too large. Choose a smaller photo.");input.value="";return}
+ avatarStatus("Preparing your photo…");
+ try{
+  var dataUrl=await compressAvatar(file);
+  avatarStatus("Saving your profile photo…");
+  var savedUrl=await tryAvatarStorage(dataUrl)||dataUrl;
+  var dbOk=false,dbErr="";
+  try{
+   var r=await Promise.race([sb.from("profiles").update({avatar_url:savedUrl}).eq("id",profile.id).select("id,avatar_url").maybeSingle(),
+    new Promise(function(_,rej){setTimeout(function(){rej(new Error("Saving took too long"))},15000)})]);
+   if(r&&r.error)dbErr=r.error.message||String(r.error);
+   else if(r&&r.data)dbOk=true;
+   else dbErr="profile row was not updated";
+  }catch(e){dbErr=(e&&e.message)||String(e)}
+  applyAvatar(savedUrl,dbOk?"Profile photo saved ✓ Everyone can see it on your profile and in your seat.":
+   "Profile photo saved on this phone ✓ It will show for everyone once the database accepts it. ("+dbErr+")");
+  toast(dbOk?"Profile photo saved ✓":"Profile photo saved on this phone ✓");
+  if(typeof loadProfiles==="function")loadProfiles();
+ }catch(e){
+  avatarStatus((e&&e.message)||"That photo could not be saved. Try another photo.");
+  toast("Photo not saved — try another photo");
+ }finally{if(input)input.value=""}
+};
+window.removeAvatarPhoto=async function(){
+ if(!profile)return;avatarStatus("Removing photo…");
+ try{await sb.from("profiles").update({avatar_url:null}).eq("id",profile.id)}catch(e){}
+ applyAvatar(null,"Profile photo removed.");toast("Profile photo removed");
+};
+window.openAvatarPicker=function(){
+ var f=document.getElementById("editform");if(f){f.classList.add("on");f.scrollIntoView({behavior:"smooth",block:"center"})}
+ setTimeout(function(){var i=document.getElementById("avatarfile");if(i)i.click()},250);
+};
 function profileHTML(p,own){
  var v=vipOf(p),lux=isHighest(p)||v>=16;
  if(isHighest(p)){
@@ -2312,7 +2417,7 @@ function profileHTML(p,own){
  html+='<div class="profhead"><div class="profpend">'+(lux?wingSVG("profwings"):"")+
   '<div class="pendframe" style="--pc:'+pc+'">'+avatarHTML(p,104)+'</div>'+
   (v?'<div class="profvip">VIP '+v+'</div>':'<div class="profvip">Singer</div>')+
-  '<div class="profvipsub">'+esc(v?VIP_COLORS[v][0]:"teal and gold")+'</div></div>';
+  '<div class="profvipsub">'+esc(v?VIP_COLORS[v][0]:"teal and gold")+'</div>'+(own?'<button type="button" class="btn addphotobtn" onclick="openAvatarPicker()">'+(p.avatar_url?'Change photo':'＋ Add photo')+'</button>':'')+'</div>';
  html+='<div class="profright"><div class="profbrand">VOCAL VIBES<br>INTERNATIONAL</div>'+
   '<div class="profstage">Stage Name · '+esc(p.stage_name)+' '+tagOf(p)+'</div>'+
   '<div class="profvid">'+esc(vidOf(p))+'</div>'+
@@ -2321,7 +2426,7 @@ function profileHTML(p,own){
  html+='<p class="profbio"><i>'+esc(p.tagline||"")+'</i>'+(p.tagline&&p.bio?"<br>":"")+esc(p.bio||"")+'</p>';
  if(own){
   html+='<div class="offbtns"><button class="editb" onclick="toggleEdit()">Edit Profile</button><button class="shareb" onclick="shareProfile()">Share</button></div>';
-  html+='<div id="editform" class="card"><b style="font-size:19px">Edit Profile</b><label>Tagline</label><input id="taglinein" value="'+esc(p.tagline||"")+'"><label>Bio</label><textarea id="bioin">'+esc(p.bio||"")+'</textarea><button class="btn wide" onclick="saveBio()">Save tagline &amp; bio</button><p class="note muted">Stage name and VID # cannot be changed.</p></div>';
+  html+='<div id="editform" class="card"><b style="font-size:19px">Edit Profile</b>'+avatarUploadHTML(p)+'<label>Tagline</label><input id="taglinein" value="'+esc(p.tagline||"")+'"><label>Bio</label><textarea id="bioin">'+esc(p.bio||"")+'</textarea><button class="btn wide" onclick="saveBio()">Save tagline &amp; bio</button><p class="note muted">Stage name and VID # cannot be changed.</p></div>';
   html+=ocards(p).replace('class="ocard wide"','class="ocard wide" onclick="toggleSettings()" style="cursor:pointer"');
   html+=ownExtras(p);
  }else{
@@ -4155,7 +4260,7 @@ function payload(){
  return {id:String(p.id),stage_name:p.stage_name||"Singer",
   vid:(typeof vidOf==="function")?vidOf(p):(p.vid||""),
   role:p.role||"",is_official:!!p.is_official,vip_level:p.vip_level||0,
-  avatar:(p.avatar&&String(p.avatar).length<300)?p.avatar:"",
+  avatar_url:(p.avatar_url&&/^https?:/.test(p.avatar_url))?p.avatar_url:"",
   seat:(typeof mySeat!=="undefined"?mySeat:null),at:Date.now()};
 }
 function mergeProfile(p){
@@ -4411,6 +4516,7 @@ function joinSync(rm){
 function trackAgain(){
  if(S.ch&&!isGhost()){try{S.ch.track(payload())}catch(e){}}
 }
+window.vviRetrackPresence=trackAgain;
 /* ---- wrap existing actions ---- */
 var _openRoom=window.openRoom;
 window.openRoom=async function(rm){
