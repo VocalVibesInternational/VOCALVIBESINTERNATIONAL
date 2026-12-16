@@ -4125,4 +4125,354 @@ html,body{width:100%!important;min-width:0!important;overflow-x:hidden!important
  #bottomnav{left:8px!important;right:8px!important}
 }
 </style>
+<style>/* fix44: transparent feathered HOST wings, people counter on top */
+.seat,.seat.host{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;overflow:visible!important}
+.wingwrap{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.wingwrap .bigwings{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;object-fit:contain!important;
+ -webkit-mask-image:radial-gradient(ellipse 70% 66% at 50% 52%,#000 58%,rgba(0,0,0,.55) 78%,transparent 97%)!important;
+ mask-image:radial-gradient(ellipse 70% 66% at 50% 52%,#000 58%,rgba(0,0,0,.55) 78%,transparent 97%)!important}
+.roomtop{overflow:visible!important}
+#peoplecount{width:auto!important;min-width:52px!important;position:relative!important;z-index:80!important;flex:none!important;height:32px!important;align-items:center!important;justify-content:center!important;padding:0 8px!important;overflow:visible!important;background:linear-gradient(180deg,#fff3c4,#c9a24b)!important;color:#241a05!important;border:1px solid #ffe9a8!important;box-shadow:0 2px 8px #0009!important}
+#peoplecount svg{width:15px!important;height:15px!important;flex:none!important}
+#peoplecountn{display:inline-block!important;line-height:1!important;min-width:14px!important;text-align:center!important;color:#241a05!important;font-weight:900!important;position:relative!important;z-index:81!important}
+.roomtop .iconbtn{position:relative;z-index:40}
+#ppappsbtn{z-index:70!important}
+</style>
+<script>
+/* FIX44 cross-phone room sync: Supabase Realtime broadcast + presence
+   per room (works with no extra tables), DB persistence + polling fallback
+   for room_messages / room_seats. Seat applications ride broadcast +
+   snapshot-on-join (no seat_applications table exists). Ghost mode:
+   subscribes silently, never tracks presence or broadcasts identity. */
+(function(){
+"use strict";
+var S={ch:null,roomId:null,poll:null,retry:null,presence:{},joinedAt:0,seq:0};
+function rid(){return currentRoom?String(currentRoom.id):null}
+function me(){return (typeof profile!=="undefined")?profile:null}
+function isGhost(){return typeof ghost!=="undefined"&&!!ghost}
+function payload(){
+ var p=me();if(!p)return null;
+ return {id:String(p.id),stage_name:p.stage_name||"Singer",
+  vid:(typeof vidOf==="function")?vidOf(p):(p.vid||""),
+  role:p.role||"",is_official:!!p.is_official,vip_level:p.vip_level||0,
+  avatar:(p.avatar&&String(p.avatar).length<300)?p.avatar:"",
+  seat:(typeof mySeat!=="undefined"?mySeat:null),at:Date.now()};
+}
+function mergeProfile(p){
+ if(!p||!p.id)return null;
+ var cur=profilesById[p.id]||{};
+ var out=Object.assign({},cur,p);
+ if(cur.role==="highest_official")out.role=cur.role;
+ profilesById[p.id]=out;return out;
+}
+function send(event,data){
+ if(!S.ch||isGhost())return false;
+ try{S.ch.send({type:"broadcast",event:event,payload:data});return true}catch(e){return false}
+}
+function seatsSnapshot(){
+ return (seats||[]).filter(function(x){return x.user_id}).map(function(x){
+  return {seat_index:x.seat_index,user_id:String(x.user_id)}});
+}
+function pp(){try{return (typeof ppData==="function"&&currentRoom)?ppData(currentRoom):null}catch(e){return null}}
+function broadcastState(reason){
+ if(!currentRoom||isGhost())return;
+ var d=pp();
+ send("state",{from:me()?String(me().id):"",reason:reason||"",at:Date.now(),
+  seats:seatsSnapshot(),closed:d?d.closed:{},muted:d?d.muted:{},
+  apps:d?(d.apps||[]):[]});
+}
+function syncAudience(){
+ var seated={};(seats||[]).forEach(function(x){if(x.user_id)seated[String(x.user_id)]=1});
+ displacedAudience=Object.keys(S.presence).filter(function(id){
+  return (!me()||id!==String(me().id))&&!seated[id];
+ }).map(function(id){var p=S.presence[id];return {id:id,stage_name:p.stage_name||"Singer"}});
+ if(typeof updatePeopleCount==="function")updatePeopleCount();
+}
+function applyPresence(){
+ var st={};try{st=S.ch?S.ch.presenceState():{}}catch(e){}
+ var next={};
+ Object.keys(st||{}).forEach(function(k){
+  (st[k]||[]).forEach(function(p){if(p&&p.id){next[String(p.id)]=p;mergeProfile(p)}});
+ });
+ /* clear seats of people who left */
+ Object.keys(S.presence).forEach(function(id){
+  if(!next[id]){(seats||[]).forEach(function(x){if(String(x.user_id)===id)x.user_id=null})}
+ });
+ S.presence=next;
+ /* seat people from presence (covers DB lag) */
+ Object.keys(next).forEach(function(id){
+  var p=next[id];
+  if((p.seat===null||p.seat===undefined)&&(!me()||id!==String(me().id))){
+   (seats||[]).forEach(function(x){if(String(x.user_id)===id)x.user_id=null});
+  }
+  if(p.seat!==null&&p.seat!==undefined&&(!me()||id!==String(me().id))){
+   (seats||[]).forEach(function(x){if(String(x.user_id)===id&&x.seat_index!==p.seat)x.user_id=null});
+   var row=(seats||[]).find(function(x){return x.seat_index===p.seat});
+   if(row&&!row.user_id)row.user_id=id;
+   else if(!row)seats.push({id:"rt-"+rid()+"-"+p.seat,room_id:rid(),seat_index:p.seat,
+    role:p.seat===0?"Host":"Singer",user_id:id,muted:false,speaking:false,_local:true});
+  }
+ });
+ syncAudience();
+ if(currentRoom&&typeof renderRoom==="function")renderRoom();
+}
+function msgKey(m){
+ if(m.id)return "id:"+m.id;
+ return "x:"+m.user_id+"|"+m.message+"|"+Math.round((Date.parse(m.created_at)||0)/120000);
+}
+function mergeMessage(m){
+ if(!m||!m.message)return false;
+ if(m.user_id)mergeProfile({id:String(m.user_id),stage_name:m.sender_name||"Singer"});
+ var k=msgKey(m);
+ for(var i=0;i<messages.length;i++){
+  if(msgKey(messages[i])===k){
+   if(m.id&&!messages[i].id)messages[i]=Object.assign({},messages[i],m);
+   return false;
+  }
+  /* same sender+text within 2 min = same message (local vs DB copy) */
+  if(String(messages[i].user_id)===String(m.user_id)&&messages[i].message===m.message&&
+     Math.abs((Date.parse(messages[i].created_at)||0)-(Date.parse(m.created_at)||0))<120000){
+   if(m.id)messages[i]=Object.assign({},messages[i],m);
+   return false;
+  }
+ }
+ messages.push(m);
+ messages.sort(function(a,b){return (Date.parse(a.created_at)||0)-(Date.parse(b.created_at)||0)});
+ if(messages.length>120)messages=messages.slice(-120);
+ return true;
+}
+function refreshChat(){if(typeof renderChatStrip==="function")renderChatStrip();
+ if(typeof updatePeopleCount==="function")updatePeopleCount()}
+function mergeApps(apps){
+ var d=pp();if(!d||!apps)return 0;var added=0;
+ apps.forEach(function(a){
+  if(!a||!a.id)return;
+  mergeProfile({id:String(a.uid),stage_name:a.stage_name,vid:a.vid});
+  var cur=(d.apps||[]).find(function(x){return x.id===a.id});
+  if(!cur){d.apps.push(a);if(a.status==="pending")added++}
+  else if(cur.status==="pending"&&a.status!=="pending")cur.status=a.status;
+ });
+ if(typeof ppSave==="function")ppSave(currentRoom);
+ return added;
+}
+function applyState(d){
+ if(!d||!currentRoom)return;
+ if(d.from&&me()&&String(d.from)===String(me().id))return;
+ var dpp=pp();
+ if(dpp){
+  if(d.closed)dpp.closed=d.closed;
+  if(d.muted)dpp.muted=d.muted;
+  var added=mergeApps(d.apps||[]);
+  if(added&&typeof ppCanSeatAdmin==="function"&&ppCanSeatAdmin(currentRoom))
+   toast("Seat application waiting — tap Seat applications");
+ }
+ (d.seats||[]).forEach(function(s){
+  if(me()&&String(s.user_id)===String(me().id))return;
+  (seats||[]).forEach(function(x){if(String(x.user_id)===String(s.user_id)&&x.seat_index!==s.seat_index)x.user_id=null});
+  var row=(seats||[]).find(function(x){return x.seat_index===s.seat_index});
+  if(row){if(!row.user_id||String(row.user_id)===String(s.user_id))row.user_id=s.user_id}
+  else seats.push({id:"rt-"+rid()+"-"+s.seat_index,room_id:rid(),seat_index:s.seat_index,
+   role:s.seat_index===0?"Host":"Singer",user_id:s.user_id,muted:false,speaking:false,_local:true});
+ });
+ syncAudience();
+ if(typeof renderRoom==="function")renderRoom();
+}
+function onChat(d){
+ if(!d||!currentRoom||String(d.room_id)!==rid())return;
+ if(me()&&String(d.user_id)===String(me().id))return;
+ if(mergeMessage(d)){refreshChat();
+  if(typeof glowSeat==="function")glowSeat(d.user_id,2600)}
+}
+function onSeatApp(d){
+ if(!d||!d.app||!currentRoom)return;
+ var added=mergeApps([d.app]);
+ if(typeof renderRoom==="function")renderRoom();
+ if(added&&typeof ppCanSeatAdmin==="function"&&ppCanSeatAdmin(currentRoom))
+  toast(d.app.stage_name+" applied for "+(typeof seatLabel==="function"?seatLabel(d.app.seat):"a seat")+" — tap Seat applications");
+}
+function onDecision(d){
+ if(!d||!currentRoom)return;
+ var dpp=pp();
+ if(dpp){var cur=(dpp.apps||[]).find(function(a){return a.id===d.appId});
+  if(cur)cur.status=d.approve?"approved":"declined";
+  if(typeof ppSave==="function")ppSave(currentRoom)}
+ if(d.approve&&d.uid){
+  mergeProfile({id:String(d.uid),stage_name:d.stage_name,vid:d.vid});
+  (seats||[]).forEach(function(x){if(String(x.user_id)===String(d.uid))x.user_id=null});
+  var row=(seats||[]).find(function(x){return x.seat_index===d.seat});
+  if(row)row.user_id=d.uid;
+  else seats.push({id:"rt-"+rid()+"-"+d.seat,room_id:rid(),seat_index:d.seat,
+   role:d.seat===0?"Host":"Singer",user_id:d.uid,muted:false,speaking:false,_local:true});
+  if(me()&&String(d.uid)===String(me().id)){mySeat=d.seat;mySeatRoomId=currentRoom.id;
+   toast("Approved — you are sitting in "+(typeof seatLabel==="function"?seatLabel(d.seat):"your seat"))}
+ }else if(me()&&String(d.uid)===String(me().id)){
+  toast("Your seat application was declined");
+ }
+ syncAudience();
+ if(typeof renderRoom==="function")renderRoom();
+ if(me()&&String(d.uid)===String(me().id))trackAgain();
+}
+async function poll(){
+ if(!sb||!currentRoom||S.roomId!==rid())return;
+ var id=rid();
+ try{
+  var m=await sb.from("room_messages").select("*").eq("room_id",id)
+   .order("created_at",{ascending:false}).limit(60);
+  if(S.roomId!==id)return;
+  var changed=false;
+  (m.data||[]).reverse().forEach(function(row){if(mergeMessage(row))changed=true});
+  if(changed)refreshChat();
+ }catch(e){}
+ try{
+  var s=await sb.from("room_seats").select("*").eq("room_id",id).order("seat_index");
+  if(S.roomId!==id||!s.data)return;
+  var mine=(typeof mySeat!=="undefined")?mySeat:null;
+  var localBySeat={};(seats||[]).forEach(function(x){localBySeat[x.seat_index]=x});
+  var merged={};
+  Object.keys(localBySeat).forEach(function(k){merged[k]=localBySeat[k]});
+  s.data.forEach(function(row){
+   var l=localBySeat[row.seat_index];
+   if(l&&l.user_id&&!row.user_id&&(l._local||String(l.user_id).indexOf("rt-")===0))return;
+   if(l&&l.user_id&&!row.user_id&&S.presence[String(l.user_id)])return;
+   merged[row.seat_index]=row;
+  });
+  seats=Object.keys(merged).map(function(k){return merged[k]})
+   .sort(function(a,b){return a.seat_index-b.seat_index});
+  if(mine!==null&&me()){
+   (seats||[]).forEach(function(x){if(String(x.user_id)===String(me().id)&&x.seat_index!==mine)x.user_id=null});
+   var row=seats.find(function(x){return x.seat_index===mine});
+   if(row&&!row.user_id)row.user_id=me().id;
+   else if(!row)seats.push({id:"local-"+id+"-"+mine,room_id:id,seat_index:mine,
+    role:mine===0?"Host":"Singer",user_id:me().id,muted:false,speaking:false,_local:true});
+  }
+  /* presence seats win over DB lag for other people */
+  Object.keys(S.presence).forEach(function(uid){
+   var p=S.presence[uid];
+   if(p.seat!==null&&p.seat!==undefined&&(!me()||uid!==String(me().id))){
+    var r=seats.find(function(x){return x.seat_index===p.seat});
+    if(r&&!r.user_id)r.user_id=uid;
+   }
+  });
+  syncAudience();
+  if(typeof renderRoom==="function")renderRoom();
+ }catch(e){}
+}
+function leaveSync(){
+ if(S.poll){clearInterval(S.poll);S.poll=null}
+ if(S.retry){clearTimeout(S.retry);S.retry=null}
+ if(S.ch){try{S.ch.untrack()}catch(e){}
+  try{if(sb)sb.removeChannel(S.ch)}catch(e){}}
+ S.ch=null;S.roomId=null;S.presence={};
+}
+function joinSync(rm){
+ if(!sb||!rm||!me())return;
+ var id=String(rm.id);
+ if(S.roomId===id&&S.ch)return;
+ leaveSync();
+ S.roomId=id;S.joinedAt=Date.now();
+ var ch=sb.channel("vvi-room-"+id,{config:{
+  broadcast:{self:false,ack:false},
+  presence:{key:String(me().id)}}});
+ S.ch=ch;
+ ch.on("broadcast",{event:"chat"},function(e){onChat(e.payload)});
+ ch.on("broadcast",{event:"seat-app"},function(e){onSeatApp(e.payload)});
+ ch.on("broadcast",{event:"seat-decision"},function(e){onDecision(e.payload)});
+ ch.on("broadcast",{event:"state"},function(e){applyState(e.payload)});
+ ch.on("broadcast",{event:"request-state"},function(e){
+  if(e.payload&&me()&&String(e.payload.from)===String(me().id))return;
+  broadcastState("snapshot");
+ });
+ ch.on("presence",{event:"sync"},applyPresence);
+ ch.on("presence",{event:"join"},applyPresence);
+ ch.on("presence",{event:"leave"},applyPresence);
+ try{
+  ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"room_messages",
+   filter:"room_id=eq."+id},function(e){onChat(e.new)});
+  ch.on("postgres_changes",{event:"*",schema:"public",table:"room_seats",
+   filter:"room_id=eq."+id},function(){poll()});
+ }catch(e){}
+ ch.subscribe(function(status){
+  if(S.ch!==ch)return;
+  if(status==="SUBSCRIBED"){
+   if(!isGhost()){try{ch.track(payload())}catch(e){}}
+   send("request-state",{from:me()?String(me().id):"",at:Date.now()});
+   broadcastState("join");
+   poll();
+  }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+   if(S.retry)clearTimeout(S.retry);
+   S.retry=setTimeout(function(){
+    if(currentRoom&&rid()===id){S.ch=null;S.roomId=null;joinSync(currentRoom)}
+   },3000);
+  }
+ });
+ S.poll=setInterval(poll,4000);
+ poll();
+}
+function trackAgain(){
+ if(S.ch&&!isGhost()){try{S.ch.track(payload())}catch(e){}}
+}
+/* ---- wrap existing actions ---- */
+var _openRoom=window.openRoom;
+window.openRoom=async function(rm){
+ var r=await _openRoom(rm);
+ if(currentRoom&&String(currentRoom.id)===String(rm.id))joinSync(currentRoom);
+ return r;
+};
+var _sendChat=window.sendChat;
+window.sendChat=async function(text){
+ var clean=String(text||"").trim();
+ var r=await _sendChat(text);
+ if(clean&&currentRoom&&me()&&!isGhost()){
+  send("chat",{room_id:rid(),user_id:String(me().id),
+   sender_name:me().stage_name||"Singer",message:clean,
+   created_at:new Date().toISOString()});
+ }
+ return r;
+};
+var _apply=window.ppApplySeat;
+if(typeof _apply==="function")window.ppApplySeat=function(i){
+ var before={};var d0=pp();
+ if(d0)(d0.apps||[]).forEach(function(a){before[a.id]=1});
+ var r=_apply(i);
+ var d=pp();
+ if(d){var app=(d.apps||[]).find(function(a){return !before[a.id]&&a.status==="pending"});
+  if(app){send("seat-app",{app:app,from:me()?String(me().id):""});
+   broadcastState("seat-app");
+   try{if(sb)sb.from("seat_applications").insert({room_id:rid(),user_id:app.uid,
+    seat_index:app.seat,status:"pending"}).then(function(){},function(){})}catch(e){}
+  }}
+ return r;
+};
+var _decide=window.ppDecideApp;
+if(typeof _decide==="function")window.ppDecideApp=function(appId,approve){
+ var d0=pp();var app=d0?(d0.apps||[]).find(function(a){return a.id===appId}):null;
+ var r=_decide(appId,approve);
+ if(app){
+  send("seat-decision",{appId:appId,approve:!!approve,uid:String(app.uid),
+   stage_name:app.stage_name,vid:app.vid,seat:app.seat});
+  broadcastState("seat-decision");
+  trackAgain();
+ }
+ return r;
+};
+["confirmSit","leaveSeat","ppToggleMuteUser","ppRemoveFromSeat","ppToggleClosedSeat"]
+.forEach(function(name){
+ var orig=window[name];
+ if(typeof orig!=="function")return;
+ window[name]=function(){
+  var r=orig.apply(this,arguments);
+  setTimeout(function(){trackAgain();broadcastState(name);poll()},60);
+  return r;
+ };
+});
+var back=document.getElementById("roomback");
+if(back){var _back=back.onclick;
+ back.onclick=function(){leaveSync();if(_back)return _back.apply(this,arguments)}}
+window.__vviSync={join:joinSync,leave:leaveSync,state:function(){
+ return {roomId:S.roomId,presence:Object.keys(S.presence),polling:!!S.poll,
+  channel:!!S.ch}},_test:{onChat:onChat,onSeatApp:onSeatApp,
+  onDecision:onDecision,applyState:applyState,mergeMessage:mergeMessage,
+  broadcastState:broadcastState,payload:payload}};
+})();
+</script>
 </body></html>
