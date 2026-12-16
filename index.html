@@ -1262,6 +1262,7 @@ h3{color:#2a1c02}
   </div>
   <button class="btn wide" id="authbtn">Sign in</button>
   <button class="btn ghost wide" id="resetbtn">Forgot password? Reset through your email</button>
+  <button class="btn ghost wide" id="resendbtn" style="display:none">Resend confirmation email</button>
   <p class="note" id="authnote"></p>
   <button class="btn ghost wide" disabled>Continue with Google — setup pending</button>
   <button class="btn ghost wide" disabled>Continue with Facebook — setup pending</button>
@@ -1385,7 +1386,7 @@ h3{color:#2a1c02}
 "use strict";
 var SB_URL="https://icapaznwmbglbtslipfn.supabase.co";
 var SB_KEY="sb_publishable_5LB0AwRWci_zWMrGuOY47A_yvYdPusf";
-var sb=(window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
+var sb=(window.supabase)?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"vvi-auth"}}):null;
 var user=null,profile=null,profilesById={},rooms=[],currentRoom=null,roomMode="chat";
 var seats=[],queue=[],messages=[],roomEntryAt=0,roomSession=0,_entranceSession=-1,_entranceTimer=null,displacedAudience=[],muted=true,ghost=false,mySeat=null,mySeatRoomId=null,_seatSyncSeq=0,bannersOn=localStorage.getItem("vvi_banners")!=="off";
 var giftTab="Gifts",selGift=null,selRecipient=null,bag=JSON.parse(localStorage.getItem("vvi_bag")||"[]");
@@ -1462,55 +1463,117 @@ document.querySelectorAll(".scenic").forEach(function(el){var k=el.getAttribute(
 $("scr-auth").style.backgroundImage="linear-gradient(180deg,#fff6dff2,#e9cd7df2),url("+ART.chat15+")";
 $("rulesbox").innerHTML="<p>21+ only. Login required. No bullying, hate, nudity, sexual content, violence or child exploitation — report and block. One account per person/device; no VPNs or duplicates. Users are responsible for their conduct.</p><p><b>Safety monitoring:</b> the Highest Official may monitor rooms and messages for safety and rule enforcement, including entering rooms unseen in ghost mode. Passwords, cards and payment details are never visible to the Highest Official or staff.</p><p>Gold coins only. Daily tasks total 50 free gold coins. Recharge is not open yet — no payment is taken in this version.</p>";
 /* AUTH */
-var authMode="login";
-function setAuthMode(m){authMode=m;$("tab-login").classList.toggle("on",m==="login");$("tab-join").classList.toggle("on",m==="join");
- $("joinfields").style.display=m==="join"?"block":"none";$("authbtn").textContent=m==="join"?"Join free · 21+":"Sign in"}
-$("tab-login").onclick=function(){setAuthMode("login")};$("tab-join").onclick=function(){setAuthMode("join")};
-function ageOf(d){if(!d)return 0;var b=new Date(d),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
-function authNote(m,cls){$("authnote").textContent=m;$("authnote").className="note "+(cls||"")}
+var authMode="login",authBusy=false,_profileBusy=false;
+function authRedirect(){return location.origin+location.pathname}
+function pendingProfile(save){try{if(save){localStorage.setItem("vvi_pending_profile",JSON.stringify(save));return save}return JSON.parse(localStorage.getItem("vvi_pending_profile")||"null")}catch(e){return null}}
+function setAuthMode(m){authMode=m;$("tab-login").classList.toggle("on",m==="login");$("tab-join").classList.toggle("on",m==="join"||m==="complete");
+ $("joinfields").style.display=(m==="join"||m==="complete")?"block":"none";
+ $("authbtn").textContent=m==="join"?"Join free · 21+":m==="complete"?"Complete my profile":"Sign in";
+ $("authpass").autocomplete=m==="join"?"new-password":"current-password"}
+$("tab-login").onclick=function(){if(!user)setAuthMode("login")};$("tab-join").onclick=function(){if(!user)setAuthMode("join")};
+function ageOf(d){if(!d)return 0;var b=new Date(d+"T00:00:00"),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function authNote(m,cls){var el=$("authnote");el.textContent=m;el.className="note "+(cls||"");el.setAttribute("role","alert");el.scrollIntoView({block:"nearest"})}
+function friendlyAuthError(e,join){
+ var m=(e&&e.message)||"Something went wrong. Please try again.";
+ if(/email not confirmed|confirm your email/i.test(m)){$("resendbtn").style.display="block";return "Your email is not confirmed yet. Open the confirmation email we sent, tap its link, then sign in here. No confirmation email? Tap Resend confirmation email below."}
+ if(/invalid login credentials/i.test(m))return "That email or password is not correct. Check them and try again, or use Forgot password below.";
+ if(/user already registered|already been registered/i.test(m))return "This email already has an account. Tap Sign in above — do not join again.";
+ if(/password.*(least|short|weak|characters)/i.test(m))return "Choose a stronger password with at least 6 characters.";
+ if(/rate limit|too many/i.test(m))return "Too many tries for now. Wait a few minutes, then try once more.";
+ if(/network|fetch/i.test(m))return "Connection problem. Check your internet and tap once more — your information stays filled in.";
+ return m}
+$("resendbtn").onclick=async function(){
+ var email=$("authemail").value.trim();if(!email){authNote("Type your email above, then tap Resend confirmation email.","err");return}
+ this.disabled=true;var r=await sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}});this.disabled=false;
+ authNote(r.error?friendlyAuthError(r.error):"Confirmation email sent again. Open it, tap the link, then sign in here. Check spam too.",r.error?"err":"ok")};
 $("authbtn").onclick=async function(){
+ if(authBusy)return;
  if(!sb){authNote("Connection did not load. Reopen the app and try again.","err");return}
- var email=$("authemail").value.trim(),pass=$("authpass").value;
+ var email=$("authemail").value.trim().toLowerCase(),pass=$("authpass").value;
+ /* Signed-in but profile missing: complete profile only, never sign up again (that caused the loop). */
+ if(authMode==="complete"&&user){
+   var cn=$("authname").value.trim(),cd=$("authdob").value;
+   if(!cn){authNote("Choose your stage name — it cannot be changed later.","err");return}
+   if(ageOf(cd)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only. Enter your date of birth.","err");return}
+   authBusy=true;$("authbtn").disabled=true;$("authbtn").textContent="Saving…";
+   try{await ensureProfile(cn,cd)}finally{authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode("complete")}
+   return}
  if(!email||!pass){authNote("Enter your email and password.","err");return}
- $("authbtn").disabled=true;
+ if(authMode==="join"&&pass.length<6){authNote("Choose a password with at least 6 characters.","err");return}
+ authBusy=true;$("authbtn").disabled=true;$("authbtn").textContent=authMode==="join"?"Creating your account…":"Signing in…";
  try{
   if(authMode==="join"){
    var name=$("authname").value.trim(),dob=$("authdob").value;
    if(!name){authNote("Choose your stage name — it cannot be changed later.","err");return}
-   if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
-   var r=await sb.auth.signUp({email:email,password:pass,options:{data:{stage_name:name,date_of_birth:dob}}});
-   if(r.error){authNote(r.error.message,"err");return}
-   if(r.data.session){user=r.data.user;await ensureProfile(name,dob)}
-   else{setAuthMode("login");authNote("Almost there — confirm your email from the verification message, then sign in here.","ok")}
+   if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only. Enter your date of birth.","err");return}
+   pendingProfile({email:email,stage_name:name,date_of_birth:dob});
+   var r=await sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:authRedirect(),data:{stage_name:name,date_of_birth:dob}}});
+   if(r.error){authNote(friendlyAuthError(r.error,true),"err");return}
+   if(r.data.session&&r.data.user){user=r.data.user;await ensureProfile(name,dob)}
+   else if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){
+     setAuthMode("login");$("resendbtn").style.display="block";
+     authNote("This email already has an account. Sign in here with your password. If you never confirmed your email, tap Resend confirmation email below.","err")}
+   else{setAuthMode("login");$("resendbtn").style.display="block";
+     authNote("Account created ✓ One step left: open the confirmation email we sent to "+email+", tap its link, then come back and sign in here. Your stage name is saved — you will not have to type it again.","ok")}
   }else{
    var r2=await sb.auth.signInWithPassword({email:email,password:pass});
-   if(r2.error){authNote(/confirm/i.test(r2.error.message)?"Please confirm your email first — check your inbox.":r2.error.message,"err");return}
-   user=r2.data.user;await ensureProfile();
+   if(r2.error){authNote(friendlyAuthError(r2.error),"err");return}
+   user=r2.data.user;
+   if(!r2.data.session){authNote("Signed in, but this browser did not save the session. Turn off Private Browsing, allow site data/cookies for this site, then sign in again.","err");return}
+   await ensureProfile();
   }
- }finally{$("authbtn").disabled=false}
+ }catch(e){authNote(friendlyAuthError(e),"err")}
+ finally{authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode(authMode)}
 };
 $("resetbtn").onclick=async function(){
  var email=$("authemail").value.trim();
  if(!email){authNote("Type your email above first, then tap reset.","err");return}
- var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/"});
- authNote(r.error?("Reset email not sent this time: "+r.error.message+" — you may keep trying; there is no app-side limit."):"Reset email sent — check inbox and spam. You may request again anytime; there is no app-side limit.",r.error?"err":"ok");
+ var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirect()});
+ authNote(r.error?("Reset email not sent this time: "+friendlyAuthError(r.error)+" — you may keep trying; there is no app-side limit."):"Reset email sent — check inbox and spam. You may request again anytime; there is no app-side limit.",r.error?"err":"ok");
 };
 async function ensureProfile(name,dob){
- var r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
- if(r.data)profile=r.data;
- else{
-  var md=user.user_metadata||{};name=name||md.stage_name;dob=dob||md.date_of_birth;
-  if(!name||ageOf(dob)<21){setAuthMode("join");authNote("One last step: your stage name and date of birth (21+).","ok");return}
-  var ins=await sb.from("profiles").insert({id:user.id,stage_name:name,avatar:name.charAt(0).toUpperCase(),date_of_birth:dob,age_confirmed:true,invite_code:Math.random().toString(36).slice(2,8).toUpperCase()}).select().single();
-  if(ins.error){authNote(ins.error.message,"err");return} profile=ins.data;
- }
- profilesById[profile.id]=profile;
- $("bottomnav").classList.add("on");
- var _h=new Date().getHours();$("greeting").textContent=(_h<12?"Good morning":_h<18?"Good afternoon":"Good evening")+", "+(isHighest(profile)?"OFFICIAL":profile.stage_name);
- await loadProfiles();go("home");toast("◆ Welcome, "+profile.stage_name+(isOfficial(profile)?" — OFFICIAL":""));
+ if(!user||_profileBusy)return false;_profileBusy=true;
+ try{
+  var r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(r.error){authNote("You are signed in, but your profile could not load ("+r.error.message+"). Tap Complete my profile to try again — do not join again.","err");setAuthMode("complete");return false}
+  if(r.data)profile=r.data;
+  else{
+   var md=user.user_metadata||{},pend=pendingProfile();
+   name=name||md.stage_name||(pend&&pend.stage_name);dob=dob||md.date_of_birth||(pend&&pend.date_of_birth);
+   if(name&&!$("authname").value)$("authname").value=name;
+   if(dob&&!$("authdob").value)$("authdob").value=dob;
+   if(!name||ageOf(dob)<21){setAuthMode("complete");authNote("You are signed in ✓ One last step: your stage name and date of birth (21+), then tap Complete my profile. Do not join again.","ok");return false}
+   var row={id:user.id,stage_name:name,avatar:name.charAt(0).toUpperCase(),date_of_birth:dob,age_confirmed:true,invite_code:Math.random().toString(36).slice(2,8).toUpperCase()};
+   var ins=await sb.from("profiles").insert(row).select().single();
+   if(ins.error){
+     var again=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+     if(again.data)profile=again.data;
+     else{setAuthMode("complete");authNote("You are signed in, but your profile did not save ("+ins.error.message+"). Tap Complete my profile to try again — do not join again.","err");return false}
+   }else profile=ins.data;
+  }
+  try{localStorage.removeItem("vvi_pending_profile")}catch(e){}
+  profilesById[profile.id]=profile;
+  $("bottomnav").classList.add("on");
+  var _h=new Date().getHours();$("greeting").textContent=(_h<12?"Good morning":_h<18?"Good afternoon":"Good evening")+", "+(isHighest(profile)?"OFFICIAL":profile.stage_name);
+  await loadProfiles();go("home");toast("◆ Welcome, "+profile.stage_name+(isOfficial(profile)?" — OFFICIAL":""));
+  return true;
+ }finally{_profileBusy=false}
 }
 async function loadProfiles(){try{var r=await sb.from("profiles").select("*").limit(500);(r.data||[]).forEach(function(p){profilesById[p.id]=p})}catch(e){}}
-if(sb)sb.auth.getSession().then(async function(r){if(r.data.session){user=r.data.session.user;await ensureProfile()}});
+/* Restore saved stage name/email so nobody retypes after confirming email. */
+(function(){var p=pendingProfile();if(p){if(p.email)$("authemail").value=p.email;if(p.stage_name)$("authname").value=p.stage_name;if(p.date_of_birth)$("authdob").value=p.date_of_birth}})();
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,session){
+   if(session&&session.user){user=session.user;
+     if(/access_token|refresh_token|type=signup|type=recovery|code=/.test(location.hash+location.search)){try{history.replaceState(null,"",location.pathname)}catch(e){}}
+     if(!profile)setTimeout(function(){ensureProfile()},0);
+   }else if(ev==="SIGNED_OUT"){user=null;profile=null}
+ });
+ sb.auth.getSession().then(async function(r){
+   if(r.data&&r.data.session){user=r.data.session.user;await ensureProfile()}
+   else if(/access_token|code=/.test(location.hash+location.search)){authNote("That confirmation link did not sign you in — it may have expired or been opened in a different browser. Sign in here, or tap Resend confirmation email.","err");$("resendbtn").style.display="block"}
+ });
+}
 /* HOME + LOBBY */
 function roomLevel(rm){return rm&&rm.is_official?0:Math.max(1,Math.min(20,(rm&&rm.level)||1))}
 function seatCount(rm){if(rm&&rm.is_official)return 15;var l=roomLevel(rm);return l>=14?17:l>=9?14:l>=6?11:8}
