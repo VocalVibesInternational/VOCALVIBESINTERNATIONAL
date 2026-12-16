@@ -1309,7 +1309,7 @@ h3{color:#2a1c02}
  <div class="onthelist"><div class="otl-left"><b><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg> On the List (<span id="otlcount">0</span>) ›</b><div class="otl-sub"><span class="hostpill">Host</span> Come and choose a song.</div></div>
  <button id="bigsingbtn" onclick="bigSing()">Sing</button></div>
  <div class="welcome-strip"><div class="welcomescript">Welcome · Bonjour</div>
- <div class="note">No songs yet. Licensed and public domain songs will be added only after Roxy approves them. No copyrighted songs, YouTube links, or copied tracks.</div></div>
+ <div class="note">18 public-domain songs with original backing tracks made for VOCAL VIBES INTERNATIONAL. Enter a Singing room, tap Sing, Request a song.</div></div>
 </section>
 
 <!-- ROOMS LOBBY -->
@@ -1770,9 +1770,9 @@ function renderRoom(){
     '<div><span class="nowpill">NOW SINGING'+(now?' · <i class="livedot"></i> LIVE':"")+'</span></div>'+
     '<b class="singername">'+esc(now?(now.added_by_name||"Singer"):"No one singing yet")+'</b>'+
     '<div class="singersub">'+esc(now?("Singing live · "+now.title):"Tap Sing to queue a song")+'</div>'+(now&&singer&&typeof isFriendId==="function"&&isFriendId(singer.id)?'<div class="friendbadge">♥ FRIENDS</div>':"")+'</div>'+
-    '<div class="lyrics"><div class="lyrichead">'+ic("note",20)+' LYRICS<span>'+esc(now?(now.title+" · Now Playing"):"Lyrics only — no song list here")+'</span></div>'+
-    '<div class="line" id="lyricline">'+esc(now?"Lyrics will show here while singing":"No one singing yet — tap Sing to queue")+'</div>'+
-     '<div class="note" style="color:#d8bd76">Live voice is on — seated singers can be heard in this room.</div></div>'+
+    '<div class="lyrics"><div class="lyrichead">'+ic("note",20)+' LYRICS<span>'+esc(now?(now.title+" · Now Playing"):"Public-domain songs")+'</span></div>'+
+    '<div class="line" id="lyricline">'+esc(now?now.title+" — tap Start song when ready":"No one singing yet — tap Sing to queue")+'</div>'+
+     '<div class="note" style="color:#d8bd76">Original backing + live voice — everyone in the room hears the singer.</div></div>'+
     '<div id="queueStrip"><span class="otlchip">'+ic("list",16)+' ON THE LIST · '+Math.max(0,queue.length-1)+'</span>'+
     '<span class="nextup">'+esc(nxt?("Up next: "+(nxt.added_by_name||"Singer")+" — "+nxt.title):"On the List: —")+'</span><span>'+queue.length+' queued</span></div>'+
     '<div class="singgiftrow"><button id="singbtn" onclick="openSingQueue()">'+ic("mic",20)+' Sing</button>'+
@@ -2090,13 +2090,13 @@ $("gifbtn").onclick=function(){
 };
 /* SING QUEUE */
 window.openSingQueue=function(){
- showCmd("Queue a song",'<p class="cmdnote">No songs yet. Licensed and public domain songs will be added only after Roxy approves them.</p>'+
+ showCmd("Queue a song",'<p class="cmdnote">Request a public-domain song. Original backing plays for everyone in the room.</p>'+
   '<div class="scenic singhero" style="background-image:linear-gradient(180deg,#0000 30%,#04150fd9),url('+ART.singing+')"></div>'+
   TRACKS.map(function(t){return '<div class="songrow"><span class="songic">'+ic("note",22)+'</span><span style="flex:1"><b>'+esc(t[0])+'</b><br><span class="muted">'+esc(t[1])+' · original</span></span><button class="requestbtn" onclick="queueSong(\''+esc(t[0])+'\')">Request</button></div>'}).join("")+
   '<div class="cmdgrid"><button class="btn ghost wide2" onclick="closeRoomPanels()">Close</button></div>');
 };
 window.queueSong=async function(title){
- if(!TRACKS.some(function(t){return t[0]===title})){toast("No songs yet — songs are added only after Roxy approves them");return}
+ if(!TRACKS.some(function(t){return t[0]===title})){toast("That song is not in the public-domain list");return}
  if(ghost){toast("Ghost mode: nobody can see or hear you");return}
  var row={room_id:currentRoom.id,title:title,added_by_name:isHighest(profile)?"OFFICIAL":profile.stage_name,user_id:profile.id};
  try{var r=await sb.from("song_queue").insert(row);if(r.error)throw r.error}catch(e){toast("Could not queue — try again");return}
@@ -2113,10 +2113,10 @@ function renderSongs(q){
  if(singTab==="History"){var h=[];try{h=JSON.parse(localStorage.getItem("vvi_song_history")||"[]")}catch(e){}
   list=h.map(function(t){return TRACKS.find(function(x){return x[0]===t})}).filter(Boolean);
   if(!list.length){$("songlist").innerHTML='<p class="note" style="padding:14px 4px">No songs queued yet. Songs you Request will appear here in History.</p>';updateOnTheList();return}}
- var shown=list.filter(function(t){return !q||t[0].toLowerCase().indexOf(q)>-1});if(!q)shown=shown.slice(0,5);
+ var shown=list.filter(function(t){return !q||t[0].toLowerCase().indexOf(q)>-1});if(!q)shown=shown.slice(0,50);
  $("songlist").innerHTML=shown.map(function(t){
   return '<div class="songrow"><span class="songic">'+ic("note",22)+'</span><span style="flex:1;min-width:0"><b>'+esc(t[0])+'</b><br><span class="muted">'+esc(t[1])+' · original</span></span><button class="requestbtn" onclick="requestSong(\''+esc(t[0])+'\')">Request</button></div>'}).join("")
-  ||'<p class="note" style="padding:14px 4px">No songs yet. Licensed and public domain songs will be added only after Roxy approves them.</p>';
+  ||'<p class="note" style="padding:14px 4px">No song matches your search. Try another title.</p>';
  updateOnTheList();
 }
 document.querySelectorAll("[data-singtab]").forEach(function(b){b.onclick=function(){singTab=b.getAttribute("data-singtab");
@@ -4055,7 +4055,7 @@ function ppEnqueue(row){
 }
 window.ppEnqueue=ppEnqueue;
 window.queueSong=async function(title){
-  if(!TRACKS.some(function(t){return t[0]===title})){toast("No songs yet — songs are added only after Roxy approves them");return}
+  if(!TRACKS.some(function(t){return t[0]===title})){toast("That song is not in the public-domain list");return}
   if(ghost){toast("Ghost mode: nobody can see or hear you");return}
   var row={room_id:currentRoom.id,title:title,added_by_name:isHighest(profile)?"OFFICIAL":profile.stage_name,
     added_by_id:profile.id,user_id:profile.id};
@@ -4289,7 +4289,7 @@ function broadcastState(reason){
  var d=pp();
  send("state",{from:me()?String(me().id):"",reason:reason||"",at:Date.now(),
   seats:seatsSnapshot(),closed:d?d.closed:{},muted:d?d.muted:{},
-  apps:d?(d.apps||[]):[]});
+  apps:d?(d.apps||[]):[],song:(window.__vviSongSnapshot?window.__vviSongSnapshot():null)});
 }
 function syncAudience(){
  var seated={};(seats||[]).forEach(function(x){if(x.user_id)seated[String(x.user_id)]=1});
@@ -4385,6 +4385,7 @@ function applyState(d){
   else seats.push({id:"rt-"+rid()+"-"+s.seat_index,room_id:rid(),seat_index:s.seat_index,
    role:s.seat_index===0?"Host":"Singer",user_id:s.user_id,muted:false,speaking:false,_local:true});
  });
+ if(d.song&&window.__vviSongSignal)window.__vviSongSignal(d.song);
  syncAudience();
  if(typeof renderRoom==="function")renderRoom();
  if(window.__vviVoiceStateChanged)window.__vviVoiceStateChanged();
@@ -4493,6 +4494,7 @@ function joinSync(rm){
  ch.on("broadcast",{event:"seat-decision"},function(e){onDecision(e.payload)});
  ch.on("broadcast",{event:"state"},function(e){applyState(e.payload)});
  ch.on("broadcast",{event:"voice"},function(e){if(window.__vviVoiceSignal)window.__vviVoiceSignal(e.payload)});
+ ch.on("broadcast",{event:"song"},function(e){if(window.__vviSongSignal)window.__vviSongSignal(e.payload)});
  ch.on("broadcast",{event:"request-state"},function(e){
   if(e.payload&&me()&&String(e.payload.from)===String(me().id))return;
   broadcastState("snapshot");
@@ -5049,6 +5051,623 @@ window.__vviVoiceSeatChanged=function(fromTap){
 window.addEventListener("pagehide",function(){window.__vviVoiceLeave()});
 window.__vviVoice={engine:function(){return engine},canPublish:canPublish,
  unlock:unlockAudio,state:localState};
+})();
+</script>
+
+<style>
+/* FIX47 public-domain karaoke songs */
+.pdcontrols{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+.pdcontrols button{border:1px solid #ffe9a8;background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-weight:900;border-radius:999px;padding:10px 16px;font-size:15px;cursor:pointer}
+.pdcontrols button.pdstop{background:#3a0d0d;color:#ffd7d7;border-color:#e8a0a0}
+.pdcontrols label{color:#ffe9a8;font-size:13px;font-weight:700;display:flex;gap:5px;align-items:center}
+.pdcontrols input[type=range]{width:90px;accent-color:#c9a24b}
+.lyricprev,.lyricnext{opacity:.55;font-size:15px;line-height:1.45}
+.lyriccur{color:#ffe9a8;font-size:22px;font-weight:900;line-height:1.45;text-shadow:0 0 16px #f3d98b88}
+#vvi-music-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:121;display:none;border:1px solid #ffe9a8;background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-weight:900;border-radius:999px;padding:11px 18px;box-shadow:0 4px 18px #000c;font-size:15px}
+#vvi-music-btn.on{display:block}
+</style>
+<script>
+/* FIX47: 18 public-domain songs approved by Roxy 2026-12-16.
+   Original backing accompaniment generated live with WebAudio
+   (chords, bass, rhythm, soft guide melody) — no copyrighted
+   recordings or arrangements. Traditional/public-domain melodies
+   and lyrics only. Synchronized start is broadcast on the room
+   channel (event "song") so every phone plays the backing locally
+   at the same time while the singer's live voice rides the
+   existing WebRTC voice mesh. */
+(function(){
+"use strict";
+var PD_SONGS=[
+{id:"amazing-grace",t:"Amazing Grace",by:"Public domain hymn",bpm:72,bar:3,style:"hymn",
+ ch:"G G C G G C G D G C G D G C D G",
+ lines:[
+ ["Amazing grace! how sweet the sound","D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:2"],
+ ["That saved a wretch like me","D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 D5:3 R:2"],
+ ["I once was lost, but now am found","D5:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:3"],
+ ["Was blind, but now I see","D4:1 G4:2 B4:.5 G4:.5 A4:2 G4:6"],
+ ["'Twas grace that taught my heart to fear","D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:2"],
+ ["And grace my fears relieved","D4:1 G4:2 B4:.5 G4:.5 B4:2 A4:1 D5:3 R:2"],
+ ["How precious did that grace appear","D5:2 B4:.5 G4:.5 B4:2 A4:1 G4:2 E4:1 D4:3"],
+ ["The hour I first believed","D4:1 G4:2 B4:.5 G4:.5 A4:2 G4:6"]]},
+{id:"saints",t:"When the Saints Go Marching In",by:"Public domain traditional",bpm:112,bar:4,style:"upbeat",
+ ch:"C C F C C G C C C C F C C G C C",
+ lines:[
+ ["Oh, when the saints go marching in","C4:1 E4:1 F4:1 G4:3 R:2"],
+ ["Oh, when the saints go marching in","C4:1 E4:1 F4:1 G4:3 R:2"],
+ ["Oh, when the saints go marching in","C4:1 E4:1 F4:1 G4:2 E4:1 C4:1 E4:1 D4:1"],
+ ["Oh Lord, I want to be in that number","D4:1 D4:1 E4:1 F4:1 F4:1 E4:1 C4:1 E4:1"],
+ ["When the saints go marching in","D4:2 C4:2 R:4"],
+ ["Oh, when the sun begins to shine","C4:1 E4:1 F4:1 G4:3 R:2"],
+ ["Oh, when the sun begins to shine","C4:1 E4:1 F4:1 G4:3 R:2"],
+ ["Oh, when the sun begins to shine","C4:1 E4:1 F4:1 G4:2 E4:1 C4:1 E4:1 D4:1"],
+ ["Oh Lord, I want to be in that number","D4:1 D4:1 E4:1 F4:1 F4:1 E4:1 C4:1 E4:1"],
+ ["When the saints go marching in","D4:2 C4:4 R:2"]]},
+{id:"swing-low",t:"Swing Low, Sweet Chariot",by:"Public domain spiritual",bpm:76,bar:4,style:"ballad",
+ ch:"C F C G C F C G C C F C G C F G C",
+ lines:[
+ ["Swing low, sweet chariot","E4:1 G4:1 A4:2 G4:2 E4:1 D4:1"],
+ ["Coming for to carry me home","E4:1 G4:1 A4:2 G4:1 E4:1 D4:1 C4:1"],
+ ["Swing low, sweet chariot","E4:1 G4:1 A4:2 G4:2 E4:1 D4:1"],
+ ["Coming for to carry me home","E4:1 G4:1 A4:2 G4:1 E4:1 D4:1 C4:1"],
+ ["I looked over Jordan, and what did I see","A4:1 A4:1 A4:1 G4:1 E4:1 D4:1 E4:2"],
+ ["Coming for to carry me home","E4:1 G4:1 A4:2 G4:1 E4:1 D4:1 C4:1"],
+ ["A band of angels coming after me","A4:1 A4:1 A4:1 G4:1 E4:1 D4:1 E4:2"],
+ ["Coming for to carry me home","E4:1 G4:1 A4:2 G4:1 E4:1 D4:1 C4:3"]]},
+{id:"danny-boy",t:"Danny Boy",by:"Public domain · Londonderry Air",bpm:66,bar:4,style:"ballad",
+ ch:"C F C G Am F C G C F C G Am F G C",
+ lines:[
+ ["Oh Danny boy, the pipes, the pipes are calling","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:1 C4:1 D4:2 E4:2"],
+ ["From glen to glen, and down the mountain side","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:1 C4:1 D4:4"],
+ ["The summer's gone, and all the roses falling","A4:1 C5:1 B4:1 A4:2 G4:1 F4:1 E4:1 F4:2 E4:1 D4:1 E4:2 G4:2"],
+ ["It's you, it's you must go and I must bide","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:2 C4:6"],
+ ["But come ye back when summer's in the meadow","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:1 C4:1 D4:2 E4:2"],
+ ["Or when the valley's hushed and white with snow","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:1 C4:1 D4:4"],
+ ["It's I'll be here in sunshine or in shadow","A4:1 C5:1 B4:1 A4:2 G4:1 F4:1 E4:1 F4:2 E4:1 D4:1 E4:2 G4:2"],
+ ["Oh Danny boy, oh Danny boy, I love you so","C4:1 E4:1 F4:1 G4:2 A4:1 G4:1 F4:1 E4:2 D4:2 C4:6"]]},
+{id:"aura-lea",t:"Aura Lea",by:"Public domain · 1861",bpm:92,bar:4,style:"ballad",
+ ch:"C C F C C G C C F C G C F C G C",
+ lines:[
+ ["As the blackbird in the spring","C4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:2"],
+ ["'Neath the willow tree","F4:1 E4:1 D4:1 C4:1 D4:2 R:2"],
+ ["Sat and rocked, I heard him sing","C4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:2"],
+ ["Singing Aura Lea","F4:1 E4:1 D4:1 D4:1 C4:4"],
+ ["Aura Lea, Aura Lea, maid of golden hair","G4:1 A4:1 B4:1 C5:1 B4:1 A4:1 G4:2 E4:1 G4:1 A4:2 G4:2"],
+ ["Sunshine came along with thee, and swallows in the air","G4:1 A4:1 B4:1 C5:1 B4:1 A4:1 G4:2 F4:1 E4:1 D4:2 C4:4"]]},
+{id:"scarborough-fair",t:"Scarborough Fair",by:"Public domain traditional",bpm:84,bar:3,style:"ballad",
+ ch:"Am Am G Am Am G Am Am G Am Am E Am Am",
+ lines:[
+ ["Are you going to Scarborough Fair?","A3:1 E4:2 A4:1 B4:1 C5:2 B4:1 A4:3 R:1"],
+ ["Parsley, sage, rosemary and thyme","G4:2 E4:1 D4:1 E4:2 G4:1 E4:3 R:2"],
+ ["Remember me to one who lives there","E4:1 A4:2 A4:1 B4:1 C5:2 B4:1 A4:3 R:1"],
+ ["She once was a true love of mine","G4:2 E4:1 D4:1 E4:2 D4:1 B3:1 A3:5"]]},
+{id:"greensleeves",t:"Greensleeves",by:"Public domain traditional",bpm:126,bar:6,style:"ballad",
+ ch:"Am C G Am E Am C G Am E Am",
+ lines:[
+ ["Alas, my love, you do me wrong","A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:2 D5:1 B4:1 G4:1.5 A4:.5"],
+ ["To cast me off discourteously","B4:2 C5:1 A4:1 A4:1.5 G#4:.5 A4:2 B4:1 G#4:1 E4:3"],
+ ["And I have loved you so long","A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:2 D5:1 B4:1 G4:1.5 A4:.5"],
+ ["Delighting in your company","B4:2 C5:1 B4:1 A4:1.5 G#4:.5 A4:4 R:2"],
+ ["Greensleeves was all my joy","C5:3 C5:1 D5:1 E5:1.5 F5:.5 E5:2 D5:1 B4:1 G4:1.5 A4:.5"],
+ ["Greensleeves was my delight","B4:2 C5:1 A4:1 A4:1.5 G#4:.5 A4:2 B4:1 G#4:1 E4:3"],
+ ["Greensleeves was my heart of gold","C5:3 C5:1 D5:1 E5:1.5 F5:.5 E5:2 D5:1 B4:1 G4:1.5 A4:.5"],
+ ["And who but my lady Greensleeves","B4:2 C5:1 B4:1 A4:1.5 G#4:.5 A4:4 R:2"]]},
+{id:"house-rising-sun",t:"House of the Rising Sun",by:"Public domain traditional",bpm:118,bar:6,style:"ballad",
+ ch:"Am C D F Am E Am E Am C D F Am E Am",
+ lines:[
+ ["There is a house in New Orleans","A3:1 C4:1 D4:1 F4:2 E4:1 A3:2 E4:1 A3:3"],
+ ["They call the Rising Sun","C4:1 D4:1 F4:2 E4:1 D4:1 C4:2 A3:4"],
+ ["And it's been the ruin of many a poor boy","A3:1 C4:1 D4:1 F4:2 E4:1 A3:2 E4:1 A3:3"],
+ ["And God, I know I'm one","C4:1 D4:1 F4:2 E4:1 D4:1 C4:2 A3:4"],
+ ["My mother was a tailor","A3:1 C4:1 D4:1 F4:2 E4:1 A3:2 E4:1 A3:3"],
+ ["She sewed my new blue jeans","C4:1 D4:1 F4:2 E4:1 D4:1 C4:2 A3:4"],
+ ["My father was a gambling man","A3:1 C4:1 D4:1 F4:2 E4:1 A3:2 E4:1 A3:3"],
+ ["Down in New Orleans","C4:1 D4:1 F4:2 E4:1 D4:1 C4:2 A3:4"]]},
+{id:"oh-susanna",t:"Oh! Susanna",by:"Public domain · Stephen Foster",bpm:116,bar:4,style:"upbeat",
+ ch:"C C G C C C G C F C G C C C G C",
+ lines:[
+ ["I came from Alabama with my banjo on my knee","C4:1 D4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:1 E4:1 D4:1 C4:1 D4:2"],
+ ["I'm going to Louisiana, my true love for to see","C4:1 D4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:2 D4:1 C4:3"],
+ ["It rained all night the day I left, the weather it was dry","C4:1 D4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:1 E4:1 D4:1 C4:1 D4:2"],
+ ["The sun so hot I froze to death, Susanna, don't you cry","C4:1 D4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:2 D4:1 C4:3"],
+ ["Oh Susanna, oh don't you cry for me","G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:2 D4:1 C4:1 D4:2 R:2"],
+ ["For I come from Alabama with my banjo on my knee","C4:1 D4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:2 D4:1 C4:3"]]},
+{id:"camptown-races",t:"Camptown Races",by:"Public domain · Stephen Foster",bpm:120,bar:4,style:"upbeat",
+ ch:"C C G C C C G C F C G C C C G C",
+ lines:[
+ ["Camptown ladies sing this song, doo-dah, doo-dah","G4:1 E4:1 C4:1 E4:1 G4:1 G4:1 E4:1 C4:1 D4:1 E4:1 D4:1 B3:1 C4:4"],
+ ["The Camptown racetrack five miles long, oh doo-dah day","G4:1 E4:1 C4:1 E4:1 G4:1 G4:1 E4:1 C4:1 D4:1 E4:1 D4:2 C4:4"],
+ ["Going to run all night, going to run all day","E4:1 G4:1 A4:1 G4:1 E4:1 G4:1 E4:1 C4:1 D4:1 E4:1 D4:1 B3:1 C4:4"],
+ ["I bet my money on the bobtail nag, somebody bet on the bay","E4:1 G4:1 A4:1 G4:1 E4:1 G4:1 E4:1 C4:1 D4:1 E4:1 D4:2 C4:4"]]},
+{id:"my-bonnie",t:"My Bonnie Lies Over the Ocean",by:"Public domain traditional",bpm:96,bar:3,style:"upbeat",
+ ch:"C C F C C G C C F C G C F C G C",
+ lines:[
+ ["My Bonnie lies over the ocean","C4:1 E4:2 G4:1 A4:1 G4:2 E4:1 D4:2 R:2"],
+ ["My Bonnie lies over the sea","C4:1 E4:2 G4:1 A4:1 G4:2 E4:1 D4:2 R:2"],
+ ["My Bonnie lies over the ocean","C4:1 E4:2 G4:1 A4:1 G4:2 E4:1 F4:1 E4:1 D4:1 C4:1"],
+ ["Oh, bring back my Bonnie to me","D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 D4:3 R:3"],
+ ["Bring back, bring back","G4:2 A4:1 G4:2 E4:1 D4:3 R:3"],
+ ["Oh, bring back my Bonnie to me, to me","D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 D4:2 E4:1 F4:1 E4:1 D4:1"],
+ ["Bring back, bring back","G4:2 A4:1 G4:2 E4:1 D4:3 R:3"],
+ ["Oh, bring back my Bonnie to me","D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 C4:6"]]},
+{id:"clementine",t:"Clementine",by:"Public domain traditional",bpm:100,bar:3,style:"upbeat",
+ ch:"C C G C C F C G C C G C C F G C",
+ lines:[
+ ["In a cavern, in a canyon","C4:1 E4:1 G4:1 G4:2 A4:1 G4:2 E4:1 C4:3"],
+ ["Excavating for a mine","A4:1 G4:1 E4:1 C4:1 D4:2 E4:1 D4:2 R:3"],
+ ["Dwelt a miner, forty-niner","C4:1 E4:1 G4:1 G4:2 A4:1 G4:2 E4:1 C4:3"],
+ ["And his daughter Clementine","A4:1 G4:1 E4:1 C4:1 D4:1 E4:1 D4:2 C4:4"],
+ ["Oh my darling, oh my darling","G4:1 G4:1 A4:1 G4:1 E4:2 C4:1 D4:2 E4:1 D4:3"],
+ ["Oh my darling Clementine","C4:1 E4:1 G4:1 G4:2 A4:1 G4:2 E4:1 C4:3"],
+ ["You are lost and gone forever","A4:1 G4:1 E4:1 C4:1 D4:2 E4:1 D4:2 R:3"],
+ ["Dreadful sorry, Clementine","C4:1 E4:1 G4:1 E4:1 D4:1 E4:1 D4:2 C4:4"]]},
+{id:"red-river-valley",t:"Red River Valley",by:"Public domain traditional",bpm:84,bar:4,style:"ballad",
+ ch:"C C F C C G C C F C G C C F G C",
+ lines:[
+ ["From this valley they say you are going","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 E4:2 G4:2 R:2"],
+ ["We will miss your bright eyes and sweet smile","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 C4:4 R:2"],
+ ["For they say you are taking the sunshine","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 E4:2 G4:2 R:2"],
+ ["That has brightened our pathway a while","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 C4:4 R:2"],
+ ["Then come sit by my side if you love me","E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:1 G4:2 A4:2 G4:2 R:2"],
+ ["Do not hasten to bid me adieu","E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 C4:4 R:2"],
+ ["But remember the Red River Valley","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 E4:2 G4:2 R:2"],
+ ["And the cowboy that loved you so true","G3:1 C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:2 C4:6"]]},
+{id:"home-on-the-range",t:"Home on the Range",by:"Public domain traditional",bpm:88,bar:3,style:"ballad",
+ ch:"C C F C C G C C F C G C F C G C",
+ lines:[
+ ["Oh, give me a home where the buffalo roam","C4:1 E4:2 G4:1 G4:1 A4:1 G4:2 E4:1 D4:2 R:1"],
+ ["Where the deer and the antelope play","C4:1 E4:2 G4:1 G4:1 A4:1 G4:2 E4:1 D4:2 R:1"],
+ ["Where seldom is heard a discouraging word","E4:1 G4:2 A4:1 G4:1 E4:1 D4:1 E4:2 D4:1 C4:2 R:1"],
+ ["And the skies are not cloudy all day","D4:1 E4:2 F4:1 E4:1 D4:1 C4:1 D4:2 C4:3"],
+ ["Home, home on the range","G4:3 A4:1 G4:2 E4:1 D4:3 R:2"],
+ ["Where the deer and the antelope play","C4:1 E4:2 G4:1 G4:1 A4:1 G4:2 E4:1 D4:2 R:1"],
+ ["Where seldom is heard a discouraging word","E4:1 G4:2 A4:1 G4:1 E4:1 D4:1 E4:2 D4:1 C4:2 R:1"],
+ ["And the skies are not cloudy all day","D4:1 E4:2 F4:1 E4:1 D4:1 C4:1 D4:2 C4:3"]]},
+{id:"ball-game",t:"Take Me Out to the Ball Game",by:"Public domain · 1908",bpm:112,bar:3,style:"upbeat",
+ ch:"C G C C F C G C C G C F C G C C",
+ lines:[
+ ["Take me out to the ball game","G4:1 E4:1 C4:1 D4:1 E4:2 G4:1 E4:2 R:3"],
+ ["Take me out with the crowd","G4:1 E4:1 C4:1 D4:1 E4:2 R:1 D4:2 R:3"],
+ ["Buy me some peanuts and Cracker Jack","A4:1 G4:1 F4:1 E4:1 D4:1 E4:1 F4:2 G4:1 A4:2 R:2"],
+ ["I don't care if I never get back","A4:1 G4:1 F4:1 E4:1 D4:1 E4:1 F4:2 E4:1 D4:2 R:2"],
+ ["Let me root, root, root for the home team","G4:1 E4:1 C4:1 D4:1 E4:2 G4:1 E4:2 R:3"],
+ ["If they don't win, it's a shame","G4:1 E4:1 C4:1 D4:1 E4:2 R:1 D4:2 R:3"],
+ ["For it's one, two, three strikes, you're out","A4:1 G4:1 F4:1 E4:1 D4:1 E4:1 F4:2 G4:1 A4:2 R:2"],
+ ["At the old ball game","G4:1 E4:1 D4:1 C4:1 C4:6 R:2"]]},
+{id:"yankee-doodle",t:"Yankee Doodle",by:"Public domain traditional",bpm:116,bar:4,style:"upbeat",
+ ch:"C C G C C C G C F C G C C C G C",
+ lines:[
+ ["Yankee Doodle went to town, a-riding on a pony","C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 D4:1 G3:1 C4:1 C4:1 D4:1 E4:1 C4:2 R:2"],
+ ["Stuck a feather in his cap and called it macaroni","C4:1 C4:1 D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 B3:1 G3:1 A3:1 B3:1 C4:4"],
+ ["Yankee Doodle, keep it up, Yankee Doodle dandy","C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 D4:1 G3:1 C4:1 C4:1 D4:1 E4:1 C4:2 R:2"],
+ ["Mind the music and the step, and with the girls be handy","C4:1 C4:1 D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 B3:1 G3:1 A3:1 B3:1 C4:4"]]},
+{id:"auld-lang-syne",t:"Auld Lang Syne",by:"Public domain traditional",bpm:80,bar:4,style:"ballad",
+ ch:"C C F C Am F G C C F C Am F G C",
+ lines:[
+ ["Should old acquaintance be forgot","C4:1 F4:1 F4:1 F4:1 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 F4:1 A4:1 G4:4"],
+ ["And never brought to mind?","C4:1 F4:1 F4:1 F4:1 A4:1 G4:1 F4:1 G4:1 A4:1 D4:1 D4:1 E4:1 F4:4"],
+ ["Should old acquaintance be forgot","C4:1 F4:1 F4:1 F4:1 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 F4:1 A4:1 G4:4"],
+ ["And days of auld lang syne?","C4:1 F4:1 F4:1 F4:1 A4:1 G4:1 F4:1 G4:1 F4:2 D4:2 F4:4"],
+ ["For auld lang syne, my dear","F4:2 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 F4:1 A4:1 G4:4 R:2"],
+ ["For auld lang syne","F4:2 A4:1 G4:1 F4:1 G4:1 A4:1 D4:1 D4:1 E4:1 F4:4 R:2"],
+ ["We'll take a cup of kindness yet","F4:2 A4:1 G4:1 F4:1 G4:1 A4:1 F4:1 F4:1 A4:1 G4:4 R:2"],
+ ["For auld lang syne","C4:1 F4:1 F4:1 F4:1 A4:1 G4:1 F4:1 G4:1 F4:2 D4:2 F4:6"]]},
+{id:"silent-night",t:"Silent Night",by:"Public domain carol · 1818",bpm:90,bar:3,style:"hymn",
+ ch:"C C G C C F C G C F C G C",
+ lines:[
+ ["Silent night, holy night","G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3"],
+ ["All is calm, all is bright","D5:2 D5:1 B4:3 C5:2 C5:1 G4:3"],
+ ["Round yon virgin mother and child","A4:2 C5:1 B4:1.5 A4:.5 G4:1 A4:1.5 G4:.5 E4:1 G4:2 R:1"],
+ ["Holy infant so tender and mild","A4:2 C5:1 B4:1.5 A4:.5 G4:1 A4:1.5 G4:.5 E4:1 G4:2 R:1"],
+ ["Sleep in heavenly peace","D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:1.5 E4:.5 G4:1 F4:1.5 D4:.5 C4:3"],
+ ["Sleep in heavenly peace","D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:1.5 E4:.5 G4:1 F4:1.5 D4:.5 C4:6"]]}
+];
+function byId(id){return PD_SONGS.find(function(s){return s.id===id})||null}
+function byTitle(t){return PD_SONGS.find(function(s){return s.t===t})||null}
+var NOTE_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteMidi(tok){
+ if(tok==="R")return null;
+ var m=/^([A-G])(#|b)?(\d)$/.exec(tok);if(!m)return null;
+ var pc=NOTE_PC[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0);
+ return 12*(+m[3]+1)+pc;
+}
+function parseNotes(str){
+ return String(str).trim().split(/\s+/).map(function(tok){
+  var p=tok.split(":");
+  return {midi:noteMidi(p[0]),beats:p[1]?parseFloat(p[1]):1};
+ });
+}
+function lineBeats(line){return parseNotes(line[1]).reduce(function(a,n){return a+n.beats},0)}
+function songBeats(song){return song.lines.reduce(function(a,l){return a+lineBeats(l)},0)}
+function chordNotes(sym){
+ var m=/^([A-G])(#|b)?(m|maj7|7)?$/.exec(sym);if(!m)return [60,64,67];
+ var pc=(NOTE_PC[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)+12)%12;
+ var root=48+pc;if(root>55)root-=12;
+ var third=(m[3]==="m")?3:4;
+ var notes=[root,root+third,root+7];
+ if(m[3]==="7")notes.push(root+10);
+ if(m[3]==="maj7")notes.push(root+11);
+ return notes;
+}
+function freq(midi){return 440*Math.pow(2,(midi-69)/12)}
+
+/* ---- populate the existing song library / queue ---- */
+try{
+ TRACKS=PD_SONGS.map(function(s){return [s.t,s.by+" · original backing"]});
+}catch(e){}
+function fixSongTexts(){
+ var w=document.querySelector(".welcome-strip .note");
+ if(w)w.textContent="18 public-domain songs with original backing tracks made for VOCAL VIBES INTERNATIONAL. Enter a Singing room, tap Sing, Request a song — everyone in the room hears the backing and the singer live.";
+ if(typeof renderSongs==="function")renderSongs((document.getElementById("songsearch")||{}).value||"");
+}
+fixSongTexts();
+var _openSingQueue=window.openSingQueue;
+if(typeof _openSingQueue==="function")window.openSingQueue=function(){
+ _openSingQueue();
+ var cp=document.getElementById("cmdpanel");if(!cp)return;
+ var note=cp.querySelector(".cmdnote");
+ if(note)note.textContent="Request a public-domain song. Original backing track plays for everyone in the room at the same time, and the room hears the singer live. Headphones help stop echo.";
+ cp.querySelectorAll(".songrow .muted").forEach(function(el){
+  el.textContent=el.textContent.replace(/ · original$/,"");
+ });
+};
+
+/* ---- audio engine ---- */
+var ctx=null,master=null,perf=null,lyricTimer=null,guideOn=localStorage.getItem("vvi_guide")!=="off";
+var vol=parseFloat(localStorage.getItem("vvi_music_vol")||"0.8");if(!(vol>=0&&vol<=1))vol=0.8;
+function ensureCtx(){
+ if(!ctx){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  ctx=new AC();
+  var comp=ctx.createDynamicsCompressor();
+  comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=vol;master.connect(comp);
+ }
+ if(ctx.state==="suspended")ctx.resume();
+ return ctx;
+}
+function musicBtn(){
+ var b=document.getElementById("vvi-music-btn");
+ if(!b){b=document.createElement("button");b.id="vvi-music-btn";b.type="button";
+  b.textContent="🔊 Tap to hear the music";
+  b.onclick=function(){ensureCtx();b.classList.remove("on");if(perf)schedule(perf)};
+  document.body.appendChild(b)}
+ return b;
+}
+function tone(midi,at,dur,peak,type){
+ if(!ctx||midi===null)return;
+ var o=ctx.createOscillator(),g=ctx.createGain(),o2=ctx.createOscillator(),g2=ctx.createGain();
+ o.type=type||"triangle";o.frequency.value=freq(midi);
+ o2.type="sine";o2.frequency.value=freq(midi)*2;
+ g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+Math.max(dur,0.08));
+ g2.gain.setValueAtTime(0.0001,at);
+ g2.gain.exponentialRampToValueAtTime(Math.max(peak*0.35,0.0002),at+0.015);
+ g2.gain.exponentialRampToValueAtTime(0.0001,at+Math.max(dur*0.6,0.06));
+ o.connect(g);g.connect(master);o2.connect(g2);g2.connect(master);
+ o.start(at);o.stop(at+Math.max(dur,0.08)+0.05);
+ o2.start(at);o2.stop(at+Math.max(dur*0.6,0.06)+0.05);
+}
+function bass(midi,at,dur){
+ if(!ctx)return;
+ var o=ctx.createOscillator(),g=ctx.createGain();
+ o.type="sine";o.frequency.value=freq(midi);
+ g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(0.16,at+0.03);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+Math.max(dur,0.1));
+ o.connect(g);g.connect(master);o.start(at);o.stop(at+Math.max(dur,0.1)+0.05);
+}
+function kick(at){
+ if(!ctx)return;
+ var o=ctx.createOscillator(),g=ctx.createGain();
+ o.type="sine";o.frequency.setValueAtTime(130,at);
+ o.frequency.exponentialRampToValueAtTime(45,at+0.12);
+ g.gain.setValueAtTime(0.22,at);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+0.16);
+ o.connect(g);g.connect(master);o.start(at);o.stop(at+0.2);
+}
+var noiseBuf=null;
+function hat(at,peak){
+ if(!ctx)return;
+ if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate*0.1,ctx.sampleRate);
+  var d=noiseBuf.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ var src=ctx.createBufferSource();src.buffer=noiseBuf;
+ var f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
+ var g=ctx.createGain();g.gain.setValueAtTime(peak,at);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+0.05);
+ src.connect(f);f.connect(g);g.connect(master);src.start(at);src.stop(at+0.07);
+}
+function click(at,accent){tone(accent?96:88,at,0.09,accent?0.16:0.1,"sine")}
+function stopNodes(){
+ if(master&&ctx){try{master.disconnect()}catch(e){}
+  var comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=vol;master.connect(comp);}
+}
+function schedule(p){
+ if(!ensureCtx())return false;
+ if(ctx.state!=="running"){musicBtn().classList.add("on");return false}
+ musicBtn().classList.remove("on");
+ stopNodes();
+ var song=p.song,spb=60/song.bpm,now=Date.now();
+ function atBeat(b){return ctx.currentTime+(p.startAt+b*spb*1000-now)/1000}
+ /* count-in: one bar of clicks before beat 0 */
+ for(var c=0;c<song.bar;c++){
+  var ct=atBeat(c-song.bar);
+  if(ct>ctx.currentTime-0.05)click(Math.max(ct,ctx.currentTime),c===0);
+ }
+ var chords=song.ch.trim().split(/\s+/);
+ var total=songBeats(song),bars=Math.ceil(total/song.bar);
+ for(var bar=0;bar<bars;bar++){
+  var sym=chords[bar%chords.length],notes=chordNotes(sym),b0=bar*song.bar;
+  var barAt=atBeat(b0);
+  if(atBeat(b0+song.bar)<ctx.currentTime)continue;
+  if(song.style==="upbeat"&&song.bar===4){
+   [0,2].forEach(function(off){var t=atBeat(b0+off);
+    if(t>ctx.currentTime-0.05){kick(Math.max(t,ctx.currentTime));
+     bass(notes[0]-12+(off===2?7:0),Math.max(t,ctx.currentTime),spb*0.95)}});
+   [1,3].forEach(function(off){var t=atBeat(b0+off);
+    if(t>ctx.currentTime-0.05)notes.forEach(function(n){tone(n,Math.max(t,ctx.currentTime),spb*0.8,0.055)})});
+   for(var h=0;h<8;h++){var ht=atBeat(b0+h*0.5);
+    if(ht>ctx.currentTime-0.05)hat(Math.max(ht,ctx.currentTime),h%2?0.05:0.025)}
+  }else if(song.style==="upbeat"&&song.bar===3){
+   var t0=atBeat(b0);
+   if(t0>ctx.currentTime-0.05){kick(Math.max(t0,ctx.currentTime));
+    bass(notes[0]-12,Math.max(t0,ctx.currentTime),spb*0.95)}
+   [1,2].forEach(function(off){var t=atBeat(b0+off);
+    if(t>ctx.currentTime-0.05)notes.forEach(function(n){tone(n,Math.max(t,ctx.currentTime),spb*0.8,0.055)})});
+  }else{
+   /* hymn / ballad: soft pad + gentle arpeggio + bass */
+   if(barAt>ctx.currentTime-0.05){
+    bass(notes[0]-12,Math.max(barAt,ctx.currentTime),spb*song.bar*0.95);
+    notes.forEach(function(n){tone(n,Math.max(barAt,ctx.currentTime),spb*song.bar,0.035,"sine")});
+   }
+   for(var beat=0;beat<song.bar;beat++){
+    var at2=atBeat(b0+beat);
+    if(at2>ctx.currentTime-0.05)
+     tone(notes[beat%notes.length]+12,Math.max(at2,ctx.currentTime),spb*0.9,0.045);
+   }
+  }
+ }
+ /* soft guide melody so the singer can find the tune */
+ if(guideOn){
+  var pos=0;
+  song.lines.forEach(function(line){
+   parseNotes(line[1]).forEach(function(n){
+    if(n.midi!==null){
+     var t=atBeat(pos);
+     if(t>ctx.currentTime-0.05&&t+n.beats*spb>ctx.currentTime)
+      tone(n.midi,Math.max(t,ctx.currentTime),n.beats*spb*0.92,0.05);
+    }
+    pos+=n.beats;
+   });
+  });
+ }
+ /* ending chord */
+ var endT=atBeat(total);
+ if(endT>ctx.currentTime-0.05){
+  var last=chordNotes(chords[(bars-1)%chords.length]);
+  last.forEach(function(n){tone(n,Math.max(endT,ctx.currentTime),spb*2,0.06,"sine")});
+  bass(last[0]-12,Math.max(endT,ctx.currentTime),spb*2);
+ }
+ return true;
+}
+
+/* ---- performance state / sync ---- */
+function me(){return (typeof profile!=="undefined")?profile:null}
+function isGhost(){return typeof ghost!=="undefined"&&!!ghost}
+function roomId(){return (typeof currentRoom!=="undefined"&&currentRoom)?String(currentRoom.id):null}
+function sendSong(data){
+ if(window.__vviSync&&window.__vviSync.send)
+  return window.__vviSync.send("song",data);
+ return false;
+}
+function queueHead(){return (typeof queue!=="undefined"&&queue&&queue[0])||null}
+function isSinger(q){
+ var p=me();if(!p||!q)return false;
+ return String(q.user_id||q.added_by_id||"")===String(p.id)||
+  q.added_by_name===p.stage_name||
+  (q.added_by_name==="OFFICIAL"&&typeof isHighest==="function"&&isHighest(p));
+}
+function canControl(q){
+ var p=me();if(!p||!q)return false;
+ if(isSinger(q))return true;
+ if(typeof isHighest==="function"&&isHighest(p))return true;
+ try{return typeof ppCanQueueAdmin==="function"&&ppCanQueueAdmin(currentRoom)}catch(e){return false}
+}
+function elapsedBeats(p){return (Date.now()-p.startAt)/1000*p.song.bpm/60}
+function lineAt(p,beats){
+ var pos=0;
+ for(var i=0;i<p.song.lines.length;i++){
+  var lb=lineBeats(p.song.lines[i]);
+  if(beats<pos+lb)return i;
+  pos+=lb;
+ }
+ return p.song.lines.length-1;
+}
+function paintLyrics(){
+ var box=document.querySelector(".lyrics .line");if(!box)return;
+ if(!perf){
+  var q=queueHead();
+  box.innerHTML=q?esc(q.title+" — "+(isSinger(q)?"tap ▶ Start song when you are ready":"waiting for the singer to start"))
+   :"No one singing yet — tap Sing and Request a public-domain song";
+  return;
+ }
+ var beats=elapsedBeats(perf);
+ if(beats<0){
+  var left=Math.ceil(-beats);
+  box.innerHTML='<div class="lyriccur">♪ '+esc(perf.song.t)+'</div>'+
+   '<div class="lyricnext">Get ready… '+left+'</div>';
+  return;
+ }
+ var i=lineAt(perf,beats),lines=perf.song.lines;
+ box.innerHTML=
+  (i>0?'<div class="lyricprev">'+esc(lines[i-1][0])+"</div>":"")+
+  '<div class="lyriccur">'+esc(lines[i][0])+"</div>"+
+  (i<lines.length-1?'<div class="lyricnext">'+esc(lines[i+1][0])+"</div>":"");
+}
+function injectControls(){
+ if(typeof roomMode==="undefined"||roomMode!=="singing")return;
+ var box=document.querySelector(".lyrics");if(!box)return;
+ var old=box.querySelector(".pdcontrols");if(old)old.remove();
+ var q=queueHead();if(!q){paintLyrics();return}
+ var song=byTitle(q.title);
+ var div=document.createElement("div");div.className="pdcontrols";
+ if(!song){
+  div.innerHTML='<span style="color:#ffe9a8;font-size:13px">This queued title is not in the public-domain song list.</span>';
+ }else if(perf&&perf.song.id===song.id){
+  div.innerHTML=(canControl(q)?'<button type="button" class="pdstop" onclick="vviStopSong()">■ Stop song</button>':"")+
+   '<label><input type="checkbox" id="pdguide" '+(guideOn?"checked":"")+'> Guide melody</label>'+
+   '<label>Music <input type="range" id="pdvol" min="0" max="100" value="'+Math.round(vol*100)+'"></label>';
+ }else if(canControl(q)&&!isGhost()){
+  div.innerHTML='<button type="button" onclick="vviStartSong()">▶ Start song — everyone hears it</button>'+
+   '<label><input type="checkbox" id="pdguide" '+(guideOn?"checked":"")+'> Guide melody</label>'+
+   '<label>Music <input type="range" id="pdvol" min="0" max="100" value="'+Math.round(vol*100)+'"></label>';
+ }else{
+  div.innerHTML='<span style="color:#ffe9a8;font-size:13px">♪ '+esc(song.t)+' · public domain · original backing</span>'+
+   '<label>Music <input type="range" id="pdvol" min="0" max="100" value="'+Math.round(vol*100)+'"></label>';
+ }
+ box.appendChild(div);
+ var g=div.querySelector("#pdguide");
+ if(g)g.onchange=function(){guideOn=g.checked;
+  localStorage.setItem("vvi_guide",guideOn?"on":"off");
+  if(perf)schedule(perf)};
+ var v=div.querySelector("#pdvol");
+ if(v)v.oninput=function(){vol=v.value/100;
+  localStorage.setItem("vvi_music_vol",String(vol));
+  if(master)master.gain.value=vol};
+ paintLyrics();
+}
+var _renderRoom=window.renderRoom;
+if(typeof _renderRoom==="function")window.renderRoom=function(){
+ var r=_renderRoom.apply(this,arguments);
+ try{injectControls()}catch(e){}
+ return r;
+};
+function startLocal(p,announce){
+ perf=p;
+ schedule(p);
+ if(lyricTimer)clearInterval(lyricTimer);
+ lyricTimer=setInterval(tick,120);tick();
+ try{injectControls()}catch(e){}
+ if(announce&&typeof toast==="function")
+  toast("♪ "+p.song.t+" — "+(p.singerName||"Singer")+" is singing live");
+}
+function tick(){
+ if(!perf)return;
+ paintLyrics();
+ var beats=elapsedBeats(perf);
+ if(beats>songBeats(perf.song)+2){
+  var mine=me()&&String(perf.singerId)===String(me().id);
+  var done=perf;perf=null;stopNodes();
+  if(lyricTimer){clearInterval(lyricTimer);lyricTimer=null}
+  if(mine)finishQueue(done);
+  else if(typeof renderRoom==="function")renderRoom();
+ }
+}
+function broadcastQueue(){
+ sendSong({type:"queue",roomId:roomId(),
+  queue:(typeof queue!=="undefined"?queue:[]).map(function(q){
+   return {id:q.id||null,title:q.title,added_by_name:q.added_by_name,
+    added_by_id:q.added_by_id||q.user_id||null,user_id:q.user_id||q.added_by_id||null,
+    lead_pinned:!!q.lead_pinned}})});
+}
+function finishQueue(done){
+ var q=queueHead();
+ if(q&&q.title===done.song.t){
+  queue.splice(0,1);
+  try{if(sb&&q.id)sb.from("song_queue").delete().eq("id",q.id).then(function(){},function(){})}catch(e){}
+ }
+ sendSong({type:"finish",roomId:roomId(),perfId:done.id});
+ broadcastQueue();
+ if(typeof renderRoom==="function")renderRoom();
+ if(typeof updateOnTheList==="function")updateOnTheList();
+ var next=queueHead();
+ if(next&&typeof toast==="function")
+  toast(isSinger(next)?"You are up next: "+next.title:"Up next: "+(next.added_by_name||"Singer")+" — "+next.title);
+}
+window.vviStartSong=function(){
+ var q=queueHead();if(!q)return;
+ var song=byTitle(q.title);if(!song){toast("That song is not in the public-domain list");return}
+ if(isGhost()){toast("Ghost mode: nobody can see or hear you");return}
+ ensureCtx();
+ /* singer's live voice: turn the mic on from this tap */
+ try{
+  if(typeof _micStream==="undefined"||!_micStream){
+   if(typeof startMic==="function")startMic();
+  }
+ }catch(e){}
+ var countInMs=song.bar*60/song.bpm*1000;
+ var p={id:"perf-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+  song:song,songId:song.id,singerId:me()?String(me().id):"",
+  singerName:q.added_by_name||(me()&&me().stage_name)||"Singer",
+  roomId:roomId(),startAt:Date.now()+Math.round(countInMs)+900};
+ sendSong({type:"start",id:p.id,songId:p.songId,singerId:p.singerId,
+  singerName:p.singerName,roomId:p.roomId,startAt:p.startAt});
+ startLocal(p,false);
+ toast("♪ Starting "+song.t+" — headphones help stop echo. The room hears you live.");
+};
+window.vviStopSong=function(){
+ if(!perf)return;
+ sendSong({type:"stop",roomId:roomId(),perfId:perf.id});
+ perf=null;stopNodes();
+ if(lyricTimer){clearInterval(lyricTimer);lyricTimer=null}
+ if(typeof renderRoom==="function")renderRoom();
+ toast("Song stopped");
+};
+window.__vviSongSnapshot=function(){
+ if(!perf)return null;
+ return {type:"start",id:perf.id,songId:perf.songId,singerId:perf.singerId,
+  singerName:perf.singerName,roomId:perf.roomId,startAt:perf.startAt};
+};
+window.__vviSongSignal=function(d){
+ if(!d||!roomId()||String(d.roomId)!==roomId())return;
+ if(d.type==="queue"&&Array.isArray(d.queue)){
+  if(typeof queue!=="undefined"){
+   queue.splice.apply(queue,[0,queue.length].concat(d.queue));
+   if(typeof renderRoom==="function")renderRoom();
+   if(typeof updateOnTheList==="function")updateOnTheList();
+  }
+  return;
+ }
+ if(d.type==="stop"||d.type==="finish"){
+  if(perf&&d.perfId===perf.id){
+   perf=null;stopNodes();
+   if(lyricTimer){clearInterval(lyricTimer);lyricTimer=null}
+   if(typeof renderRoom==="function")renderRoom();
+  }
+  return;
+ }
+ if(d.type!=="start")return;
+ var song=byId(d.songId);if(!song)return;
+ if(perf&&perf.id===d.id)return;
+ var durMs=songBeats(song)*60/song.bpm*1000;
+ if(d.startAt<Date.now()-durMs||d.startAt>Date.now()+120000)return;
+ if(me()&&String(d.singerId)===String(me().id)&&perf)return;
+ startLocal({id:d.id,song:song,songId:d.songId,singerId:d.singerId,
+  singerName:d.singerName,roomId:d.roomId,startAt:d.startAt},true);
+};
+/* keep everyone's queue in sync */
+["queueSong","ppQueueMove","ppQueueRemove"].forEach(function(name){
+ var orig=window[name];if(typeof orig!=="function")return;
+ window[name]=function(){
+  var r=orig.apply(this,arguments);
+  var done=function(){broadcastQueue();try{injectControls()}catch(e){}};
+  if(r&&r.then)r.then(done,done);else setTimeout(done,60);
+  return r;
+ };
+});
+/* stop music when leaving the room */
+var back=document.getElementById("roomback");
+if(back){var _back=back.onclick;
+ back.onclick=function(){
+  perf=null;stopNodes();
+  if(lyricTimer){clearInterval(lyricTimer);lyricTimer=null}
+  if(_back)return _back.apply(this,arguments)}}
+window.__vviSongs={list:PD_SONGS,byId:byId,byTitle:byTitle,
+ perf:function(){return perf},_test:{parseNotes:parseNotes,lineBeats:lineBeats,
+ songBeats:songBeats,chordNotes:chordNotes,noteMidi:noteMidi,lineAt:lineAt,
+ schedule:schedule,startLocal:startLocal}};
 })();
 </script>
 
