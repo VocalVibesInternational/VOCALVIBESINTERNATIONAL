@@ -1463,7 +1463,13 @@ document.querySelectorAll(".scenic").forEach(function(el){var k=el.getAttribute(
 $("scr-auth").style.backgroundImage="linear-gradient(180deg,#fff6dff2,#e9cd7df2),url("+ART.chat15+")";
 $("rulesbox").innerHTML="<p>21+ only. Login required. No bullying, hate, nudity, sexual content, violence or child exploitation — report and block. One account per person/device; no VPNs or duplicates. Users are responsible for their conduct.</p><p><b>Safety monitoring:</b> the Highest Official may monitor rooms and messages for safety and rule enforcement, including entering rooms unseen in ghost mode. Passwords, cards and payment details are never visible to the Highest Official or staff.</p><p>Gold coins only. Daily tasks total 50 free gold coins. Recharge is not open yet — no payment is taken in this version.</p>";
 /* AUTH */
-var authMode="login",authBusy=false,_profileBusy=false;
+var authMode="login",authBusy=false,_profileBusy=false,_profilePromise=null,_authWatchdog=null,_authProgress=null;
+function authBusyStart(label){authBusy=true;$("authbtn").disabled=true;$("authbtn").textContent=label;
+ clearTimeout(_authWatchdog);clearTimeout(_authProgress);
+ _authProgress=setTimeout(function(){if(authBusy)$("authbtn").textContent="Still working… please wait"},6000);
+ _authWatchdog=setTimeout(function(){if(authBusy){authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode(authMode);
+  authNote("This is taking too long, so we stopped waiting. Your information stays filled in. If you were joining, your account may already be created: check your email for a confirmation link, then sign in — do not join again. Or tap once more to retry.","err")}},30000)}
+function authBusyEnd(){clearTimeout(_authWatchdog);clearTimeout(_authProgress);authBusy=false;$("authbtn").disabled=false;setAuthMode(profile?"login":authMode)}
 function authRedirect(){return location.origin+location.pathname}
 function pendingProfile(save){try{if(save){localStorage.setItem("vvi_pending_profile",JSON.stringify(save));return save}return JSON.parse(localStorage.getItem("vvi_pending_profile")||"null")}catch(e){return null}}
 function setAuthMode(m){authMode=m;$("tab-login").classList.toggle("on",m==="login");$("tab-join").classList.toggle("on",m==="join"||m==="complete");
@@ -1473,8 +1479,11 @@ function setAuthMode(m){authMode=m;$("tab-login").classList.toggle("on",m==="log
 $("tab-login").onclick=function(){if(!user)setAuthMode("login")};$("tab-join").onclick=function(){if(!user)setAuthMode("join")};
 function ageOf(d){if(!d)return 0;var b=new Date(d+"T00:00:00"),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
 function authNote(m,cls){var el=$("authnote");el.textContent=m;el.className="note "+(cls||"");el.setAttribute("role","alert");el.scrollIntoView({block:"nearest"})}
+function authTimeout(promise,ms,label){return Promise.race([Promise.resolve(promise),new Promise(function(_,rej){setTimeout(function(){var e=new Error((label||"Request")+" timed out");e.code="vvi_timeout";rej(e)},ms)})])}
+function isAuthTimeout(e){return !!(e&&(e.code==="vvi_timeout"||/timed out/i.test(e.message||"")))}
 function friendlyAuthError(e,join){
  var m=(e&&e.message)||"Something went wrong. Please try again.";
+ if(isAuthTimeout(e))return "This is taking too long — the connection may be slow. Your information stays filled in. Wait a moment, then tap once more. If you were joining, your account may already be created: check your email for a confirmation link, then sign in — do not join again.";
  if(/email not confirmed|confirm your email/i.test(m)){$("resendbtn").style.display="block";return "Your email is not confirmed yet. Open the confirmation email we sent, tap its link, then sign in here. No confirmation email? Tap Resend confirmation email below."}
  if(/invalid login credentials/i.test(m))return "That email or password is not correct. Check them and try again, or use Forgot password below.";
  if(/user already registered|already been registered/i.test(m))return "This email already has an account. Tap Sign in above — do not join again.";
@@ -1484,8 +1493,8 @@ function friendlyAuthError(e,join){
  return m}
 $("resendbtn").onclick=async function(){
  var email=$("authemail").value.trim();if(!email){authNote("Type your email above, then tap Resend confirmation email.","err");return}
- this.disabled=true;var r=await sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}});this.disabled=false;
- authNote(r.error?friendlyAuthError(r.error):"Confirmation email sent again. Open it, tap the link, then sign in here. Check spam too.",r.error?"err":"ok")};
+ this.disabled=true;try{var r=await authTimeout(sb.auth.resend({type:"signup",email:email,options:{emailRedirectTo:authRedirect()}}),15000,"Resend");
+ authNote(r.error?friendlyAuthError(r.error):"Confirmation email sent again. Open it, tap the link, then sign in here. Check spam too.",r.error?"err":"ok")}catch(e){authNote(friendlyAuthError(e),"err")}finally{this.disabled=false}};
 $("authbtn").onclick=async function(){
  if(authBusy)return;
  if(!sb){authNote("Connection did not load. Reopen the app and try again.","err");return}
@@ -1495,19 +1504,23 @@ $("authbtn").onclick=async function(){
    var cn=$("authname").value.trim(),cd=$("authdob").value;
    if(!cn){authNote("Choose your stage name — it cannot be changed later.","err");return}
    if(ageOf(cd)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only. Enter your date of birth.","err");return}
-   authBusy=true;$("authbtn").disabled=true;$("authbtn").textContent="Saving…";
-   try{await ensureProfile(cn,cd)}finally{authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode("complete")}
+   authBusyStart("Saving…");
+   try{await ensureProfile(cn,cd)}catch(e){authNote(friendlyAuthError(e),"err")}finally{authBusyEnd();if(!profile&&user)setAuthMode("complete")}
    return}
  if(!email||!pass){authNote("Enter your email and password.","err");return}
  if(authMode==="join"&&pass.length<6){authNote("Choose a password with at least 6 characters.","err");return}
- authBusy=true;$("authbtn").disabled=true;$("authbtn").textContent=authMode==="join"?"Creating your account…":"Signing in…";
+ var name="",dob="";
+ if(authMode==="join"){name=$("authname").value.trim();dob=$("authdob").value;
+  if(!name){authNote("Choose your stage name — it cannot be changed later.","err");return}
+  if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only. Enter your date of birth.","err");return}}
+ authBusyStart(authMode==="join"?"Creating your account…":"Signing in…");
  try{
   if(authMode==="join"){
-   var name=$("authname").value.trim(),dob=$("authdob").value;
-   if(!name){authNote("Choose your stage name — it cannot be changed later.","err");return}
-   if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only. Enter your date of birth.","err");return}
    pendingProfile({email:email,stage_name:name,date_of_birth:dob});
-   var r=await sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:authRedirect(),data:{stage_name:name,date_of_birth:dob}}});
+   var r;
+   try{r=await authTimeout(sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:authRedirect(),data:{stage_name:name,date_of_birth:dob}}}),20000,"Creating your account")}
+   catch(e){if(isAuthTimeout(e)){setAuthMode("login");$("resendbtn").style.display="block";
+     authNote("Creating took too long, so we stopped waiting — your account may already be created. Check your email for a confirmation link and tap it, then sign in here. No email? Tap Resend confirmation email below. Do not join again.","err");return}throw e}
    if(r.error){authNote(friendlyAuthError(r.error,true),"err");return}
    if(r.data.session&&r.data.user){user=r.data.user;await ensureProfile(name,dob)}
    else if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0){
@@ -1516,25 +1529,34 @@ $("authbtn").onclick=async function(){
    else{setAuthMode("login");$("resendbtn").style.display="block";
      authNote("Account created ✓ One step left: open the confirmation email we sent to "+email+", tap its link, then come back and sign in here. Your stage name is saved — you will not have to type it again.","ok")}
   }else{
-   var r2=await sb.auth.signInWithPassword({email:email,password:pass});
+   var r2=await authTimeout(sb.auth.signInWithPassword({email:email,password:pass}),20000,"Signing in");
    if(r2.error){authNote(friendlyAuthError(r2.error),"err");return}
    user=r2.data.user;
    if(!r2.data.session){authNote("Signed in, but this browser did not save the session. Turn off Private Browsing, allow site data/cookies for this site, then sign in again.","err");return}
    await ensureProfile();
   }
- }catch(e){authNote(friendlyAuthError(e),"err")}
- finally{authBusy=false;$("authbtn").disabled=false;if(!profile)setAuthMode(authMode)}
+ }catch(e){authNote(friendlyAuthError(e),"err");if(isAuthTimeout(e)&&authMode==="join"){setAuthMode("login");$("resendbtn").style.display="block"}}
+ finally{authBusyEnd()}
 };
 $("resetbtn").onclick=async function(){
  var email=$("authemail").value.trim();
  if(!email){authNote("Type your email above first, then tap reset.","err");return}
- var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirect()});
- authNote(r.error?("Reset email not sent this time: "+friendlyAuthError(r.error)+" — you may keep trying; there is no app-side limit."):"Reset email sent — check inbox and spam. You may request again anytime; there is no app-side limit.",r.error?"err":"ok");
+ try{var r=await authTimeout(sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirect()}),15000,"Reset email");
+ authNote(r.error?("Reset email not sent this time: "+friendlyAuthError(r.error)+" — you may keep trying; there is no app-side limit."):"Reset email sent — check inbox and spam. You may request again anytime; there is no app-side limit.",r.error?"err":"ok")}catch(e){authNote("Reset email not sent this time: "+friendlyAuthError(e),"err")}
 };
-async function ensureProfile(name,dob){
- if(!user||_profileBusy)return false;_profileBusy=true;
+function ensureProfile(name,dob){
+ if(!user)return Promise.resolve(false);
+ if(_profilePromise)return _profilePromise;
+ _profilePromise=ensureProfileInner(name,dob).catch(function(e){setAuthMode("complete");
+   authNote("You are signed in, but your profile did not finish saving ("+((e&&e.message)||e)+"). Tap Complete my profile to try again — do not join again.","err");return false})
+  .then(function(v){_profilePromise=null;return v});
+ return _profilePromise}
+async function ensureProfileInner(name,dob){
+ if(_profileBusy)return false;_profileBusy=true;
  try{
-  var r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  var r;
+  try{r=await authTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),12000,"Loading your profile")}
+  catch(e){setAuthMode("complete");authNote("You are signed in, but loading your profile took too long. Tap Complete my profile to try again — do not join again.","err");return false}
   if(r.error){authNote("You are signed in, but your profile could not load ("+r.error.message+"). Tap Complete my profile to try again — do not join again.","err");setAuthMode("complete");return false}
   if(r.data)profile=r.data;
   else{
@@ -1544,22 +1566,28 @@ async function ensureProfile(name,dob){
    if(dob&&!$("authdob").value)$("authdob").value=dob;
    if(!name||ageOf(dob)<21){setAuthMode("complete");authNote("You are signed in ✓ One last step: your stage name and date of birth (21+), then tap Complete my profile. Do not join again.","ok");return false}
    var row={id:user.id,stage_name:name,avatar:name.charAt(0).toUpperCase(),date_of_birth:dob,age_confirmed:true,invite_code:Math.random().toString(36).slice(2,8).toUpperCase()};
-   var ins=await sb.from("profiles").insert(row).select().single();
-   if(ins.error){
-     var again=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
-     if(again.data)profile=again.data;
-     else{setAuthMode("complete");authNote("You are signed in, but your profile did not save ("+ins.error.message+"). Tap Complete my profile to try again — do not join again.","err");return false}
+   var ins=null,insErr=null;
+   try{ins=await authTimeout(sb.from("profiles").insert(row).select().single(),12000,"Saving your profile");insErr=ins.error}
+   catch(e){insErr=e}
+   if(insErr){
+     /* Insert may have saved even if the reply timed out / conflicted — re-check before asking her to retry. */
+     var again=null;try{again=await authTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),12000,"Checking your profile")}catch(e2){}
+     if(again&&again.data)profile=again.data;
+     else{setAuthMode("complete");
+       authNote(isAuthTimeout(insErr)?"You are signed in, but saving your profile took too long. Tap Complete my profile to try again — do not join again."
+         :"You are signed in, but your profile did not save ("+(insErr.message||insErr)+"). Tap Complete my profile to try again — do not join again.","err");
+       return false}
    }else profile=ins.data;
   }
   try{localStorage.removeItem("vvi_pending_profile")}catch(e){}
   profilesById[profile.id]=profile;
   $("bottomnav").classList.add("on");
   var _h=new Date().getHours();$("greeting").textContent=(_h<12?"Good morning":_h<18?"Good afternoon":"Good evening")+", "+(isHighest(profile)?"OFFICIAL":profile.stage_name);
-  await loadProfiles();go("home");toast("◆ Welcome, "+profile.stage_name+(isOfficial(profile)?" — OFFICIAL":""));
+  go("home");loadProfiles();toast("◆ Welcome, "+profile.stage_name+(isOfficial(profile)?" — OFFICIAL":""));
   return true;
  }finally{_profileBusy=false}
 }
-async function loadProfiles(){try{var r=await sb.from("profiles").select("*").limit(500);(r.data||[]).forEach(function(p){profilesById[p.id]=p})}catch(e){}}
+async function loadProfiles(){try{var r=await authTimeout(sb.from("profiles").select("*").limit(500),10000,"Loading singers");(r.data||[]).forEach(function(p){profilesById[p.id]=p})}catch(e){console.warn("loadProfiles",e&&e.message)}}
 /* Restore saved stage name/email so nobody retypes after confirming email. */
 (function(){var p=pendingProfile();if(p){if(p.email)$("authemail").value=p.email;if(p.stage_name)$("authname").value=p.stage_name;if(p.date_of_birth)$("authdob").value=p.date_of_birth}})();
 if(sb){
@@ -1569,10 +1597,10 @@ if(sb){
      if(!profile)setTimeout(function(){ensureProfile()},0);
    }else if(ev==="SIGNED_OUT"){user=null;profile=null}
  });
- sb.auth.getSession().then(async function(r){
+ authTimeout(sb.auth.getSession(),12000,"Restoring sign-in").then(async function(r){
    if(r.data&&r.data.session){user=r.data.session.user;await ensureProfile()}
    else if(/access_token|code=/.test(location.hash+location.search)){authNote("That confirmation link did not sign you in — it may have expired or been opened in a different browser. Sign in here, or tap Resend confirmation email.","err");$("resendbtn").style.display="block"}
- });
+ }).catch(function(e){console.warn("getSession",e&&e.message)});
 }
 /* HOME + LOBBY */
 function roomLevel(rm){return rm&&rm.is_official?0:Math.max(1,Math.min(20,(rm&&rm.level)||1))}
