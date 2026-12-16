@@ -169,6 +169,14 @@ label{color:#f3d98b;display:block;margin-top:10px}
 #scr-auth .card,#scr-home .card{backdrop-filter:none}
 .entbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;color:var(--c);text-shadow:0 0 18px currentColor,0 0 42px currentColor;animation:entBigPulse 1.6s ease-in-out infinite alternate;pointer-events:none}
 @keyframes entBigPulse{from{transform:scale(.92);opacity:.75}to{transform:scale(1.08);opacity:1}}
+
+/* Hunter green metallic + gold backgrounds (Roxy 2026-12-16) */
+body{background:linear-gradient(160deg,#356f52,#1d4d38 55%,#2a6247)}
+#app{background:linear-gradient(165deg,#3a7a5a 0%,#245c42 38%,#1d4d38 68%,#2e6b4f 100%)}
+.screen{background:linear-gradient(165deg,#3a7a5a 0%,#245c42 42%,#1d4d38 100%);color:#fff3c4}
+.screen h1,.screen h2,.screen h3{color:#ffe9a8}
+#bottomnav{background:linear-gradient(180deg,#2e6b4f,#1d4d38);border-color:#c9a24b}
+#bottomnav button{color:#ffe9a8}
 </style>
 <style>.wings .avatar{animation:floaty 2.6s ease-in-out infinite alternate;box-shadow:0 0 0 2px #0d0902,0 0 0 5px #e8c96a,0 0 34px #f3d98bcc}
 @keyframes floaty{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.02)}}
@@ -1309,7 +1317,7 @@ h3{color:#2a1c02}
  <div class="onthelist"><div class="otl-left"><b><svg class="svgic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg> On the List (<span id="otlcount">0</span>) ›</b><div class="otl-sub"><span class="hostpill">Host</span> Come and choose a song.</div></div>
  <button id="bigsingbtn" onclick="bigSing()">Sing</button></div>
  <div class="welcome-strip"><div class="welcomescript">Welcome · Bonjour</div>
- <div class="note">18 public-domain songs with original backing tracks made for VOCAL VIBES INTERNATIONAL. Enter a Singing room, tap Sing, Request a song.</div></div>
+ <div class="note">18 public-domain songs with beautiful orchestral backing tracks made for VOCAL VIBES INTERNATIONAL — strings, piano, harp and soft timpani. Enter a Singing room, tap Sing, Request a song.</div></div>
 </section>
 
 <!-- ROOMS LOBBY -->
@@ -5404,7 +5412,7 @@ window.__vviVoice={engine:function(){return engine},canPublish:canPublish,
 </style>
 <script>
 /* FIX47: 18 public-domain songs approved by Roxy 2026-12-16.
-   Original backing accompaniment generated live with WebAudio
+   Beautiful orchestral accompaniment generated live with WebAudio (strings, piano, harp, cello/bass, soft timpani, hall reverb, faint guide melody) — like the preview Roxy approved
    (chords, bass, rhythm, soft guide melody) — no copyrighted
    recordings or arrangements. Traditional/public-domain melodies
    and lyrics only. Synchronized start is broadcast on the room
@@ -5628,7 +5636,7 @@ function freq(midi){return 440*Math.pow(2,(midi-69)/12)}
 
 /* ---- populate the existing song library / queue ---- */
 try{
- TRACKS=PD_SONGS.map(function(s){return [s.t,s.by+" · original backing"]});
+ TRACKS=PD_SONGS.map(function(s){return [s.t,s.by+" · beautiful orchestral backing"]});
 }catch(e){}
 function fixSongTexts(){
  var w=document.querySelector(".welcome-strip .note");
@@ -5641,22 +5649,28 @@ if(typeof _openSingQueue==="function")window.openSingQueue=function(){
  _openSingQueue();
  var cp=document.getElementById("cmdpanel");if(!cp)return;
  var note=cp.querySelector(".cmdnote");
- if(note)note.textContent="Request a public-domain song. Original backing track plays for everyone in the room at the same time, and the room hears the singer live. Headphones help stop echo.";
+ if(note)note.textContent="Request a public-domain song. Beautiful orchestral backing plays for everyone in the room at the same time, and the room hears the singer live. Headphones help stop echo.";
  cp.querySelectorAll(".songrow .muted").forEach(function(el){
   el.textContent=el.textContent.replace(/ · original$/,"");
  });
 };
 
 /* ---- audio engine ---- */
-var ctx=null,master=null,perf=null,lyricTimer=null,guideOn=localStorage.getItem("vvi_guide")!=="off";
+var ctx=null,master=null,wet=null,perf=null,lyricTimer=null,guideOn=localStorage.getItem("vvi_guide")!=="off";
+function hallImpulse(){var len=Math.floor(ctx.sampleRate*2.6),buf=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+ return buf}
+function makeBus(){var comp=ctx.createDynamicsCompressor();
+ comp.threshold.value=-18;comp.ratio.value=4;comp.connect(ctx.destination);
+ master=ctx.createGain();master.gain.value=vol;master.connect(comp);
+ var conv=ctx.createConvolver();conv.buffer=hallImpulse();
+ wet=ctx.createGain();wet.gain.value=0.38;wet.connect(conv);conv.connect(comp);}
 var vol=parseFloat(localStorage.getItem("vvi_music_vol")||"0.8");if(!(vol>=0&&vol<=1))vol=0.8;
 function ensureCtx(){
  if(!ctx){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-  ctx=new AC();
-  var comp=ctx.createDynamicsCompressor();
-  comp.connect(ctx.destination);
-  master=ctx.createGain();master.gain.value=vol;master.connect(comp);
+  ctx=new AC();makeBus();
  }
  if(ctx.state==="suspended")ctx.resume();
  return ctx;
@@ -5717,8 +5731,82 @@ function hat(at,peak){
 function click(at,accent){tone(accent?96:88,at,0.09,accent?0.16:0.1,"sine")}
 function stopNodes(){
  if(master&&ctx){try{master.disconnect()}catch(e){}
-  var comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
-  master=ctx.createGain();master.gain.value=vol;master.connect(comp);}
+  try{wet.disconnect()}catch(e){} makeBus();}
+}
+
+/* ---- beautiful orchestral voices (original synthesis, no samples) ---- */
+function pan(node,amt){if(ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=amt;node.connect(p);return p}return node}
+function strings(midi,at,dur,peak){
+ if(!ctx||midi===null)return;
+ var f=ctx.createBiquadFilter();f.type="lowpass";f.Q.value=0.4;
+ f.frequency.setValueAtTime(900,at);
+ f.frequency.linearRampToValueAtTime(2100,at+Math.min(dur*0.5,1.2));
+ f.frequency.linearRampToValueAtTime(1100,at+dur);
+ var g=ctx.createGain(),rel=Math.min(0.45,dur*0.35),atk=Math.min(0.35,dur*0.3);
+ g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+atk);
+ g.gain.setValueAtTime(Math.max(peak,0.0002),Math.max(at+atk,at+dur-rel));
+ g.gain.exponentialRampToValueAtTime(0.0001,at+dur+rel);
+ var out=pan(g,(midi%12-6)/18);out.connect(master);
+ var send=ctx.createGain();send.gain.value=0.55;g.connect(send);send.connect(wet);
+ f.connect(g);
+ [-6,6].forEach(function(det){var o=ctx.createOscillator();
+  o.type="sawtooth";o.frequency.value=freq(midi);o.detune.value=det;
+  var og=ctx.createGain();og.gain.value=0.42;
+  o.connect(og);og.connect(f);o.start(at);o.stop(at+dur+rel+0.05);});
+}
+function piano(midi,at,dur,peak){
+ if(!ctx||midi===null)return;
+ var g=ctx.createGain();g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+0.012);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak*0.35,0.0002),at+Math.min(0.5,dur*0.5));
+ g.gain.exponentialRampToValueAtTime(0.0001,at+Math.max(dur,0.4));
+ var out=pan(g,(midi%12-6)/22);out.connect(master);
+ var send=ctx.createGain();send.gain.value=0.3;g.connect(send);send.connect(wet);
+ [[1,"triangle",1],[2,"sine",0.45],[3,"sine",0.16]].forEach(function(h){
+  var o=ctx.createOscillator();o.type=h[1];o.frequency.value=freq(midi)*h[0];
+  var og=ctx.createGain();og.gain.value=h[2];o.connect(og);og.connect(g);
+  o.start(at);o.stop(at+Math.max(dur,0.4)+0.05);});
+}
+function harp(midi,at,peak){
+ if(!ctx||midi===null)return;
+ var g=ctx.createGain();g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+0.008);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+1.1);
+ var out=pan(g,0.25);out.connect(master);
+ var send=ctx.createGain();send.gain.value=0.6;g.connect(send);send.connect(wet);
+ [[1,1],[2,0.45]].forEach(function(h){
+  var o=ctx.createOscillator();o.type="sine";o.frequency.value=freq(midi)*h[0];
+  var og=ctx.createGain();og.gain.value=h[1];o.connect(og);og.connect(g);
+  o.start(at);o.stop(at+1.15);});
+}
+function cello(midi,at,dur,peak){
+ if(!ctx||midi===null)return;
+ var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=700;
+ var g=ctx.createGain();g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+Math.min(0.25,dur*0.3));
+ g.gain.exponentialRampToValueAtTime(0.0001,at+dur+0.2);
+ f.connect(g);var out=pan(g,-0.2);out.connect(master);
+ var send=ctx.createGain();send.gain.value=0.35;g.connect(send);send.connect(wet);
+ [-5,5].forEach(function(det){var o=ctx.createOscillator();
+  o.type="sawtooth";o.frequency.value=freq(midi);o.detune.value=det;
+  var og=ctx.createGain();og.gain.value=0.4;o.connect(og);og.connect(f);
+  o.start(at);o.stop(at+dur+0.25);});
+ var sub=ctx.createOscillator();sub.type="sine";sub.frequency.value=freq(midi);
+ var sg=ctx.createGain();sg.gain.value=0.7;sub.connect(sg);sg.connect(g);
+ sub.start(at);sub.stop(at+dur+0.25);
+}
+function timpani(midi,at,peak){
+ if(!ctx)return;
+ var o=ctx.createOscillator(),g=ctx.createGain();
+ o.type="sine";o.frequency.setValueAtTime(freq(midi)*1.02,at);
+ o.frequency.exponentialRampToValueAtTime(freq(midi)*0.94,at+0.5);
+ g.gain.setValueAtTime(0.0001,at);
+ g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),at+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,at+0.9);
+ o.connect(g);g.connect(master);
+ var send=ctx.createGain();send.gain.value=0.4;g.connect(send);send.connect(wet);
+ o.start(at);o.stop(at+0.95);
 }
 function schedule(p){
  if(!ensureCtx())return false;
@@ -5734,38 +5822,31 @@ function schedule(p){
  }
  var chords=song.ch.trim().split(/\s+/);
  var total=songBeats(song),bars=Math.ceil(total/song.bar);
+ var up=song.style==="upbeat";
  for(var bar=0;bar<bars;bar++){
   var sym=chords[bar%chords.length],notes=chordNotes(sym),b0=bar*song.bar;
-  var barAt=atBeat(b0);
   if(atBeat(b0+song.bar)<ctx.currentTime)continue;
-  if(song.style==="upbeat"&&song.bar===4){
-   [0,2].forEach(function(off){var t=atBeat(b0+off);
-    if(t>ctx.currentTime-0.05){kick(Math.max(t,ctx.currentTime));
-     bass(notes[0]-12+(off===2?7:0),Math.max(t,ctx.currentTime),spb*0.95)}});
-   [1,3].forEach(function(off){var t=atBeat(b0+off);
-    if(t>ctx.currentTime-0.05)notes.forEach(function(n){tone(n,Math.max(t,ctx.currentTime),spb*0.8,0.055)})});
-   for(var h=0;h<8;h++){var ht=atBeat(b0+h*0.5);
-    if(ht>ctx.currentTime-0.05)hat(Math.max(ht,ctx.currentTime),h%2?0.05:0.025)}
-  }else if(song.style==="upbeat"&&song.bar===3){
-   var t0=atBeat(b0);
-   if(t0>ctx.currentTime-0.05){kick(Math.max(t0,ctx.currentTime));
-    bass(notes[0]-12,Math.max(t0,ctx.currentTime),spb*0.95)}
-   [1,2].forEach(function(off){var t=atBeat(b0+off);
-    if(t>ctx.currentTime-0.05)notes.forEach(function(n){tone(n,Math.max(t,ctx.currentTime),spb*0.8,0.055)})});
+  var barDur=spb*song.bar,root=notes[0];
+  function T(b){return Math.max(atBeat(b0+b),ctx.currentTime)}
+  notes.forEach(function(n){
+   strings(n+12,T(0),barDur+spb*0.4,up?0.030:0.040);
+   if(!up)strings(n,T(0),barDur+spb*0.4,0.022);
+  });
+  cello(root-12,T(0),barDur*0.95,0.11);
+  if(song.bar>=4)cello(root-5,T(song.bar/2),barDur*0.45,0.07);
+  timpani(root-12,T(0),up?0.10:0.07);
+  if(up&&song.bar===4)timpani(root-12,T(2),0.06);
+  notes.forEach(function(n){piano(n+12,T(0),barDur*0.8,up?0.045:0.038)});
+  var arp=notes.concat([notes[0]+12,notes[1]+12,notes[2]+12,notes[0]+24]);
+  var steps=song.bar*2;
+  for(var st=0;st<steps;st++)harp(arp[st%arp.length]+12,T(st*0.5),up?0.030:0.036);
+  if(up){
+   for(var beat=0;beat<song.bar;beat++)piano(root+24,T(beat),spb*0.7,beat===0?0.035:0.022);
   }else{
-   /* hymn / ballad: soft pad + gentle arpeggio + bass */
-   if(barAt>ctx.currentTime-0.05){
-    bass(notes[0]-12,Math.max(barAt,ctx.currentTime),spb*song.bar*0.95);
-    notes.forEach(function(n){tone(n,Math.max(barAt,ctx.currentTime),spb*song.bar,0.035,"sine")});
-   }
-   for(var beat=0;beat<song.bar;beat++){
-    var at2=atBeat(b0+beat);
-    if(at2>ctx.currentTime-0.05)
-     tone(notes[beat%notes.length]+12,Math.max(at2,ctx.currentTime),spb*0.9,0.045);
-   }
+   piano(notes[2]+24,T(song.bar/2),barDur*0.45,0.026);
   }
  }
- /* soft guide melody so the singer can find the tune */
+ /* faint piano guide melody so the singer can find the tune */
  if(guideOn){
   var pos=0;
   song.lines.forEach(function(line){
@@ -5773,7 +5854,7 @@ function schedule(p){
     if(n.midi!==null){
      var t=atBeat(pos);
      if(t>ctx.currentTime-0.05&&t+n.beats*spb>ctx.currentTime)
-      tone(n.midi,Math.max(t,ctx.currentTime),n.beats*spb*0.92,0.05);
+      piano(n.midi,Math.max(t,ctx.currentTime),n.beats*spb*0.92,0.032);
     }
     pos+=n.beats;
    });
@@ -5783,8 +5864,9 @@ function schedule(p){
  var endT=atBeat(total);
  if(endT>ctx.currentTime-0.05){
   var last=chordNotes(chords[(bars-1)%chords.length]);
-  last.forEach(function(n){tone(n,Math.max(endT,ctx.currentTime),spb*2,0.06,"sine")});
-  bass(last[0]-12,Math.max(endT,ctx.currentTime),spb*2);
+  var et=Math.max(endT,ctx.currentTime);
+  last.forEach(function(n){strings(n+12,et,spb*2.5,0.045);piano(n+12,et,spb*2.5,0.05);harp(n+24,et+0.08,0.035)});
+  cello(last[0]-12,et,spb*2.5,0.12);timpani(last[0]-12,et,0.08);
  }
  return true;
 }
@@ -5860,7 +5942,7 @@ function injectControls(){
    '<label><input type="checkbox" id="pdguide" '+(guideOn?"checked":"")+'> Guide melody</label>'+
    '<label>Music <input type="range" id="pdvol" min="0" max="100" value="'+Math.round(vol*100)+'"></label>';
  }else{
-  div.innerHTML='<span style="color:#ffe9a8;font-size:13px">♪ '+esc(song.t)+' · public domain · original backing</span>'+
+  div.innerHTML='<span style="color:#ffe9a8;font-size:13px">♪ '+esc(song.t)+' · public domain · beautiful orchestral backing</span>'+
    '<label>Music <input type="range" id="pdvol" min="0" max="100" value="'+Math.round(vol*100)+'"></label>';
  }
  box.appendChild(div);
