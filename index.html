@@ -4607,10 +4607,12 @@ window.__vviSync={join:joinSync,leave:leaveSync,send:send,
 <style>
 /* FIX46 live voice */
 #vvi-voice-audio{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
-#vvi-hear-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));z-index:121;display:none;border:1px solid #ffe9a8;background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-weight:900;border-radius:999px;padding:11px 18px;box-shadow:0 4px 18px #000c;font-size:15px;white-space:nowrap}
-#vvi-voice-status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:120;display:none;border:1px solid #ffe9a8aa;background:#160f04e8;color:#ffe9a8;font-weight:800;border-radius:999px;padding:8px 14px;box-shadow:0 4px 18px #000c;font-size:13px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#vvi-voice-status.on{display:block}
-#vvi-monitor{position:fixed;left:10px;bottom:calc(178px + env(safe-area-inset-bottom));height:36px;box-sizing:border-box;z-index:120;display:none;align-items:center;gap:6px;border:1px solid #ffe9a8aa;background:#160f04e8;color:#ffe9a8;font-weight:800;border-radius:999px;padding:7px 10px;box-shadow:0 4px 18px #000c;font-size:12px}
+#vvi-hear-btn{position:fixed;left:50%;transform:translateX(-50%);top:calc(150px + env(safe-area-inset-top));z-index:121;display:none;border:1px solid #ffe9a8;background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05;font-weight:900;border-radius:999px;padding:11px 18px;box-shadow:0 4px 18px #000c;font-size:15px;white-space:nowrap}
+#vvi-voice-status{position:fixed;left:10px;top:calc(62px + env(safe-area-inset-top));z-index:120;display:none;align-items:center;gap:8px;border:1px solid #ffe9a8aa;background:#160f04e8;color:#ffe9a8;font-weight:800;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 4px 18px #000c;font-size:13px;white-space:nowrap;max-width:calc(100vw - 150px);cursor:pointer}
+#vvi-voice-status.on{display:flex}
+#vvi-voice-status-text{overflow:hidden;text-overflow:ellipsis}
+.vvi-pill-x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid #ffe9a8aa;background:#3a2a08;color:#ffe9a8;font-weight:900;font-size:14px;line-height:1;padding:0;cursor:pointer}
+#vvi-monitor{position:fixed;left:10px;top:calc(108px + env(safe-area-inset-top));height:36px;box-sizing:border-box;z-index:120;display:none;align-items:center;gap:6px;border:1px solid #ffe9a8aa;background:#160f04e8;color:#ffe9a8;font-weight:800;border-radius:999px;padding:7px 10px;box-shadow:0 4px 18px #000c;font-size:12px}
 #vvi-monitor.on{display:flex}
 #vvi-monitor button{border:0;background:transparent;color:#ffe9a8;font-weight:900;font-size:12px;padding:2px;cursor:pointer}
 #vvi-monitor input[type=range]{width:64px;height:18px;padding:0;margin:0;accent-color:#c9a24b}
@@ -4988,6 +4990,9 @@ var session="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);
 var ghostEndpoint="listener-"+Math.random().toString(36).slice(2,12);
 var engine=null,audios={},analysers={},audioCtx=null,talkTimer=null,pollTimer=null;
 var failedToastAt=0,unlocked=false,seatGonePolls=0,monitorToastShown=false;
+var statusClosed=false,monitorClosed=false; /* X-closed pills; reopen via mic icon or seat tap */
+function reopenVoicePills(){statusClosed=false;monitorClosed=false;updateStatus()}
+document.addEventListener("click",function(e){try{if(e.target.closest&&e.target.closest("#mutebtn,.seat"))reopenVoicePills()}catch(err){}},true);
 var monitor={ctx:null,src:null,gain:null,stream:null,
  enabled:true,level:0.12};
 try{
@@ -5045,8 +5050,14 @@ function showHear(show){hearBtn().classList.toggle("on",!!show)}
 function statusBtn(){
  var b=document.getElementById("vvi-voice-status");
  if(!b){
-  b=document.createElement("button");b.id="vvi-voice-status";b.type="button";
+  b=document.createElement("div");b.id="vvi-voice-status";
+  b.setAttribute("role","button");
   b.setAttribute("aria-label","Voice status. Tap to reconnect voice and hear the room");
+  var tx=document.createElement("span");tx.id="vvi-voice-status-text";
+  var x=document.createElement("button");x.type="button";x.className="vvi-pill-x";
+  x.textContent="✕";x.setAttribute("aria-label","Close mic status");
+  x.onclick=function(e){e.stopPropagation();statusClosed=true;updateStatus()};
+  b.appendChild(tx);b.appendChild(x);
   b.onclick=function(){
    unlockAudio(true);
    if(engine)engine.forceReconnect();
@@ -5069,7 +5080,11 @@ function monitorBox(){
   rng.min="0";rng.max="0.5";rng.step="0.01";rng.value=String(monitor.level);
   rng.setAttribute("aria-label","Hear myself volume");
   rng.oninput=function(){setMonitor(monitor.enabled,parseFloat(rng.value),false)};
-  box.appendChild(btn);box.appendChild(rng);document.body.appendChild(box);
+  var x=document.createElement("button");x.type="button";x.className="vvi-pill-x";
+  x.textContent="✕";x.setAttribute("aria-label","Close Hear me bar");
+  x.onclick=function(e){e.stopPropagation();monitorClosed=true;updateStatus()};
+  box.appendChild(btn);box.appendChild(rng);box.appendChild(x);
+  document.body.appendChild(box);
  }
  return box;
 }
@@ -5116,10 +5131,10 @@ function setMonitor(enabled,level,announce){
 function updateStatus(){
  var b=statusBtn(),box=monitorBox();
  var inRoom=!!currentRoom;
- b.classList.toggle("on",inRoom);
+ b.classList.toggle("on",inRoom&&!statusClosed);
  var seated=canPublish();
  var micOn=!!(typeof _micStream!=="undefined"&&_micStream);
- box.classList.toggle("on",inRoom&&seated);
+ box.classList.toggle("on",inRoom&&seated&&!monitorClosed);
  var mb=document.getElementById("vvi-monitor-btn");
  if(mb)mb.textContent=monitor.enabled?"🎧 Hear me ✓":"🎧 Hear me";
  var rng=document.getElementById("vvi-monitor-level");
@@ -5131,11 +5146,12 @@ function updateStatus(){
  var heard=Object.keys(audios).length;
  var micTxt=isGhost()?"Ghost listening":(seated?(micOn?"🎤 Mic ON":"🎤 Mic OFF — tap here"):"Listening");
  var voiceTxt;
- if(!peers.length)voiceTxt="Voice ready · waiting for people";
+ if(!peers.length)voiceTxt="Voice ready";
  else if(connected===peers.length)voiceTxt="Voice connected ✓"+(heard?" · hearing "+heard:"");
  else if(connected>0)voiceTxt="Voice connected "+connected+"/"+peers.length+" · reconnecting…";
  else voiceTxt="Voice connecting… tap to reconnect";
- b.textContent=micTxt+" · "+voiceTxt+(seated&&micOn&&monitor.enabled?" · 🎧":"");
+ var stx=document.getElementById("vvi-voice-status-text");
+ if(stx)stx.textContent=micTxt+" · "+voiceTxt+(seated&&micOn&&monitor.enabled?" · 🎧":"");
 }
 function playAll(manual){
  var pending=false;
@@ -5286,7 +5302,7 @@ function poll(){
  startMonitor();
  updateStatus();
 }
-window.__vviVoiceJoined=function(roomId){
+window.__vviVoiceJoined=function(roomId){statusClosed=false;monitorClosed=false;
  if(!currentRoom||String(currentRoom.id)!==String(roomId))return;
  ensureEngine().join(roomId,localState());
  syncLocal();
@@ -5297,7 +5313,7 @@ window.__vviVoiceJoined=function(roomId){
  if(pollTimer)clearInterval(pollTimer);
  pollTimer=setInterval(poll,700);
 };
-window.__vviVoiceLeave=function(){
+window.__vviVoiceLeave=function(){statusClosed=false;monitorClosed=false;
  stopMonitor();
  if(engine)engine.leave();
  Object.keys(audios).slice().forEach(function(id){onRemoteStream(id,null,null)});
