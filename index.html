@@ -703,6 +703,8 @@ function withTimeout(p,ms){return Promise.race([Promise.resolve(p),
 async function doAuth(){
  if(!sb){authNote("Connection did not load — reopen the app.","err");return}
  var email=$("authemail").value.trim(),pass=$("authpass").value;
+ if(!email||email.indexOf("@")<1){authNote("Type your email address first.","err");return}
+ if(!pass){authNote("Type your password.","err");return}
  $("authbtn").disabled=true;
  try{
   if(authMode==="join"){
@@ -898,7 +900,7 @@ function renderMessages(){
    +'<button onclick="go(\'store\')"><span class="qi">🎁</span>Gifts</button></div>'
    +'<div class="card"><b>▶ How to use VOCAL VIBES INTERNATIONAL</b>'
    +'<p class="note">Enter a party room → tap Sing → queue your song. Tap a seat to sit, tap a name to see their profile without leaving the room.</p>'
-   +'<video controls playsinline style="width:100%;border-radius:14px" poster="tutorial-poster.jpg" src="tutorial.mp4"></video></div>';
+   +'<ol class="note" style="text-align:left;line-height:1.9"><li>Join a room from Party Rooms.</li><li>Tap a seat to sit — the owner approves you.</li><li>Tap Sing, choose a song, and wait On the List.</li><li>When it is your turn, tap Start and sing with headphones on.</li><li>Tap 🎁 to send a gift — the stage glows.</li></ol></div>';
   return;
  }
  var people=Object.values(profilesById).filter(function(p){
@@ -925,7 +927,7 @@ function openDM(id){
  var t=$("dmthread");if(t)t.scrollTop=t.scrollHeight;
 }
 async function sendDM(){
- var inp=$("dmin"),text=inp.value.trim();if(!text||!dmWith)return;
+ var inp=document.querySelector("#modal #dmin")||$("dmin");if(!inp||!dmWith)return;var text=inp.value.trim();if(!text){toast("Write a message first");return}
  var th=lsGet("vvi_dm_"+dmWith.id,[]);th.push({mine:true,text:text,at:Date.now()});
  lsSet("vvi_dm_"+dmWith.id,th);
  try{await sb.from("private_messages").insert(
@@ -1096,7 +1098,7 @@ function renderOfficial(){
   +'<div class="card"><b>🎉 Official Events</b><p class="note">Create events, post them on Home, and send winner pendants — only you.</p>'
   +'<label>Event title</label><input id="evtitle" placeholder="Friday Singing Night">'
   +'<label>Date</label><input id="evdate" type="date"><label>Time</label><input id="evtime" type="time">'
-  +'<button class="btn" onclick="createEvent()">Create &amp; post event</button></div>'
+  +'<button class="btn" onclick="createOfficialEvent()">Create &amp; post event</button></div>'
   +'<div class="card"><b>🏅 Winner &amp; team pendants</b><p class="note">16 exclusive Event Winner pendants only you can send, plus 6 Official Team pendants. Preview approval before anything is added.</p></div>';
 }
 function toggleGhost(){ghost=!ghost;lsSet("vvi_ghost",ghost);renderOfficial();
@@ -1110,7 +1112,7 @@ function addTeam(){
  team.push({user_id:p.id,stage_name:p.stage_name,at:Date.now()});
  lsSet("vvi_official_team",team);renderOfficial();toast(p.stage_name+" is now an administrator ✓");
 }
-function createEvent(){
+function createOfficialEvent(){
  var t=$("evtitle").value.trim();if(!t){toast("Give the event a title");return}
  var ev=lsGet("vvi_official_events",[]);
  ev.push({title:t,date:$("evdate").value,time:$("evtime").value});
@@ -1244,15 +1246,17 @@ function broadcast(event,data){
   if(r&&r.catch)r.catch(function(){})}catch(e){}
 }
 async function openRoom(rm){
+ if(typeof rm==="string"||typeof rm==="number")rm=rooms.find(function(r){return String(r.id)===String(rm)});
+ if(!rm){toast("That room is not available — pick another room");go("party");return}
  currentRoom=rm;roomMode=roomModeOf(rm);mySeat=null;seats={};queue=[];
  messages=[];presence={};seatApps=[];roomEntryAt=Date.now();leaving=false;
  var hist=lsGet("vvi_room_history",[]).filter(function(x){return String(x)!==String(rm.id)});
  hist.unshift(String(rm.id));lsSet("vvi_room_history",hist.slice(0,30));
  $("roomview").classList.add("on");
  $("roombg").style.backgroundImage="url("+roomBg(rm)+")";
- $("roomtitle").textContent=rm.is_official?"♛ OFFICIAL ROOM":rm.title;
+ var _rt=$("roomtitle");if(_rt)_rt.textContent=rm.is_official?"♛ OFFICIAL ROOM":(rm.title||"Room");
  var owner=profilesById[rm.owner_id||rm.host_id];
- $("roomowner").textContent=owner?("Owner: "+owner.stage_name):"";
+ var _ro=$("roomowner");if(_ro)_ro.textContent=owner?("Owner: "+(owner.stage_name||"Singer")):"";
  renderRoom();renderChat();
  await loadRoomData();renderRoom();renderChat();
  joinChannel(rm);
@@ -1605,9 +1609,10 @@ function flipMode(){
 }
 async function leaveRoom(){
  leaving=true;
- await leavePresence("leave-room");
- stopVoice();stopSong();
- $("roomview").classList.remove("on");closePanel();
+ $("roomview").classList.remove("on");try{closePanel()}catch(e){}
+ try{await Promise.race([leavePresence("leave-room"),new Promise(function(r){setTimeout(r,800)})])}catch(e){}
+ try{stopVoice()}catch(e){} try{stopSong()}catch(e){}
+ $("roomview").classList.remove("on");try{closePanel()}catch(e){}
  currentRoom=null;mySeat=null;seats={};presence={};messages=[];
  go("party");
 }
@@ -1765,16 +1770,17 @@ async function toggleMic(){
  var btn=$("micbtn");
  if(micOn){micOn=false;
   if(micStream)micStream.getAudioTracks().forEach(function(t){t.enabled=false});
-  btn.classList.remove("on");applyHear();voiceLocalChanged();toast("Mic muted");return}
+  if(btn)btn.classList.remove("on");applyHear();voiceLocalChanged();toast("Mic muted");return}
  try{
   if(!micStream){
-   micStream=await navigator.mediaDevices.getUserMedia({audio:{
-    echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
+    echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+   catch(e1){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
    Object.keys(peers).forEach(function(id){addTracksToPeer(id)});
    startTalkMeter();
   }
   micStream.getAudioTracks().forEach(function(t){t.enabled=true});
-  micOn=true;btn.classList.add("on");applyHear();voiceLocalChanged();
+  micOn=true;if(btn)btn.classList.add("on");applyHear();voiceLocalChanged();
   toast("Mic on — everyone seated can hear you");
  }catch(e){toast("Microphone blocked — allow mic access in your browser")}
 }
@@ -2132,14 +2138,14 @@ renderOfficial=function(){if(!isHighest(profile)){$("officialbody").innerHTML='<
  +row("♟","Assign Staff","Official roles, administrators, team pendants","document.getElementById('teamname').focus()")
  +'<button class="btn wide" style="padding:16px" onclick="openOfficialRoom()">Enter Official Room</button>'
  +'<div class="xcard" style="margin-top:18px"><b>Assign administrator</b><p class="note">'+(team.length?team.map(function(t){return esc(t.stage_name)}).join(", "):"No administrators yet.")+'</p><input id="teamname" placeholder="Stage name or VID #"><button class="btn" onclick="addTeam()">Assign administrator</button></div>'
- +'<div class="xcard"><b>Create Official Event</b><input id="evtitle" placeholder="Event title"><input id="evdate" type="date"><input id="evtime" type="time"><button class="btn" onclick="createEvent()">Create &amp; post event</button></div>'
+ +'<div class="xcard"><b>Create Official Event</b><input id="evtitle" placeholder="Event title"><input id="evdate" type="date"><input id="evtime" type="time"><button class="btn" onclick="createOfficialEvent()">Create &amp; post event</button></div>'
  +'<div class="xcard"><b>Ban record</b><p class="note">'+(bans.length?bans.map(function(b){return esc(b.stage_name)+" · "+esc(b.room)+" · by "+esc(b.by)+" · "+esc(b.reason)}).join("<br>"):"No bans yet. You see who, which room, by whom, and the reason.")+'</p></div>'};
 function openOfficialRoom(){var rm=rooms.find(function(r){return r.is_official});if(rm)openRoom(rm)}
 /* Me exact */
 renderMe=function(){var p=profile;if(!p)return;var c=coins();
  function row(icon,t,sub,fn){return '<button class="xrow" onclick="'+fn+'"><span class="xicon">'+icon+'</span><span class="grow"><b>'+t+'</b><div class="sub">'+sub+'</div></span><span>›</span></button>'}
  $("mebody").innerHTML='<div style="text-align:center;padding-top:6px"><div style="display:flex;justify-content:center">'+avatarHTML(p,104)+'</div>'
- +'<div class="serif" style="font-size:34px;font-weight:800;letter-spacing:3px;color:#0a2a52;margin-top:8px">'+esc(p.stage_name.toUpperCase())+'</div>'
+ +'<div class="serif" style="font-size:34px;font-weight:800;letter-spacing:3px;color:#0a2a52;margin-top:8px">'+esc(String(p.stage_name||"Singer").toUpperCase())+'</div>'
  +(isHighest(p)?'<div><span style="background:#171106;color:#ffe9a8;border:1px solid #c9a24b;border-radius:999px;padding:5px 16px;font-weight:800;font-size:12.5px">OFFICIAL · Highest Official</span></div>':tagOf(p))
  +'<p class="note" style="text-align:center">'+vidOf(p)+' · Worldwide · Singer'
  +(isHighest(p)?'<br>Followers &amp; following are private — only you can see them.':'')+'</p>'
@@ -2154,7 +2160,7 @@ renderMe=function(){var p=profile;if(!p)return;var c=coins();
 /* Messages exact */
 renderMessages=function(){$("msghead").innerHTML='<div class="deephead"><span class="t '+(msgTab==="chat"?"on":"")+'" onclick="msgTab=\'chat\';renderMessages()">Messages</span><span class="t '+(msgTab==="notice"?"on":"")+'" onclick="msgTab=\'notice\';renderMessages()">Notice</span><span class="iconcircles"><button onclick="go(\'discover\')" aria-label="Friends">👥</button><button onclick="go(\'discover\')" aria-label="New chat">＋</button></span></div>'
  +'<div class="searchbar">🔍<input id="msgsearch" placeholder="Search friends and chats..." oninput="renderMessages()"></div>';
- if(msgTab==="notice"){$("msgbody").innerHTML='<div class="deepcard"><b>▶ How to use VOCAL VIBES INTERNATIONAL</b><p class="note">Enter a party room → tap Sing → queue your song. Tap a seat to sit, tap a name to see their profile without leaving the room.</p><video controls playsinline style="width:100%;border-radius:14px" poster="tutorial-poster.jpg" src="tutorial.mp4"></video></div>';return}
+ if(msgTab==="notice"){$("msgbody").innerHTML='<div class="deepcard"><b>▶ How to use VOCAL VIBES INTERNATIONAL</b><p class="note">Enter a party room → tap Sing → queue your song. Tap a seat to sit, tap a name to see their profile without leaving the room.</p><ol class="note" style="text-align:left;line-height:1.9"><li>Join a room from Party Rooms.</li><li>Tap a seat to sit — the owner approves you.</li><li>Tap Sing, choose a song, and wait On the List.</li><li>When it is your turn, tap Start and sing with headphones on.</li><li>Tap 🎁 to send a gift — the stage glows.</li></ol></div>';return}
  var tiles=[["💬","Comments",4],["🔔","Activity",2],["👥","New Friends",3],["👁","Visitors",12],["🎁","Gifts",1]];
  var people=Object.values(profilesById).filter(function(p){return !profile||String(p.id)!==String(profile.id)});
  var q=(($("msgsearch")||{}).value||"").toLowerCase();
@@ -2231,14 +2237,15 @@ openGifts=function(){var people=peopleInRoom();
  var recip=profilesById[selRecipient]||profile;var m=myStore();
  showPanel("",'<div class="row" style="margin-bottom:10px"><b style="color:#fff">🎁 Gifts</b><button class="chip" onclick="toast(\'Bag: '+(m.st.bag.length?esc(m.st.bag.join(", ")):"empty")+'\')">Bag</button><button class="chip" onclick="toast(\'Special gifts\')">Special</button><button class="chip" onclick="openTaskBox()">Task Box</button><span class="grow"></span><button class="iconbtn" onclick="closePanel()">×</button></div>'
  +'<div class="giftgrid">'+GIFTS.slice(0,8).map(function(g,i){return '<button class="giftcell '+(selGift===i?"sel":"")+'" onclick="selGift='+i+';openGifts()"><img src="'+ASSETS.gifts[g[2]]+'" alt="">'+g[0]+'<br>🪙 '+g[1].toLocaleString()+'</button>'}).join("")+'</div>'
- +'<div class="row" style="margin-top:12px"><button class="chip" onclick="cycleRecipient()">To: '+esc(recip.stage_name.toUpperCase())+' ▾</button><button class="chip">×1 ▾</button><span class="grow"></span><b style="color:#ffe9a8">🪙 '+(coins()===Infinity?"∞":coins().toLocaleString())+'</b> <button class="pillbtn" onclick="sendGift()">Send gift</button></div>'
+ +'<div class="row" style="margin-top:12px"><button class="chip" onclick="cycleRecipient()">To: '+esc(String(recip.stage_name||"Singer").toUpperCase())+' ▾</button><button class="chip">×1 ▾</button><span class="grow"></span><b style="color:#ffe9a8">🪙 '+(coins()===Infinity?"∞":coins().toLocaleString())+'</b> <button class="pillbtn" onclick="sendGift()">Send gift</button></div>'
  +'<p class="note">Gift icons and pop-up smaller · tap × or outside to close · mic / Hear me stay in the bottom dock</p>')};
 function cycleRecipient(){var people=peopleInRoom();if(!people.length)return;var i=people.findIndex(function(x){return String(x.p.id)===String(selRecipient)});selRecipient=people[(i+1)%people.length].p.id;openGifts()}
 /* Room exact */
 renderRoom=function(){if(!currentRoom)return;var rm=currentRoom,people=peopleInRoom();
  $("roomview").classList.toggle("official",!!rm.is_official);
- if(rm.is_official){$("roomtitle").textContent="VOCAL VIBES INTERNATIONAL";$("roomowner").textContent="OFFICIAL ROOM"}
- else{$("roomtitle").textContent=rm.title;$("roomowner").textContent="ID "+String(rm.id).slice(0,6)+" · LV. "+roomLevel(rm)+" · EXP "+((rm.xp||rm.exp||8420)%10000).toLocaleString()+"/10,000"}
+ var _rt2=$("roomtitle"),_ro2=$("roomowner");
+ if(rm.is_official){if(_rt2)_rt2.textContent="VOCAL VIBES INTERNATIONAL";if(_ro2)_ro2.textContent="OFFICIAL ROOM"}
+ else{if(_rt2)_rt2.textContent=rm.title||"Room";if(_ro2)_ro2.textContent="ID "+String(rm.id).slice(0,6)+" · LV. "+roomLevel(rm)+" · EXP "+((rm.xp||rm.exp||8420)%10000).toLocaleString()+"/10,000"}
  $("audstack").innerHTML='<span class="rpill" style="background:rgba(3,16,38,.72);border:1px solid rgba(232,201,106,.65);border-radius:999px;padding:6px 13px;color:#fff;font-weight:800">◉ '+people.length+'</span>';
  $("roomsub").innerHTML=rm.is_official
   ?'<span class="rpill gold">◆ OFFICIAL</span><span class="rpill">◆ 12,450</span><span class="rpill">★ 8,620</span><button class="rpill" onclick="toggleSave(\''+rm.id+'\',event)">+ Save</button>'
@@ -2253,7 +2260,7 @@ renderRoom=function(){if(!currentRoom)return;var rm=currentRoom,people=peopleInR
    +(i===0&&rm.is_official?'<img class="wings" src="'+ASSETS.wings+'" alt="">':"")
    +(friend&&i===1?'<span class="friendbadge">♥ FRIENDS ♥</span>':"")
    +(p?avatarHTML(p,i===0?86:56):'<span class="avatar" style="width:56px;height:56px">✦</span>')
-   +(i===0&&p?'<small><b>'+esc(p.stage_name.toUpperCase())+'</b> <span class="badge">HOST'+(rm.is_official?" · OFFICIAL":"")+'</span></small>':'<small>'+esc(p?p.stage_name:(closedSeats[i]?"🔒 Closed":"Open"))+'</small>')
+   +(i===0&&p?'<small><b>'+esc(String(p.stage_name||"Singer").toUpperCase())+'</b> <span class="badge">HOST'+(rm.is_official?" · OFFICIAL":"")+'</span></small>':'<small>'+esc(p?p.stage_name:(closedSeats[i]?"🔒 Closed":"Open"))+'</small>')
    +(i>0?'<span class="no">NO.'+i+'</span>':"")+'</button>'}
   html+='</div>';body.innerHTML=html;
  }else{
@@ -2543,20 +2550,20 @@ renderRoom=function(){
  $("roomsub").innerHTML='<span class="ls-exp"><i>2X</i>'+exp.toLocaleString()+'/'+expMax.toLocaleString()+' ›</span>'
   +'<span class="ls-stars">★ '+(rm.stars||3210).toLocaleString()+' ›</span>'
   +'<span class="ls-tag">🎤 Live Singing ›</span>';
- var sent=lastGift||{from:"Mia",gift:"Teal Crown",to:singerName,img:"crown"};
- var entered=people.slice().reverse().find(function(x){return String(x.p.id)!==String(profile.id)&&String(x.p.id)!==String(singer.id)&&x.p.stage_name!==sent.from});
+ var sent=lastGift;
+ var entered=people.slice().reverse().find(function(x){return String(x.p.id)!==String(profile.id)&&String(x.p.id)!==String(singer.id)&&(!sent||x.p.stage_name!==sent.from)});
  $("roombody").innerHTML=
   '<div class="ls-stage" id="lsstage"><div class="ls-arch"></div>'
   +'<div class="ls-events"><span>🚀<br>1%</span><span>🥂<br>0/165</span><button class="ls-pill" style="padding:4px 9px" onclick="openEffects()">✨<br>Effects</button></div>'
   +'<div class="ls-timer">◆ '+(now?"LIVE":"READY")+'</div>'
-  +'<div class="ls-banner">🔥 '+esc(sent.from)+' sent '+esc(sent.gift)+' to '+esc(sent.to||singerName)+'</div>'
+  +(sent?'<div class="ls-banner">🔥 '+esc(sent.from)+' sent '+esc(sent.gift)+' to '+esc(sent.to||singerName)+'</div>':'<div class="ls-banner">🎤 '+(now?'Now singing':'Choose a song to sing')+'</div>')
   +'<div class="ls-singer"><span id="singring">'+avatarHTML(singer,92)+'</span>'
-  +(isSelf?'<span class="ls-follow done">♪ YOU ARE SINGING</span>'
+  +(now&&isSelf?'<span class="ls-follow done">♪ YOU ARE SINGING</span>':!now?'<button class="ls-follow" onclick="openRequest()">♪ Sing a song</button>'
     :'<button class="ls-follow'+(following(singer.id)?" done":"")+'" onclick="followUser(\''+singer.id+'\');renderRoom()">'
       +(following(singer.id)?"FOLLOWING ✓":"FOLLOW")+'</button>')
   +'</div>'
-  +'<div class="ls-sent">'+avatarHTML(profilesById[sent.fromId]||{stage_name:sent.from},40)
-  +'<span><b>'+esc(sent.from)+'</b><small>Sent '+esc(sent.gift)+'</small></span></div>'
+  +(sent?'<div class="ls-sent">'+avatarHTML(profilesById[sent.fromId]||{stage_name:sent.from},40)
+  +'<span><b>'+esc(sent.from)+'</b><small>Sent '+esc(sent.gift)+'</small></span></div>':'')
   +(entered?'<div class="ls-entered">'+avatarHTML(entered.p,40)+'<span><b>'+esc(entered.p.stage_name)+'</b><small>Entered</small></span></div>':"")
   +'<div id="lsgift"></div>'
   +'<div class="ls-lyric"><span id="lyricline">'+esc(lines[0])+'</span><small id="lyricnext">'+esc(lines[1]||"")+'</small></div>'
