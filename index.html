@@ -2529,7 +2529,7 @@ renderRoom=function(){
  var now=queue[0];
  var singer=now?(profilesById[now.added_by_id]||{id:now.added_by_id,stage_name:now.added_by_name||"Singer"}):profile;
  var singerName=now?(now.added_by_name||singer.stage_name):profile.stage_name;
- var host=profilesById[rm.host_id||rm.owner_id]||profile;
+ var hostId=String(rm.host_id||rm.owner_id||"");var hostPresent=people.some(function(x){return String(x.p.id)===hostId});var host=hostPresent?(profilesById[hostId]||people.find(function(x){return String(x.p.id)===hostId}).p):{id:"",stage_name:"Host"};
  var isSelf=String(singer.id)===String(profile.id);
  var lines=now&&now._lines?now._lines:["Amazing grace, how sweet the sound","That saved a soul like me"];
  var exp=(rm.xp||rm.exp||8420), expMax=10000;
@@ -3865,5 +3865,26 @@ setInterval(function(){
  }catch(e){}
 },4000);
 })();
+</script>
+
+<style id="v69-host-gift-nav">
+/* v69: room dock owns the bottom inside a room; app nav never overlaps it */
+body:has(#roomview.on) #bottomnav{display:none!important}
+#roomview.on .roomdock{flex:0 0 auto!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#roompanel.panel{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;max-height:34dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+#roompanel.panel.gift-gold{height:34dvh!important;background:linear-gradient(165deg,#fff6cf 0%,#f9df8a 24%,#e8c96a 52%,#c9a24b 78%,#a87f24 100%)!important;color:#3a2a00!important}
+#roompanel .giftgrid,#roompanel .v39grid,#roompanel .fx-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important;box-sizing:border-box}
+#roompanel .giftcell,#roompanel .v39cell,#roompanel .fx-cell{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;padding:5px 2px!important;font-size:10px!important;line-height:1.15!important;border-radius:11px!important}
+#roompanel .giftcell img,#roompanel .v39cell img,#roompanel .fx-cell img,#roompanel .fx-cell svg{display:block!important;width:100%!important;max-width:46px!important;height:38px!important;max-height:38px!important;object-fit:contain!important;margin:0 auto 2px!important}
+#roompanel .fx-cell b{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roompanel .fx-cell .chip{font-size:9px!important;padding:3px 5px!important;margin:2px 1px!important;max-width:100%}
+#roompanel.gift-gold .fx-cell{background:rgba(255,248,220,.72)!important;color:#3a2a00!important;border:1px solid rgba(138,109,31,.55)!important}
+#roompanel.gift-gold .fx-cell .chip{background:rgba(255,248,220,.85)!important;color:#3a2a00!important;border-color:#8a6d1f!important}
+</style>
+<script>
+/* v69: Effects is part of the gift section — same approved gold bottom-third panel */
+(function(){var prev=window.showPanel;if(typeof prev!=="function")return;
+window.showPanel=function(title,html){prev(title,html);var p=document.getElementById("roompanel");
+if(p)p.classList.toggle("gift-gold",/Gifts|Effects/i.test(String(title||"")));};})();
 </script>
 </body></html>
