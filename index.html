@@ -160,20 +160,20 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
  border-radius:18px;padding:16px;text-align:center}
 .lyrics .cur{font-size:20px;font-weight:800;color:#fff6dd;min-height:54px}
 .lyrics .nxt{color:rgba(255,246,221,.65);font-size:14px}
-#chatstrip{position:relative;z-index:3;height:104px;overflow-y:auto;padding:4px 14px;scrollbar-width:none}
+#chatstrip{position:relative;z-index:3;height:88px;max-height:15dvh;overflow-y:auto;padding:3px 12px;scrollbar-width:none}
 #chatstrip::-webkit-scrollbar{display:none}
-#chatstrip .msg{margin:5px 0;font-size:14px;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
+#chatstrip .msg{margin:3px 0;font-size:13px;line-height:1.35;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}
 #chatstrip .msg b{color:#ffe9a8}
 #chatstrip .sys{color:#bfe0ff;font-size:13px;margin:5px 0}
-#chatstrip img.emote{width:72px;height:72px;object-fit:cover;border-radius:14px;
+#chatstrip img.emote{width:44px;height:44px;object-fit:cover;border-radius:14px;
  border:1px solid var(--gold);vertical-align:middle}
-#chatstrip img.cgift{width:48px;height:48px;object-fit:contain;vertical-align:middle}
+#chatstrip img.cgift{width:36px;height:36px;object-fit:contain;vertical-align:middle}
 .roomdock{position:relative;z-index:4;display:flex;align-items:center;gap:7px;
- padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+ padding:6px 8px calc(8px + env(safe-area-inset-bottom));
  background:linear-gradient(180deg,transparent,rgba(4,18,42,.95) 34%)}
-.roomdock .msgin{flex:1;min-width:0;margin:0;border-radius:999px;padding:12px 14px;
+.roomdock .msgin{flex:1;min-width:0;margin:0;border-radius:999px;padding:10px 12px;font-size:14px;
  border:1px solid rgba(232,201,106,.65);background:rgba(3,16,38,.9);color:var(--cream)}
-.dockbtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(232,201,106,.85);
+.dockbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,201,106,.85);
  background:rgba(10,39,80,.92);color:#ffe9a8;font-size:19px;flex:0 0 auto}
 .dockbtn.on{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05}
 .dockbtn.gift{background:linear-gradient(180deg,#fff3c4,#c9a24b)}
@@ -182,6 +182,22 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
  background:linear-gradient(170deg,#123a6d,#0a2a52);border-top:2px solid var(--gold);
  border-radius:24px 24px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));display:none}
 #panel.on{display:block}
+#panel.compact{max-height:min(42dvh,380px)}
+#panel.menu{max-height:min(64dvh,580px);padding-bottom:calc(20px + env(safe-area-inset-bottom));
+ scroll-padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.menuscroll{max-height:172px;overflow-y:auto;scrollbar-width:none;padding-right:2px;margin-top:12px}
+.menuscroll h3{margin:4px 0 8px;line-height:1.3}
+.menuscroll .note{margin:0 0 10px}
+.menuscroll::-webkit-scrollbar{display:none}
+.singingbar{margin:10px 0 2px}
+.seatappbtn{background:linear-gradient(180deg,#fff3c4,#c9a24b)!important;color:#241a05!important;
+ border:2px solid #fff0b3!important;font-weight:900;box-shadow:0 0 0 2px rgba(255,233,168,.35),0 4px 14px rgba(0,0,0,.35)}
+.seatapprow{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;border-radius:14px;
+ background:rgba(255,243,196,.14);border:1px solid rgba(255,233,168,.75)}
+.emojigrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:2px 0 8px}
+.emojigrid button{height:34px;border-radius:10px;border:1px solid rgba(232,201,106,.45);
+ background:rgba(4,18,42,.55);font-size:20px}
+.mutedpill{background:#5d0f1c!important;color:#fff!important;border-color:#ffb3b3!important}
 #panel.gold{height:34dvh;max-height:34dvh;color:#3a2a00;
  background:linear-gradient(165deg,#fff6cf 0%,#f9df8a 24%,#e8c96a 52%,#c9a24b 78%,#a87f24 100%);
  border-top:3px solid #fff0b3}
@@ -199,9 +215,9 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 .sendbar{position:sticky;bottom:-16px;display:flex;align-items:center;gap:8px;margin-top:10px;
  padding:9px 2px calc(9px + env(safe-area-inset-bottom));
  background:linear-gradient(180deg,#f3d67c,#d9b453);box-shadow:0 -6px 14px rgba(90,64,0,.25)}
-.emotegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.emotegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .emotegrid button{background:none;border:0;color:var(--cream);font-size:11.5px;font-weight:800}
-.emotegrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid rgba(232,201,106,.6)}
+.emotegrid img{width:100%;height:42px;object-fit:cover;border-radius:14px;border:1px solid rgba(232,201,106,.6)}
 #modal{position:absolute;inset:0;z-index:150;background:rgba(2,10,28,.72);display:none;align-items:flex-end}
 #modal.on{display:flex}
 #modalbody{width:100%;max-height:88dvh;overflow-y:auto;overflow-wrap:anywhere;
@@ -220,7 +236,7 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
  background:rgba(4,18,42,.95)}
 .dmfoot input{flex:1;min-width:0;margin:0;border-radius:999px}
 /* entrance: slow into centre, hold, fade — sized so seats stay visible */
-#entrance{position:absolute;inset:0;z-index:95;display:none;align-items:center;justify-content:center;pointer-events:none}
+#entrance{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;pointer-events:none}
 #entrance.on{display:flex}
 .ewrap{text-align:center;animation:entin 3.6s cubic-bezier(.22,.75,.28,1) both}
 .ewrap .eimg{position:relative;width:min(34vw,132px);margin:0 auto}
@@ -247,6 +263,23 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
  scroll-padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 #scr-me>*,#scr-settings>*,#scr-store>*{flex:0 0 auto}
 #scr-me .btn.ghost,#scr-settings .btn.ghost{margin-bottom:18px}
+#scr-official{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+#scr-official>*{flex:0 0 auto}
+.sanctiongrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sanctiongrid label{display:block}
+.sanctionstatus{border:1px solid rgba(232,201,106,.65);border-radius:14px;padding:10px 12px;background:rgba(3,16,38,.72)}
+.dangerbtn{display:block;width:100%;padding:15px;border-radius:999px;border:1px solid #ffb3b3;background:linear-gradient(180deg,#8f1d2c,#5d0f1c);color:#fff;font-weight:900;font-size:16px}
+.noticebox{white-space:pre-wrap;text-align:left;line-height:1.55;background:rgba(3,16,38,.82);border:1px solid rgba(232,201,106,.65);border-radius:16px;padding:14px}
+@media(max-width:380px){.sanctiongrid{grid-template-columns:1fr}}
+.reportproofgrid{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.reportproofgrid button{padding:0;border:1px solid rgba(232,201,106,.75);border-radius:12px;overflow:hidden;background:#031026}
+.reportproofgrid img{display:block;width:76px;height:76px;object-fit:cover}
+.reportcard{border:1px solid rgba(232,201,106,.65);border-radius:14px;padding:12px;background:rgba(3,16,38,.72);margin-top:10px}
+.reportactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.reportactions button{flex:1 1 42%}
+.proofviewer{overflow:auto;max-height:62dvh;border:1px solid rgba(232,201,106,.7);border-radius:14px;background:#020b1d;touch-action:pan-x pan-y pinch-zoom}
+.proofviewer img{display:block;max-width:none;height:auto;margin:0 auto}
+.zoomrow{display:flex;gap:8px;justify-content:center;margin:10px 0}
 .hearstatus{display:flex;align-items:center;justify-content:center;gap:8px;
  margin:16px 0 14px;padding:10px 16px;border-radius:999px;text-align:center;
  background:rgba(4,18,42,.96);color:#ffe9a8;border:1px solid var(--gold);
@@ -282,6 +315,7 @@ img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
 .tile{background:rgba(3,16,38,.85);border:1px solid rgba(232,201,106,.6);border-radius:16px;
  padding:14px 4px;text-align:center;color:var(--cream)}
 .tile b{display:block;font-size:19px;color:#ffe9a8}.tile span{font-size:11.5px}
+.modgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.modgrid button{min-height:46px}.roombanbox{white-space:pre-wrap;text-align:left;line-height:1.55;background:rgba(4,18,42,.72);border:1px solid rgba(255,233,168,.45);border-radius:16px;padding:14px}
 </style></head>
 <body>
 <div id="app">
@@ -337,10 +371,16 @@ const S={sb:null,user:null,profile:null,profiles:{},screen:"auth",
  room:null,mode:"chat",presence:{},online:{},mySeat:null,queue:[],chat:[],
  seatApps:[],closed:{},selGift:0,selTo:null,giftQty:1,
  storeTab:"pendants",dmWith:null,msgQ:"",songQ:"",
- ghost:false,hearMe:false,micOn:false,banners:true,
+ ghost:false,hearMe:false,micOn:false,selfMuted:false,banners:true,
  onlineCh:null,roomCh:null,roomGen:0,leaving:false,queueVer:0,
  nowPlaying:null,talking:{},authMode:"login",
- flags:{singing_party_enabled:false},flagsLoaded:false};
+ flags:{singing_party_enabled:false},flagsLoaded:false,
+ sanctions:[],sanctionLoaded:false,sanctionServer:false,sanctionNotice:null,
+ pendingSanction:null,blockedSanction:null,
+ reports:[],reportLoaded:false,reportLoading:false,reportServer:false,
+ reportProof:[],pendingReportDecision:null,proofZoom:1,proofReportId:null,
+ roomBans:[],roomBanLoaded:false,roomBanServer:false,roomMuted:{},mutedByRoom:false,
+ pendingRoomBan:null,roomModTarget:null};
 try{S.favs=JSON.parse(localStorage.getItem("vvi_favs")||"[]")}catch(e){}
 try{S.hearMe=JSON.parse(localStorage.getItem("vvi_hearme")||"false")}catch(e){}
 try{S.banners=JSON.parse(localStorage.getItem("vvi_banners")||"true")}catch(e){}
@@ -351,6 +391,418 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nu
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const isHighest=p=>!!(p&&p.role==="highest_official");
 const isOfficial=p=>!!(p&&(p.is_official||isHighest(p)));
+/* ---------- Step 1: sanctions + room access (client guard; server setup pending) ---------- */
+const sanctionKey="vvi_sanctions";
+function localSanctions(){const a=lsGet(sanctionKey,[]);return Array.isArray(a)?a:[]}
+function saveLocalSanctions(a){lsSet(sanctionKey,a)}
+function sanctionEndLabel(x){return x&&x.permanent?"Permanent":x&&x.ends_at?new Date(x.ends_at).toLocaleString():""}
+function sanctionActive(x,now){now=now||Date.now();if(!x||x.status==="lifted"||x.status==="revoked")return false;
+ const st=x.starts_at?Date.parse(x.starts_at):0,en=x.ends_at?Date.parse(x.ends_at):Infinity;
+ return (!st||st<=now)&&(x.permanent||en>now)}
+function activeSanctionFor(id,roomId){const now=Date.now();
+ return (S.sanctions||[]).concat(localSanctions()).find(x=>sanctionActive(x,now)
+  &&String(x.target_id||x.target_user_id||x.user_id)===String(id)
+  &&(!roomId||!x.room_id||String(x.room_id)===String(roomId))
+  &&(roomId||!x.room_id||x.scope==="account"))||null}
+function myActiveSanction(){return S.profile?activeSanctionFor(S.profile.id,null):null}
+function sanctionDurationLabel(x){
+ if(x.duration_label)return x.duration_label;
+ if(x.permanent)return"Permanent";
+ if(x.starts_at&&x.ends_at){const d=Math.round((Date.parse(x.ends_at)-Date.parse(x.starts_at))/86400000);
+  if(d===1)return"1 day";if(d===7)return"7 days";if(d>=28&&d<=31)return"1 month";
+  if(d>0)return d+" days"}
+ return"Temporary"}
+function sanctionNoticeText(x){const end=x.permanent?"Duration: Permanent ban."
+ :"Duration: "+sanctionDurationLabel(x)+".\nThis suspension ends "+sanctionEndLabel(x)+".";
+ return "Official violation notice — VOCAL VIBES INTERNATIONAL\n\n"
+ +"A "+(x.permanent?"permanent ban":"temporary suspension")+" has been applied to your account"
+ +(x.room_id?" for "+(x.room_title||"the named room"):"")+".\n"
+ +"Reason: "+x.reason+"\nSeverity: "+x.severity+"\n"+end+"\n\n"
+ +"Appeal: if you believe this was a mistake, email "+SUPPORT
+ +" with your stage name ("+(x.target_stage_name||"your stage name")+") and VID ("
+ +(x.target_vid||"your VID")+") and explain what happened. "
+ +"Do not create or use another account to avoid a sanction.\n\n"
+ +"VOCAL VIBES INTERNATIONAL — Highest Official"}
+function warningNoticeText(x){
+ return "Official warning — VOCAL VIBES INTERNATIONAL\n\n"
+ +"You have received an official warning.\nReason: "+x.reason
+ +"\nSeverity: "+x.severity+"\nDuration: Warning only — no suspension at this time.\n\n"
+ +"Appeal: if you believe this was a mistake, email "+SUPPORT
+ +" with your stage name ("+(x.target_stage_name||"your stage name")+") and VID ("
+ +(x.target_vid||"your VID")+") and explain what happened. "
+ +"Do not create or use another account to avoid a sanction.\n\n"
+ +"VOCAL VIBES INTERNATIONAL — Highest Official"}
+function normalizeSanction(x){if(!x)return x;return Object.assign({},x,{
+ id:x.id||("sanction-"+Date.now()),target_id:x.target_id||x.target_user_id||x.user_id,
+ target_stage_name:x.target_stage_name||x.stage_name||"Singer",target_vid:x.target_vid||x.vid||"",
+ action_type:x.action_type||x.action||(x.permanent?"permanent_ban":"suspension"),
+ permanent:!!(x.permanent||x.action_type==="permanent_ban"||x.action==="permanent_ban"),
+ scope:x.scope||(x.room_id?"room":"account"),status:x.status||"active"})}
+async function loadSanctions(){
+ const local=localSanctions().map(normalizeSanction);S.sanctions=local;S.sanctionServer=false;
+ if(S.sb&&S.profile){try{
+  let q=S.sb.from("moderation_logs").select("*").order("created_at",{ascending:false}).limit(100);
+  if(!isHighest(S.profile))q=q.eq("target_id",S.profile.id);
+  const r=await q;
+  if(r&&!r.error&&Array.isArray(r.data)){S.sanctionServer=true;
+   const server=r.data.map(normalizeSanction),ids=new Set(server.map(x=>String(x.id)));
+   S.sanctions=server.concat(local.filter(x=>!ids.has(String(x.id))));}
+ }catch(e){}}
+ S.sanctionLoaded=true;return S.sanctions}
+function roomAccessRule(rm){const raw=String((rm&&(rm.entry_rule||rm.access_rule||rm.entry||rm.privacy))||"").toLowerCase();
+ if(rm&&(rm.is_locked||rm.locked||raw==="locked"||raw==="private"||raw==="closed"))return"locked";
+ if(raw.includes("family"))return"family";
+ if(raw.includes("follow"))return"following";
+ return"everyone"}
+function idList(v){if(Array.isArray(v))return v.map(String);
+ if(typeof v==="string")try{const a=JSON.parse(v);if(Array.isArray(a))return a.map(String)}catch(e){}
+ return[]}
+function canEnterRoom(rm,p){p=p||S.profile;if(!rm||!p)return{ok:false,why:"Sign in first"};
+ if(S.ghost&&isHighest(p)&&String(p.id)===String(S.profile&&S.profile.id))return{ok:true,ghost:true};
+ const mine=String(p.id),owner=String(rm.owner_id||rm.host_id||"");
+ const roomBan=isHighest(p)?null:activeRoomBan(mine,rm.id);
+ if(roomBan)return{ok:false,why:"You are banned from this room"
+  +(roomBan.permanent?" permanently":" until "+new Date(roomBan.expires_at).toLocaleString()),
+  roomBan};
+ const ban=activeSanctionFor(mine,rm.id);
+ if(ban)return{ok:false,why:"Official sanction is active for this room",sanction:ban};
+ if(rm.is_official)return{ok:true};
+ if(mine===owner)return{ok:true};
+ const rule=roomAccessRule(rm);
+ if(rule==="everyone")return{ok:true};
+ if(rule==="locked"){
+  if(idList(rm.invited_ids||rm.allowed_ids).includes(mine))return{ok:true};
+  return{ok:false,why:"This room is locked"}}
+ if(rule==="family"){
+  const fam=String(rm.family_id||"");
+  if((fam&&String(p.family_id||"")===fam)||idList(rm.family_member_ids||rm.allowed_ids).includes(mine))return{ok:true};
+  return{ok:false,why:"Family members only"}}
+ if(rule==="following"){
+  const allowed=idList(rm.following_ids||rm.owner_following_ids||rm.allowed_ids);
+  const ownerFollows=idList(p.followed_by_ids||p.follower_ids).includes(owner);
+  if(allowed.includes(mine)||ownerFollows)return{ok:true};
+  return{ok:false,why:"Following only — the room owner must follow you"}}
+ return{ok:true}}
+function ghostUnseen(){return !!(S.ghost&&isHighest(S.profile))}
+function clearTargetLocally(id){const tid=String(id);delete S.presence[tid];delete S.online[tid];
+ S.seatApps=S.seatApps.filter(a=>String(a.uid)!==tid);
+ if(S.room)renderRoom();paintPresence()}
+async function clearTargetSeats(x){clearTargetLocally(x.target_id);
+ if(!S.sb)return;
+ try{let q=S.sb.from("room_seats").update({user_id:null}).eq("user_id",x.target_id);
+  if(x.room_id)q=q.eq("room_id",x.room_id);await q}catch(e){}}
+function showSanctionBlocked(x){S.blockedSanction=x;S.sanctionNotice=x;
+ teardownRoomAudio();leaveRoomLocal();
+ if(S.onlineCh)try{S.onlineCh.untrack()}catch(e){}
+ S.screen="auth";document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("on",el.id==="scr-auth"));
+ $("nav").classList.remove("on");
+ $("scr-auth").innerHTML='<div class="authhero"><div class="logo">◆</div><h1>OFFICIAL NOTICE</h1>'
+ +'<p>VOCAL VIBES INTERNATIONAL</p></div><div class="authcard"><div class="noticebox">'
+ +esc(sanctionNoticeText(x))+'</div><div style="height:12px"></div>'
+ +'<button class="btn ghost" data-act="signOut">Sign out</button></div>'}
+async function enforceMySanction(){await loadSanctions();const x=myActiveSanction();
+ if(x&&!isHighest(S.profile)){showSanctionBlocked(x);return true}return false}
+function onSanctionBroadcast(d){if(!d||!d.sanction)return;const x=normalizeSanction(d.sanction);
+ const all=localSanctions().filter(a=>String(a.id)!==String(x.id));all.unshift(x);saveLocalSanctions(all);
+ S.sanctions=[x].concat((S.sanctions||[]).filter(a=>String(a.id)!==String(x.id)));
+ clearTargetLocally(x.target_id);
+ if(S.profile&&String(x.target_id)===String(S.profile.id)&&!isHighest(S.profile)){
+  if(!x.room_id||x.scope==="account")showSanctionBlocked(x);
+  else if(S.room&&String(S.room.id)===String(x.room_id)){leaveRoomLocal();go("party");toast("Official sanction applied for that room")}}
+ if(S.screen==="official")renderOfficial()}
+
+/* ---------- Step 3: room-owner moderation (own room only) ----------
+   Owner / approved co-owner / approved moderator may remove a seat, mute,
+   kick, or room-ban in THAT room only. This never grants account-wide,
+   login, presence-outside-the-room, or DM power. Highest Official keeps
+   account sanctions, ghost entry, and seat override. Server enforcement
+   needs SUPABASE-SETUP-ROOM-MODERATION.sql; until then actions broadcast
+   to people online now and save on this device, labelled setup pending. */
+const roomBanKey="vvi_room_bans",roomMuteKey="vvi_room_mutes";
+function localRoomBans(){const a=lsGet(roomBanKey,[]);return Array.isArray(a)?a:[]}
+function saveLocalRoomBans(a){lsSet(roomBanKey,a.slice(0,200))}
+function normalizeRoomBan(x){if(!x)return x;return Object.assign({},x,{
+ id:x.id||("room-ban-"+Date.now()),room_id:String(x.room_id||""),
+ user_id:String(x.user_id||x.target_id||""),banned_by:String(x.banned_by||x.actor_id||""),
+ reason:x.reason||"",permanent:!!x.permanent,
+ expires_at:x.permanent?null:(x.expires_at||x.ends_at||null),
+ status:x.status||"active",created_at:x.created_at||new Date().toISOString()})}
+function roomBanActive(x,now){now=now||Date.now();if(!x||x.status==="lifted"||x.status==="revoked"||x.status==="expired")return false;
+ return !!x.permanent||!x.expires_at||Date.parse(x.expires_at)>now}
+function allRoomBans(){const seen=new Set(),out=[];
+ (S.roomBans||[]).concat(localRoomBans()).forEach(x=>{const b=normalizeRoomBan(x);
+  if(!seen.has(String(b.id))){seen.add(String(b.id));out.push(b)}});return out}
+function activeRoomBan(userId,roomId,now){return allRoomBans().find(x=>
+ roomBanActive(x,now)&&String(x.user_id)===String(userId)
+ &&String(x.room_id)===String(roomId))||null}
+function roomRoleIds(rm,fields){let out=[];fields.forEach(f=>{out=out.concat(idList(rm&&rm[f]))});
+ return out.map(String)}
+function roomRoleOf(rm,p){if(!rm||!p)return"member";const id=String(p.id);
+ if(isHighest(p))return"highest_official";
+ if(id===String(rm.owner_id||rm.host_id||""))return"owner";
+ const assigned=Array.isArray(rm.room_roles)?rm.room_roles:[];
+ const row=assigned.find(r=>String(r.user_id||r.id)===id);
+ if(row&&/co/.test(String(row.role||"")))return"co_owner";
+ if(row&&/mod|admin/.test(String(row.role||"")))return"moderator";
+ if(roomRoleIds(rm,["co_owner_ids","coowner_ids","co_owner_id"]).includes(id))return"co_owner";
+ if(roomRoleIds(rm,["moderator_ids","mod_ids","admin_ids","room_admin_ids","moderator_id"]).includes(id))return"moderator";
+ return"member"}
+const roomRoleRank=r=>({highest_official:100,owner:80,co_owner:60,moderator:40,member:0}[r]||0);
+const roomRoleLabel=r=>({highest_official:"Highest Official",owner:"Room owner",
+ co_owner:"Co-owner",moderator:"Moderator",member:"Member"}[r]||"Member");
+function isRoomModerator(rm,p){return roomRoleRank(roomRoleOf(rm||S.room,p||S.profile))>=40}
+function canModerateTarget(rm,actor,target){
+ if(!rm||!actor||!target)return{ok:false,why:"Choose a person in this room"};
+ if(String(actor.id)===String(target.id))return{ok:false,why:"You cannot moderate yourself"};
+ if(isHighest(target))return{ok:false,why:"Highest Official cannot be moderated by a room team"};
+ const ar=roomRoleOf(rm,actor),tr=roomRoleOf(rm,target);
+ if(roomRoleRank(ar)<40)return{ok:false,why:"Only this room's owner, co-owner or moderator can do that"};
+ if(roomRoleRank(ar)<=roomRoleRank(tr))
+  return{ok:false,why:roomRoleLabel(ar)+" cannot moderate "+roomRoleLabel(tr).toLowerCase()+" in this room"};
+ return{ok:true,actorRole:ar,targetRole:tr}}
+async function loadRoomBans(roomId){
+ const local=localRoomBans().map(normalizeRoomBan);S.roomBans=local;
+ if(S.sb&&S.profile){try{
+  let q=S.sb.from("room_bans").select("*").order("created_at",{ascending:false}).limit(200);
+  if(roomId)q=q.eq("room_id",String(roomId));
+  const r=await q;
+  if(r&&!r.error&&Array.isArray(r.data)){S.roomBanServer=true;
+   const server=r.data.map(normalizeRoomBan),ids=new Set(server.map(x=>String(x.id)));
+   S.roomBans=server.concat(local.filter(x=>!ids.has(String(x.id))))}
+ }catch(e){}}
+ S.roomBanLoaded=true;return S.roomBans}
+async function loadRoomMutes(rm){
+ S.roomMuted={};S.mutedByRoom=false;if(!rm)return S.roomMuted;
+ const local=lsGet(roomMuteKey,[]).filter(x=>String(x.room_id)===String(rm.id)
+  &&x.status!=="lifted"&&(!x.expires_at||Date.parse(x.expires_at)>Date.now()));
+ local.forEach(x=>{S.roomMuted[String(x.user_id)]=true});
+ if(S.sb){try{const r=await S.sb.from("room_mutes").select("*")
+   .eq("room_id",String(rm.id)).eq("status","active").limit(200);
+  if(r&&!r.error&&Array.isArray(r.data)){S.roomBanServer=true;
+   r.data.filter(x=>!x.expires_at||Date.parse(x.expires_at)>Date.now())
+    .forEach(x=>{S.roomMuted[String(x.user_id)]=true})}
+ }catch(e){}}
+ S.mutedByRoom=!!(S.profile&&S.roomMuted[String(S.profile.id)]);
+ return S.roomMuted}
+function roomBanNoticeText(b,rm){return "Room ban — "+(rm?rm.title:"this room")+"\n\n"
+ +"You cannot enter this room "+(b.permanent?"permanently":"until "
+ +new Date(b.expires_at).toLocaleString())+".\nReason: "+b.reason+"\n\n"
+ +"This is a room-only ban. It does not block your account, login, other rooms, or private messages. "
+ +"You may still report abuse, harassment or bullying privately to Highest Official, with screenshot proof."}
+function showRoomBanBlocked(b,rm){
+ showModal("<h2>Room ban</h2><div class=\"roombanbox\">"+esc(roomBanNoticeText(b,rm))+"</div>"
+ +'<div style="height:10px"></div><button class="btn" data-act="openReport">Report abuse privately</button>'
+ +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Close</button>')}
+function clearRoomSeatLocally(id){const tid=String(id);
+ if(S.presence[tid])S.presence[tid]=Object.assign({},S.presence[tid],{seat:null,mic:false});
+ S.seatApps=S.seatApps.filter(a=>String(a.uid)!==tid);
+ if(S.room)renderRoom()}
+async function clearRoomSeatDb(roomId,userId){if(!S.sb)return;
+ try{await S.sb.from("room_seats").update({user_id:null})
+  .eq("room_id",roomId).eq("user_id",userId)}catch(e){}}
+async function persistRoomModeration(action,target,opts){
+ opts=opts||{};const rm=S.room;let server=false,serverError="",ban=opts.ban||null;
+ const log={id:"room-mod-"+Date.now(),room_id:String(rm.id),room_title:rm.title,
+  actor_id:String(S.profile.id),actor_role:roomRoleOf(rm,S.profile),
+  target_id:String(target.id),target_stage_name:target.stage_name||"Singer",
+  target_vid:vidOf(target),action_type:action,severity:opts.severity||"medium",
+  reason:opts.reason||action,scope:"room",permanent:!!(ban&&ban.permanent),
+  starts_at:new Date().toISOString(),ends_at:ban?ban.expires_at:null,status:"active",
+  created_at:new Date().toISOString(),server_saved:false};
+ if(S.sb){try{
+  if(S.sb.rpc){const r=await S.sb.rpc("room_moderate",{
+   p_room_id:String(rm.id),p_room_title:rm.title,p_target_id:String(target.id),
+   p_action:action,p_reason:log.reason,
+   p_duration_days:opts.durationDays||null,p_permanent:!!(ban&&ban.permanent)});
+   if(r&&!r.error){server=true;const row=Array.isArray(r.data)?r.data[0]:r.data;
+    if(row){if(row.log_id||row.moderation_log_id)log.id=row.log_id||row.moderation_log_id;
+     if(ban&&(row.ban_id||row.room_ban_id))ban.id=row.ban_id||row.room_ban_id;
+     if(ban)ban.moderation_log_id=log.id}}
+   else serverError=(r&&r.error&&r.error.message)||""}
+  if(!server&&ban){const r=await S.sb.from("room_bans").insert({
+    id:ban.id,room_id:ban.room_id,user_id:ban.user_id,banned_by:ban.banned_by,
+    reason:ban.reason,severity:ban.severity||"medium",permanent:ban.permanent,
+    expires_at:ban.expires_at,status:"active",moderation_log_id:log.id});
+   if(r&&!r.error)server=true;else serverError=(r&&r.error&&r.error.message)||serverError}
+  if(!server){const r=await S.sb.from("moderation_logs").insert(log);
+   if(r&&!r.error)server=true;else serverError=(r&&r.error&&r.error.message)||serverError}
+ }catch(e){serverError=e.message||String(e)}}
+ log.server_saved=server;log.server_error=server?null:serverError;
+ if(ban){ban.server_saved=server;ban.moderation_log_id=log.id;
+  const all=localRoomBans().filter(x=>String(x.id)!==String(ban.id));
+  all.unshift(ban);saveLocalRoomBans(all);
+  S.roomBans=[ban].concat((S.roomBans||[]).filter(x=>String(x.id)!==String(ban.id)))}
+ S.roomBanServer=S.roomBanServer||server;
+ return{server,log,ban}}
+function broadcastRoomMod(payload){
+ try{if(S.roomCh)S.roomCh.send({type:"broadcast",event:"room-mod",payload})}catch(e){}}
+async function applyRoomModeration(action,targetId,opts){
+ opts=opts||{};const rm=S.room;
+ const target=S.profiles[String(targetId)]||{id:String(targetId),stage_name:"Singer"};
+ const gate=canModerateTarget(rm,S.profile,target);
+ if(!gate.ok){toast(gate.why);return null}
+ let ban=null;
+ if(action==="room_ban"){
+  const days=opts.durationDays,permanent=!!opts.permanent;
+  ban=normalizeRoomBan({id:"room-ban-"+Date.now(),room_id:String(rm.id),
+   user_id:String(target.id),banned_by:String(S.profile.id),
+   reason:opts.reason,severity:opts.severity||"medium",permanent,
+   expires_at:permanent?null:new Date(Date.now()+days*86400000).toISOString(),
+   status:"active",created_at:new Date().toISOString()})}
+ const saved=await persistRoomModeration(action,target,
+  Object.assign({},opts,{ban}));
+ if(action==="mute"||action==="unmute"){
+  if(action==="mute")S.roomMuted[String(target.id)]=true;
+  else delete S.roomMuted[String(target.id)];
+  const rows=lsGet(roomMuteKey,[]).filter(x=>!(String(x.room_id)===String(rm.id)
+   &&String(x.user_id)===String(target.id)));
+  if(action==="mute")rows.unshift({room_id:String(rm.id),user_id:String(target.id),
+   muted_by:String(S.profile.id),reason:opts.reason||"Room mute",status:"active",
+   created_at:new Date().toISOString()});
+  lsSet(roomMuteKey,rows.slice(0,200))}
+ if(action==="remove_seat"||action==="kick"||action==="room_ban"){
+  clearRoomSeatLocally(target.id);await clearRoomSeatDb(rm.id,target.id)}
+ if(action==="kick"||action==="room_ban"){
+  delete S.presence[String(target.id)];S.seatApps=S.seatApps.filter(a=>String(a.uid)!==String(target.id))}
+ broadcastRoomMod({room_id:String(rm.id),action,actor_id:String(S.profile.id),
+  actor_role:gate.actorRole,target_id:String(target.id),reason:opts.reason||"",
+  ban:saved.ban,at:Date.now()});
+ closePanel();closeModal();renderRoom();
+ const label={remove_seat:"Removed from seat",mute:"Muted in this room",
+  unmute:"Unmuted in this room",kick:"Kicked from this room",
+  room_ban:ban&&ban.permanent?"Permanently banned from this room":"Banned from this room"}[action];
+ toast(label+" — "+(target.stage_name||"Singer")
+  +(saved.server?" · server saved":" · this device, server setup pending"));
+ return saved}
+function openRoomModeration(targetId){
+ const rm=S.room,target=S.profiles[String(targetId)]||{id:String(targetId),stage_name:"Singer"};
+ const gate=canModerateTarget(rm,S.profile,target);
+ if(!gate.ok){toast(gate.why);return}
+ S.roomModTarget=String(target.id);
+ const seat=Object.keys(seatMap()).find(i=>String(seatMap()[i])===String(target.id));
+ const muted=!!S.roomMuted[String(target.id)];
+ showModal("<h2>Room moderation</h2>"
+ +'<p class="note"><b>'+esc(target.stage_name||"Singer")+"</b> · "+esc(vidOf(target))
+ +"<br>"+esc(roomRoleLabel(gate.targetRole))+" · "
+ +(seat==null?"Audience":+seat===0?"HOST":"Seat NO."+seat)
+ +(muted?" · 🔇 muted":"")+"<br>Your role: "+esc(roomRoleLabel(gate.actorRole))
+ +" — this room only. No account, login or DM power.</p>"
+ +'<label>Reason (required for kick / room ban)</label>'
+ +'<input id="roommodreason" type="text" placeholder="What rule was broken in this room?">'
+ +'<div class="modgrid">'
+ +'<button class="btn ghost" data-act="roomMod" data-arg="remove_seat:'+esc(target.id)+'">Remove from seat</button>'
+ +'<button class="btn ghost" data-act="roomMod" data-arg="'+(muted?"unmute":"mute")+":"+esc(target.id)+'">'
+ +(muted?"Unmute":"Mute")+'</button>'
+ +'<button class="dangerbtn" data-act="roomMod" data-arg="kick:'+esc(target.id)+'">Kick from room</button>'
+ +'<button class="btn ghost" data-act="openReport" data-arg="'+esc(target.id)+'">Report to Highest Official</button></div>'
+ +'<h3>Room ban</h3><label>Duration</label><select id="roombanduration">'
+ +'<option value="1">1 day</option><option value="7" selected>7 days</option>'
+ +'<option value="30">30 days</option><option value="permanent">Permanent room ban</option></select>'
+ +'<div style="height:10px"></div><button class="dangerbtn" data-act="reviewRoomBan" data-arg="'
+ +esc(target.id)+'">Review room ban</button>'
+ +'<p class="note">'+(S.roomBanServer?"Server room-moderation tables connected."
+  :"Server setup pending: until the room-moderation SQL is run, this saves on this device and reaches people online now; it cannot yet block re-entry from another device.")
+ +'</p><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+function reviewRoomBan(targetId){
+ const target=S.profiles[String(targetId)]||{id:String(targetId),stage_name:"Singer"};
+ const gate=canModerateTarget(S.room,S.profile,target);if(!gate.ok){toast(gate.why);return}
+ const reason=($("roommodreason").value||"").trim();
+ if(reason.length<3){toast("Write a reason for the room ban");return}
+ const raw=$("roombanduration").value,permanent=raw==="permanent";
+ S.pendingRoomBan={target_id:String(target.id),reason,permanent,
+  durationDays:permanent?null:+raw};
+ showModal("<h2>Confirm room ban</h2><p class=\"note\">Ban <b>"
+  +esc(target.stage_name||"Singer")+"</b> from <b>"+esc(S.room.title)+"</b> "
+  +(permanent?"permanently":"for "+raw+" day"+(raw==="1"?"":"s"))+"?<br>Reason: "
+  +esc(reason)+"<br><br>Their seat clears immediately and re-entry to this room is blocked "
+  +(permanent?"permanently":"until expiry")+". Their account, login, other rooms and private messages are not blocked.</p>"
+  +'<button class="dangerbtn" data-act="confirmRoomBan">Confirm room ban</button>'
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+async function confirmRoomBan(){const x=S.pendingRoomBan;S.pendingRoomBan=null;if(!x)return;
+ await applyRoomModeration("room_ban",x.target_id,x)}
+async function roomModAction(arg){
+ const i=String(arg).indexOf(":"),action=String(arg).slice(0,i),
+  targetId=String(arg).slice(i+1);
+ const reasonEl=$("roommodreason"),reason=reasonEl?(reasonEl.value||"").trim():"";
+ if(action==="kick"&&reason.length<3){toast("Write a reason for the kick");return}
+ await applyRoomModeration(action,targetId,{reason:reason||action})}
+async function liftRoomBan(id){
+ const ban=allRoomBans().find(x=>String(x.id)===String(id));if(!ban||!S.room)return;
+ const role=roomRoleOf(S.room,S.profile);
+ if(!(isHighest(S.profile)||role==="owner"||String(ban.banned_by)===String(S.profile.id))){
+  toast("Only the room owner, Highest Official, or the moderator who banned them can lift this");return}
+ const lifted=Object.assign({},ban,{status:"lifted"});
+ saveLocalRoomBans(localRoomBans().map(x=>String(x.id)===String(id)?lifted:x));
+ S.roomBans=(S.roomBans||[]).map(x=>String(x.id)===String(id)?lifted:x);
+ let server=false;
+ if(S.sb){try{if(S.sb.rpc){const r=await S.sb.rpc("lift_room_ban",{p_ban_id:id});
+   server=!!(r&&!r.error)}
+  if(!server){const r=await S.sb.from("room_bans").update({status:"lifted"}).eq("id",id);
+   server=!!(r&&!r.error)}
+  if(server)await S.sb.from("moderation_logs").insert({room_id:String(S.room.id),
+   room_title:S.room.title,actor_id:String(S.profile.id),target_id:String(ban.user_id),
+   action_type:"lift_room_ban",severity:"medium",reason:"Room ban lifted",scope:"room",
+   permanent:false,status:"active"}).then(()=>{},()=>{});
+ }catch(e){}}
+ broadcastRoomMod({room_id:String(S.room.id),action:"lift_room_ban",
+  actor_id:String(S.profile.id),target_id:String(ban.user_id),ban:lifted,at:Date.now()});
+ roomMenu();toast("Room ban lifted"+(server?" · server saved":" · this device, server setup pending"))}
+function roomModerationMenuHTML(){
+ if(!S.room||!isRoomModerator(S.room,S.profile))return"";
+ const people=peopleInRoom().filter(x=>canModerateTarget(S.room,S.profile,x.p).ok);
+ const bans=allRoomBans().filter(x=>String(x.room_id)===String(S.room.id)&&roomBanActive(x));
+ return '<div class="menuscroll"><h3>Room moderation · '+esc(roomRoleLabel(roomRoleOf(S.room,S.profile)))+'</h3>'
+ +'<p class="note">Own room only: remove seat, mute, kick, or room-ban. '
+ +'No account-wide, login or DM power. Highest Official keeps account sanctions.</p>'
+ +(people.length?people.map(x=>'<div class="listrow">'+avatarHTML(x.p,38)
+   +'<span class="grow"><b>'+esc(x.p.stage_name)+'</b><br><span class="mut">'
+   +esc(roomRoleLabel(roomRoleOf(S.room,x.p)))+" · "+esc(x.where)
+   +(S.roomMuted[String(x.p.id)]?" · 🔇 muted":"")+'</span></span>'
+   +'<button class="chip" data-act="roomModeration" data-arg="'+esc(x.p.id)+'">Manage</button></div>').join("")
+  :'<p class="note">No one you can moderate is in this room right now.</p>')
+ +'<h3>Active room bans</h3>'
+ +(bans.length?bans.map(b=>{const p=S.profiles[String(b.user_id)]||{stage_name:"Singer"};
+   return '<div class="listrow"><span class="grow"><b>'+esc(p.stage_name||"Singer")+'</b><br>'
+   +'<span class="mut">'+esc(b.permanent?"Permanent":"Until "+new Date(b.expires_at).toLocaleString())
+   +" · "+esc(b.reason)+(b.server_saved?" · server saved":" · setup pending")+'</span></span>'
+   +'<button class="chip" data-act="liftRoomBan" data-arg="'+esc(b.id)+'">Lift</button></div>'}).join("")
+  :'<p class="note">No active room bans.</p>')
+ +'<p class="note">'+(S.roomBanServer?"Server room-moderation tables connected."
+  :"Server setup pending — room bans save on this device until the SQL setup is run.")+"</p></div>"}
+function onRoomModBroadcast(d){
+ if(!d||!S.room||String(d.room_id)!==String(S.room.id))return;
+ const targetId=String(d.target_id||"");
+ if(d.ban){const b=normalizeRoomBan(d.ban);
+  saveLocalRoomBans([b].concat(localRoomBans().filter(x=>String(x.id)!==String(b.id))));
+  S.roomBans=[b].concat((S.roomBans||[]).filter(x=>String(x.id)!==String(b.id)))}
+ if(d.action==="mute")S.roomMuted[targetId]=true;
+ if(d.action==="unmute")delete S.roomMuted[targetId];
+ if(d.action==="remove_seat"||d.action==="kick"||d.action==="room_ban")
+  clearRoomSeatLocally(targetId);
+ if(d.action==="kick"||d.action==="room_ban"){
+  delete S.presence[targetId];
+  S.seatApps=S.seatApps.filter(a=>String(a.uid)!==targetId)}
+ const mine=S.profile&&targetId===String(S.profile.id);
+ if(mine&&!isHighest(S.profile)){
+  if(d.action==="remove_seat"){S.mySeat=null;if(S.micOn)S.selfMuted=true;syncPeerTracks();applyHear();trackRoom();syncSeatDb();renderRoom();toast("The room team removed you from your seat — chat still works")}
+  if(d.action==="mute"){S.mutedByRoom=true;
+   syncPeerTracks();applyHear();trackRoom();renderRoom();
+   toast("You were muted in this room — chat still works")}
+  if(d.action==="unmute"){S.mutedByRoom=false;
+   syncPeerTracks();applyHear();trackRoom();renderRoom();
+   toast("You were unmuted in this room")}
+  if(d.action==="kick"||d.action==="room_ban"){
+   const rm=S.room,ban=d.ban?normalizeRoomBan(d.ban):null;
+   teardownRoomAudio();leaveRoomLocal();go("party");
+   if(d.action==="room_ban"&&ban)showRoomBanBlocked(ban,rm);
+   else showModal("<h2>Removed from room</h2><p class=\"note\">The room team kicked you from <b>"
+    +esc(rm.title)+"</b>."+(d.reason?"<br>Reason: "+esc(d.reason):"")
+    +"<br><br>You may re-enter unless room-banned. You may still report abuse privately to Highest Official.</p>"
+    +'<button class="btn" data-act="openReport">Report abuse privately</button>'
+    +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Close</button>');
+   return}}
+ if(S.room)renderRoom()}
+
 /* Phase 1 Chat-First: singing is gated until Phase 2 (licensed catalog + RTC).
    Flag defaults false and is re-loaded on every login; while false, no
    karaoke/backing/lyrics/queue code path is reachable. Chat voice stays. */
@@ -447,7 +899,8 @@ const RENDER={auth:renderAuth,home:renderHome,party:renderParty,sing:renderSing,
  messages:renderMessages,me:renderMe,store:renderStore,settings:renderSettings,
  official:renderOfficial};
 function go(name){
- if(S.room){stopVoice();stopSong();leaveRoomLocal()} /* nav away: no room audio follows */
+ if(S.blockedSanction&&name!=="auth"){showSanctionBlocked(S.blockedSanction);return}
+ if(S.room){teardownRoomAudio();leaveRoomLocal()} /* nav away: no room audio follows */
  if(!S.profile&&name!=="auth")name="auth";
  S.screen=name;
  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="scr-"+name));
@@ -466,12 +919,16 @@ function renderNav(){
 }
 function showModal(html,dm){const m=$("modal");$("modalbody").innerHTML=html;
  m.classList.toggle("dm",!!dm);m.classList.add("on")}
-function closeModal(){$("modal").classList.remove("on","dm");S.dmWith=null;S.profileOf=null}
-function showPanel(title,html,gold){const p=$("panel");
+function closeModal(){$("modal").classList.remove("on","dm");S.dmWith=null;S.profileOf=null;S.reportProof=[]}
+function showPanel(title,html,gold,compact){const p=$("panel");
+ /* entrance emblem/name/badge never overlap an open sheet */
+ const ent=$("entrance");if(ent){clearTimeout(ent._h);ent.classList.remove("on");ent.innerHTML=""}
  p.innerHTML='<div class="panelhead"><b>'+esc(title)+'</b>'
   +'<button class="iconbtn" data-act="closePanel" aria-label="Close">×</button></div>'+html;
- p.classList.toggle("gold",!!gold);p.classList.add("on")}
-function closePanel(){$("panel").classList.remove("on","gold")}
+ p.classList.toggle("gold",!!gold);p.classList.toggle("compact",compact===true);
+ p.classList.toggle("menu",compact==="menu");
+ p.classList.add("on")}
+function closePanel(){$("panel").classList.remove("on","gold","compact","menu")}
 
 /* ---------- auth ---------- */
 function renderAuth(){
@@ -569,7 +1026,8 @@ async function completeProfile(){
 }
 async function afterSignIn(){
  await loadFeatureFlags();
- joinOnline();loadProfiles();loadRooms();
+ if(await enforceMySanction())return; /* blocked: no presence heartbeat, no Home */
+ await loadRoomBans();joinOnline();loadProfiles();loadRooms();
  go("home"); /* authenticated users land on Home Discovery */
 }
 async function signOut(){
@@ -591,7 +1049,9 @@ async function signOut(){
  if(!ok){S.leaving=false;toast("Sign-out did not finish — check connection and tap Sign out again");return}
  leaveRoomLocal();
  if(S.onlineCh){try{S.sb.removeChannel(S.onlineCh)}catch(e){}S.onlineCh=null}
- S.user=null;S.profile=null;S.online={};S.ghost=false;S.authMode="login";
+ S.user=null;S.profile=null;S.online={};S.ghost=false;S.blockedSanction=null;S.authMode="login";
+ S.reports=[];S.reportLoaded=false;S.reportProof=[];S.pendingReportDecision=null;
+ S.roomBans=[];S.roomBanLoaded=false;S.roomMuted={};S.mutedByRoom=false;S.pendingRoomBan=null;
  S.flags={singing_party_enabled:false};S.flagsLoaded=false;
  closeModal();closePanel();go("auth");
  toast("Signed out — sign in again to enter");
@@ -603,7 +1063,7 @@ function myPayload(){return{id:String(S.profile.id),stage_name:S.profile.stage_n
  vid:vidOf(S.profile),role:S.profile.role||"",is_official:!!S.profile.is_official,
  vip_level:S.profile.vip_level||0,pendant_idx:store().st.pendWorn,
  avatar_url:(S.profile.avatar_url&&/^https?:/.test(S.profile.avatar_url))?S.profile.avatar_url:"",
- seat:S.mySeat,mic:!!S.micOn,at:Date.now()}}
+ seat:S.mySeat,mic:!!S.micOn&&S.mySeat!=null&&!S.selfMuted&&!S.mutedByRoom,muted:!!(S.selfMuted||S.mutedByRoom),at:Date.now()}}
 function freshMap(state){
  const map={},now=Date.now();
  Object.keys(state||{}).forEach(k=>{(state[k]||[]).forEach(p=>{
@@ -632,7 +1092,7 @@ function paintPresence(){if(S.screen==="messages")renderMessages();
  if(S.dmWith)paintDMStatus();
  if(S.profileOf&&$("modal").classList.contains("on")&&!S.dmWith)showProfile(S.profileOf)}
 function joinOnline(){
- if(!S.sb||!S.profile||S.onlineCh)return;
+ if(!S.sb||!S.profile||S.onlineCh||S.blockedSanction)return;
  const ch=S.sb.channel("vvi-online",{config:{broadcast:{self:false},
   presence:{key:String(S.profile.id)}}});
  S.onlineCh=ch;
@@ -647,9 +1107,14 @@ function joinOnline(){
  ch.on("broadcast",{event:"offline"},e=>{
   if(e.payload&&e.payload.id){delete S.online[String(e.payload.id)];
    paintPresence()}});
- ch.subscribe(st=>{if(st==="SUBSCRIBED"&&S.onlineCh===ch&&S.profile)
+ ch.on("broadcast",{event:"sanction"},e=>onSanctionBroadcast(e.payload));
+ ch.on("broadcast",{event:"official_notice"},e=>{const d=e.payload||{};
+  if(S.profile&&String(d.target_id)===String(S.profile.id)&&!isHighest(S.profile))
+   showModal("<h2>Official notice</h2><div class=\"noticebox\">"+esc(d.text||"")
+    +'</div><div style="height:10px"></div><button class="btn" data-act="closeModal">Close</button>')});
+ ch.subscribe(st=>{if(st==="SUBSCRIBED"&&S.onlineCh===ch&&S.profile&&!ghostUnseen()&&!S.blockedSanction)
   ch.track({id:String(S.profile.id),stage_name:S.profile.stage_name,at:Date.now()})});
- setInterval(()=>{if(S.onlineCh===ch&&S.profile&&!document.hidden)
+ setInterval(()=>{if(S.onlineCh===ch&&S.profile&&!document.hidden&&!ghostUnseen()&&!S.blockedSanction)
   try{ch.track({id:String(S.profile.id),stage_name:S.profile.stage_name,at:Date.now()})}catch(e){}},HEARTBEAT);
  setInterval(()=>{ /* sweep stale online entries even without events */
   const now=Date.now();let changed=false;
@@ -671,16 +1136,34 @@ async function loadRooms(){
  if(!S.sb)return;
  try{const r=await S.sb.from("rooms").select("*").limit(40);
   const list=(r.data||[]).filter(x=>x&&x.id&&String(x.id)!=="official-room");
-  S.rooms=[OFFICIAL_ROOM].concat(list.map(x=>({id:x.id,title:x.title||x.name||"Party Room",
-   owner_id:x.owner_id,host_id:x.host_id,mode:x.room_mode||x.mode||"chat",
-   is_official:!!x.is_official})));
+  S.rooms=[OFFICIAL_ROOM].concat(list.map(x=>Object.assign({},x,{id:x.id,
+   title:x.title||x.name||"Party Room",owner_id:x.owner_id,host_id:x.host_id,
+   mode:x.room_mode||x.mode||"chat",is_official:!!x.is_official})));
   if(S.screen==="party")renderParty();if(S.screen==="home")renderHome();
  }catch(e){}
 }
 const roomModeOf=rm=>(rm&&(rm.mode==="singing"||rm.room_mode==="singing"))?"singing":"chat";
 const seatCount=rm=>rm&&rm.is_official?15:8;
-const isBoss=()=>!!S.profile&&(isHighest(S.profile)||
- (S.room&&String(S.room.owner_id||S.room.host_id||"")===String(S.profile.id)));
+const isBoss=()=>!!S.profile&&!!S.room&&
+ ["highest_official","owner","co_owner"].includes(roomRoleOf(S.room,S.profile));
+/* Seat approvals (Roxy 2026-12-21): owner, co-owner AND assigned room
+   admins/moderators may approve in their room; Highest Official anywhere;
+   assigned Official staff in the Official Room. This supersedes the earlier
+   "admins cannot approve seats" rule for assigned room admins. */
+function isOfficialStaff(p){if(!p)return false;
+ if(isHighest(p)||p.is_official)return true;
+ if(["official","official_staff","admin","administrator"].includes(String(p.role||"")))return true;
+ const team=lsGet("vvi_official_team",[]);
+ return team.some(t=>String(t.id||"")===String(p.id)
+  ||String(t.stage_name||"").toLowerCase()===String(p.stage_name||"").toLowerCase()
+  ||(t.vid&&String(t.vid)===String(p.vid||"")))}
+function canApproveSeats(rm,p){rm=rm||S.room;p=p||S.profile;
+ if(!rm||!p)return false;
+ if(isHighest(p))return true;
+ if(rm.is_official&&isOfficialStaff(p))return true;
+ return ["owner","co_owner","moderator"].includes(roomRoleOf(rm,p))}
+function pendingSeatApps(){return (S.seatApps||[])
+ .filter(a=>!S.profile||String(a.uid)!==String(S.profile.id))}
 
 /* ---------- Home ---------- */
 function renderHome(){
@@ -796,6 +1279,10 @@ function renderMessages(){
  +'<span class="grow"><b>How to use VOCAL VIBES INTERNATIONAL</b><br>'
  +'<span class="mut">Room, Sing, queue, gifts — step by step</span></span>'
  +'<button class="pill" data-act="howTo">Read</button></div></div>'
+ +'<div class="card"><div class="row"><span style="font-size:22px">🛡</span>'
+ +'<span class="grow"><b>Report abuse</b><br>'
+ +'<span class="mut">Private to Highest Official — screenshot proof, no follow needed</span></span>'
+ +'<button class="pill" data-act="openReport">Report</button></div></div>'
  +'<div class="card"><div class="row"><span style="font-size:22px">👥</span>'
  +'<span class="grow"><b>Friendship Space</b><br>'
  +'<span class="mut">Invitation-only — friends sit together in chat</span></span>'
@@ -863,6 +1350,8 @@ function renderMe(){
    +'<span class="mut">Only you — ghost, monitor, bans, events</span></span><span>›</span></button>':"")
  +'<button class="listrow" data-act="go" data-arg="store"><span style="font-size:20px">✦</span>'
  +'<span class="grow"><b>Store</b><br><span class="mut">Pendants · entrances · gifts</span></span><span>›</span></button>'
+ +'<button class="listrow" data-act="openReport"><span style="font-size:20px">🛡</span>'
+ +'<span class="grow"><b>Report abuse</b><br><span class="mut">Private to Highest Official · screenshot proof</span></span><span>›</span></button>'
  +'<button class="listrow" data-act="go" data-arg="settings"><span style="font-size:20px">⚙</span>'
  +'<span class="grow"><b>Settings</b><br><span class="mut">Voice, banners, account</span></span><span>›</span></button>'
  +'<div class="card"><label>Tagline</label><input id="taglinein" type="text" value="'
@@ -907,30 +1396,555 @@ function renderSettings(){
  +(S.hearMe?"ON — use headphones to avoid echo":"OFF")+"</div>"
  +'<button class="btn ghost" data-act="signOut">Sign out</button>';
 }
+function sanctionCandidates(){return Object.values(S.profiles||{})
+ .filter(p=>p&&S.profile&&String(p.id)!==String(S.profile.id)&&!isHighest(p))
+ .sort((a,b)=>String(a.stage_name||"").localeCompare(String(b.stage_name||"")))}
+function sanctionFormHTML(){const people=sanctionCandidates();
+ return '<div class="card"><h3>Sanction / write-up</h3>'
+ +'<p class="note">Issue a temporary suspension or permanent ban. The user is removed from seats, '
+ +'blocked while active, recorded in the moderation log, and sent an Official violation notice with appeal instructions.</p>'
+ +'<label>User (stage name · VID)</label><select id="sanctionuser" required>'
+ +'<option value="" selected>Select a user</option>'
+ +(people.length?people.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.stage_name||"Singer")
+   +" · "+esc(vidOf(p))+"</option>").join("")
+  :'<option value="" disabled>No loaded users yet</option>')+"</select>"
+ +'<label>Or type exact stage name / VID / user ID</label>'
+ +'<input id="sanctionmanual" type="text" placeholder="Stage name or VID #">'
+ +'<div class="sanctiongrid"><label>Severity<select id="sanctionseverity">'
+ +'<option value="low">Low</option><option value="medium" selected>Medium</option>'
+ +'<option value="high">High</option><option value="severe">Severe</option></select></label>'
+ +'<label>Sanction<select id="sanctionduration">'
+ +'<option value="1">1 day</option><option value="7">7 days</option>'
+ +'<option value="30" selected>1 month</option>'
+ +'<option value="permanent">Permanent</option></select></label></div>'
+ +'<label>Scope</label><select id="sanctionscope"><option value="account">Account — all rooms + login/presence</option>'
+ +S.rooms.map(r=>'<option value="room:'+esc(r.id)+'">Room only — '+esc(r.title)+"</option>").join("")
+ +"</select>"
+ +'<label>Reason / write-up</label><textarea id="sanctionreason" rows="3" '
+ +'placeholder="What rule was broken? Be specific."></textarea>'
+ +'<button class="dangerbtn" data-act="reviewSanction">Review sanction</button>'
+ +'<p class="note">'+(S.sanctionServer
+   ?"Server moderation tables connected."
+   :"Server setup pending: until SUPABASE-SETUP.sql is run, sanctions save on this device and broadcast to users online now; they cannot yet block a fresh login on another device.")
+ +"</p></div>"}
+function sanctionRecordsHTML(){const rows=(S.sanctions||[]).slice(0,20);
+ const old=lsGet("vvi_ban_log",[]);
+ return '<div class="card"><b>Sanction &amp; ban record</b>'
+ +(rows.length?rows.map(x=>'<div class="sanctionstatus" style="margin-top:10px"><b>'
+   +esc(x.target_stage_name||"Singer")+"</b> "+esc(x.target_vid||"")+"<br>"
+   +'<span class="mut">'+esc(x.permanent?"Permanent ban":"Suspension")+" · "+esc(x.severity||"")
+   +" · "+esc(sanctionActive(x)?"Active":x.status||"Ended")
+   +(x.permanent?"":" · ends "+esc(sanctionEndLabel(x)))
+   +"<br>"+esc(x.reason||"")+"<br>Issued by Official"
+   +(x.server_saved?" · server saved":" · this device / setup pending")+"</span>"
+   +'<div class="row" style="margin-top:8px"><button class="chip" data-act="viewSanctionNotice" data-arg="'
+   +esc(x.id)+'">View notice</button>'
+   +(sanctionActive(x)?'<button class="chip" data-act="liftSanction" data-arg="'+esc(x.id)+'">Lift</button>':"")
+   +"</div></div>").join("")
+  :'<p class="note">No sanctions yet. You see who, severity, reason, room/account scope, and end date.</p>')
+ +(old.length?'<p class="note">Earlier ban record: '+old.map(b=>esc(b.stage_name)+" · "
+   +esc(b.room)+" · "+esc(b.reason)).join("<br>")+"</p>":"")
+ +"</div>"}
+function resolveSanctionTarget(){const manual=($("sanctionmanual").value||"").trim();
+ const selected=$("sanctionuser").value;
+ const people=Object.values(S.profiles||{});
+ if(manual){const m=manual.toLowerCase().replace(/^vid\s*#?/,"");
+  return people.find(p=>String(p.id)===manual
+   ||String(p.stage_name||"").toLowerCase()===manual.toLowerCase()
+   ||String(p.vid||"").replace(/^VID #/,"")===m
+   ||vidOf(p).replace(/^VID #/,"")===m)||null}
+ return people.find(p=>String(p.id)===String(selected))||null}
+function reviewSanction(){if(!isHighest(S.profile))return;
+ const target=resolveSanctionTarget(),reason=($("sanctionreason").value||"").trim();
+ if(!target){toast("Choose a user by stage name or VID");return}
+ if(isHighest(target)||String(target.id)===String(S.profile.id)){toast("Highest Official cannot be sanctioned");return}
+ if(!reason){toast("Write the reason first");return}
+ const dur=$("sanctionduration").value,permanent=dur==="permanent";
+ const scopeRaw=$("sanctionscope").value,roomId=scopeRaw.startsWith("room:")?scopeRaw.slice(5):null;
+ const room=roomId?S.rooms.find(r=>String(r.id)===String(roomId)):null;
+ const now=new Date(),ends=permanent?null:new Date(now.getTime()+(+dur)*86400000);
+ const x=normalizeSanction({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"sanction-"+Date.now(),
+  target_id:String(target.id),target_stage_name:target.stage_name||"Singer",target_vid:vidOf(target),
+  actor_id:String(S.profile.id),issued_by:"Official",severity:$("sanctionseverity").value,
+  reason,action_type:permanent?"permanent_ban":"suspension",permanent,
+  scope:roomId?"room":"account",room_id:roomId,room_title:room?room.title:null,
+  starts_at:now.toISOString(),ends_at:ends?ends.toISOString():null,status:"active",
+  created_at:now.toISOString()});
+ x.notice=sanctionNoticeText(x);S.pendingSanction=x;
+ showModal("<h2>Confirm sanction</h2>"
+  +'<div class="noticebox"><b>'+esc(x.target_stage_name)+" · "+esc(x.target_vid)+"</b>\n"
+  +esc(x.permanent?"Permanent ban":"Temporary suspension — ends "+sanctionEndLabel(x))+"\n"
+  +"Scope: "+esc(x.room_id?x.room_title:"Account — all rooms, login and presence")+"\n"
+  +"Severity: "+esc(x.severity)+"\nReason: "+esc(x.reason)+"</div>"
+  +'<p class="note">On confirm: seats are cleared, the sanction is recorded, and an Official violation notice with appeal instructions is sent.</p>'
+  +'<button class="dangerbtn" data-act="applySanction">Confirm and apply</button>'
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+async function persistSanction(x){let server=false,serverError="";
+ if(S.sb){try{
+  if(S.sb.rpc){
+   const base={p_target_id:x.target_id,p_target_stage_name:x.target_stage_name,p_target_vid:x.target_vid,
+    p_severity:x.severity,p_reason:x.reason,p_action_type:x.action_type,
+    p_permanent:x.permanent,p_scope:x.scope,p_room_id:x.room_id,
+    p_room_title:x.room_title,p_ends_at:x.ends_at,p_notice:x.notice};
+   let r=await S.sb.rpc("apply_sanction",Object.assign({},base,
+    {p_report_id:x.report_id||null,p_proof_ref:x.proof_ref||null}));
+   if(r&&r.error&&/apply_sanction|p_report_id|p_proof_ref|function/i.test(r.error.message||""))
+    r=await S.sb.rpc("apply_sanction",base);
+   if(r&&!r.error){server=true;const row=Array.isArray(r.data)?r.data[0]:r.data;
+    if(row&&row.id)x.id=row.id}else serverError=(r&&r.error&&r.error.message)||""}
+  if(!server){const row={id:x.id,room_id:x.room_id,actor_id:x.actor_id,target_id:x.target_id,
+    target_stage_name:x.target_stage_name,target_vid:x.target_vid,action_type:x.action_type,
+    severity:x.severity,reason:x.reason,scope:x.scope,room_title:x.room_title,
+    permanent:x.permanent,starts_at:x.starts_at,ends_at:x.ends_at,status:"active",notice:x.notice,
+    report_id:x.report_id||null,proof_ref:x.proof_ref||null};
+   let r=await S.sb.from("moderation_logs").insert(row);
+   if(r&&r.error&&/report_id|proof_ref|column/i.test(r.error.message||"")){
+    const old=Object.assign({},row);delete old.report_id;delete old.proof_ref;
+    r=await S.sb.from("moderation_logs").insert(old)}
+   if(r&&!r.error){server=true;
+    if(x.room_id)await S.sb.from("room_bans").insert({room_id:x.room_id,user_id:x.target_id,
+     banned_by:x.actor_id,reason:x.reason,severity:x.severity,permanent:x.permanent,
+     expires_at:x.ends_at,moderation_log_id:x.id,status:"active"}).then(()=>{},()=>{})}
+   else serverError=(r&&r.error&&r.error.message)||serverError}
+ }catch(e){serverError=e.message||String(e)}}
+ x.server_saved=server;x.server_error=server?null:serverError;
+ const all=localSanctions().filter(a=>String(a.id)!==String(x.id));all.unshift(x);saveLocalSanctions(all);
+ S.sanctions=[x].concat((S.sanctions||[]).filter(a=>String(a.id)!==String(x.id)));
+ S.sanctionServer=S.sanctionServer||server;return server}
+async function sendOfficialNotice(targetId,text){
+ const th=lsGet("vvi_dm_"+targetId,[]);
+ th.push({mine:true,text,at:Date.now(),official_notice:true});
+ lsSet("vvi_dm_"+targetId,th);
+ if(S.sb&&S.profile)try{await S.sb.from("private_messages").insert({
+  sender_id:S.profile.id,receiver_id:targetId,message:text})}catch(e){}
+ try{if(S.onlineCh)S.onlineCh.send({type:"broadcast",event:"official_notice",
+  payload:{target_id:String(targetId),text}})}catch(e){}}
+async function sendSanctionNotice(x){await sendOfficialNotice(x.target_id,x.notice)}
+async function applySanction(){if(!isHighest(S.profile)||!S.pendingSanction)return;
+ const x=S.pendingSanction;S.pendingSanction=null;
+ const server=await persistSanction(x);
+ await clearTargetSeats(x);await sendSanctionNotice(x);
+ try{if(S.onlineCh)S.onlineCh.send({type:"broadcast",event:"sanction",payload:{sanction:x}})}catch(e){}
+ try{if(S.roomCh)S.roomCh.send({type:"broadcast",event:"sanction",payload:{sanction:x}})}catch(e){}
+ const old=lsGet("vvi_ban_log",[]);old.unshift({stage_name:x.target_stage_name,
+  room:x.room_title||"Account",by:"Official",reason:x.reason,at:x.created_at});
+ lsSet("vvi_ban_log",old.slice(0,100));
+ if(S.pendingReportDecision&&String(S.pendingReportDecision.report.id)===String(x.report_id||"")){
+  await finalizeReportDecision(S.pendingReportDecision,x);S.pendingReportDecision=null}
+ S.sanctionNotice=x;renderOfficial();
+ showModal("<h2>Official violation notice sent</h2>"
+  +'<p class="note">'+(server?"Saved on the server."
+   :"Saved on this device — server setup pending. A user online now is removed by broadcast; run SUPABASE-SETUP.sql for login blocking on every device.")
+  +'</p><div class="noticebox">'+esc(x.notice)+"</div>"
+  +'<div style="height:10px"></div><button class="btn" data-act="closeModal">Done</button>');
+}
+function viewSanctionNotice(id){const x=(S.sanctions||[]).concat(localSanctions())
+ .find(a=>String(a.id)===String(id));if(!x)return;
+ showModal("<h2>Official violation notice</h2><div class=\"noticebox\">"
+  +esc(x.notice||sanctionNoticeText(normalizeSanction(x)))
+  +'</div><div style="height:10px"></div><button class="btn" data-act="closeModal">Close</button>')}
+async function liftSanction(id){if(!isHighest(S.profile))return;
+ const all=localSanctions().map(x=>String(x.id)===String(id)?Object.assign({},x,{status:"lifted"}):x);
+ saveLocalSanctions(all);S.sanctions=(S.sanctions||[]).map(x=>String(x.id)===String(id)
+  ?Object.assign({},x,{status:"lifted"}):x);
+ if(S.sb){try{if(S.sb.rpc)await S.sb.rpc("lift_sanction",{p_log_id:id});
+  else{await S.sb.from("moderation_logs").update({status:"lifted"}).eq("id",id);
+   await S.sb.from("room_bans").update({status:"lifted"}).eq("moderation_log_id",id)}}catch(e){}}
+ renderOfficial();toast("Sanction lifted")}
+
+/* ---------- Step 2: private report proof flow (Highest Official only) ---------- */
+const REPORT_LIMITS={maxFiles:3,maxOriginalBytes:8*1024*1024,maxDimension:1600,
+ maxCompressedBytes:700*1024,perHour:3,perDay:10};
+const reportKey="vvi_reports_official_queue",reportRateKey="vvi_report_rate";
+function localReports(){const a=lsGet(reportKey,[]);return Array.isArray(a)?a:[]}
+function saveLocalReports(a){lsSet(reportKey,a.slice(0,100))}
+function reportHash(text){let h=5381;const t=String(text||"").toLowerCase().replace(/\s+/g," ").trim();
+ for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return String(h)}
+function normalizeReport(x){if(!x)return x;
+ const paths=x.proof_paths||x.proof_refs||[];
+ let proof=Array.isArray(x.proof)?x.proof:[];
+ if(!proof.length&&Array.isArray(paths))proof=paths.map((p,i)=>({path:p,name:"Proof "+(i+1)}));
+ return Object.assign({},x,{id:x.id||("report-"+Date.now()),
+  reporter_id:x.reporter_id,reporter_stage_name:x.reporter_stage_name||"Singer",
+  reporter_vid:x.reporter_vid||"",reported_id:x.reported_id||x.target_id,
+  reported_stage_name:x.reported_stage_name||x.target_stage_name||"Singer",
+  reported_vid:x.reported_vid||x.target_vid||"",category:x.category||"other",
+  details:x.details||x.reason||"",proof,proof_paths:Array.isArray(paths)?paths:[],
+  proof_ref:x.proof_ref||("report-proof/"+(x.id||"")),
+  status:x.status||"pending",created_at:x.created_at||new Date().toISOString()})}
+async function loadReports(){
+ if(!isHighest(S.profile)){S.reports=[];S.reportLoaded=true;return[]}
+ if(S.reportLoading)return S.reports;S.reportLoading=true;
+ const local=localReports().map(normalizeReport);S.reports=local;S.reportServer=false;
+ if(S.sb){try{const r=await S.sb.from("reports").select("*")
+   .order("created_at",{ascending:false}).limit(100);
+  if(r&&!r.error&&Array.isArray(r.data)){S.reportServer=true;
+   const server=r.data.map(normalizeReport),ids=new Set(server.map(x=>String(x.id)));
+   S.reports=server.concat(local.filter(x=>!ids.has(String(x.id))))}
+ }catch(e){}}
+ S.reportLoaded=true;S.reportLoading=false;return S.reports}
+function reportRateCheck(reporterId,targetId,category,details){
+ const now=Date.now(),rows=lsGet(reportRateKey,[]).filter(x=>now-x.at<86400000);
+ const mine=rows.filter(x=>String(x.reporter_id)===String(reporterId));
+ if(mine.filter(x=>now-x.at<3600000).length>=REPORT_LIMITS.perHour)
+  return{ok:false,why:"Report limit reached — maximum "+REPORT_LIMITS.perHour+" reports per hour. Please wait before sending another."};
+ if(mine.length>=REPORT_LIMITS.perDay)
+  return{ok:false,why:"Report limit reached — maximum "+REPORT_LIMITS.perDay+" reports per day."};
+ const hash=reportHash(details);
+ const dup=mine.some(x=>String(x.target_id)===String(targetId)&&x.category===category&&x.hash===hash)
+  ||localReports().some(x=>String(x.reporter_id)===String(reporterId)
+   &&String(x.reported_id)===String(targetId)&&x.category===category
+   &&x.status==="pending"&&reportHash(x.details)===hash);
+ if(dup)return{ok:false,why:"That exact report is already waiting for Highest Official review."};
+ return{ok:true,hash}}
+function resolveReportTarget(){
+ const manualEl=$("reportmanual"),selEl=$("reportuser");
+ const manual=manualEl?(manualEl.value||"").trim():"",selected=selEl?selEl.value:"";
+ const people=Object.values(S.profiles||{});
+ if(manual){const m=manual.toLowerCase().replace(/^vid\s*#?/,"");
+  return people.find(p=>String(p.id)===manual
+   ||String(p.stage_name||"").toLowerCase()===manual.toLowerCase()
+   ||String(p.vid||"").replace(/^VID #/,"")===m
+   ||vidOf(p).replace(/^VID #/,"")===m)||null}
+ return people.find(p=>String(p.id)===String(selected))||null}
+function openReport(targetId){
+ if(!S.profile){toast("Sign in first");return}
+ S.reportProof=[];
+ const people=sanctionCandidates();
+ showModal("<h2>Report abuse</h2>"
+ +'<p class="note">Private to <b>Highest Official only</b>. The reported user, public and staff '
+ +'cannot see your report or screenshot proof. You do not need to follow each other.</p>'
+ +'<label>Reported user (stage name · VID)</label><select id="reportuser" required>'
+ +'<option value=""'+(targetId?"":" selected")+'>Select a user</option>'
+ +people.map(p=>'<option value="'+esc(p.id)+'"'
+   +(String(p.id)===String(targetId||"")?" selected":"")+'>'
+   +esc(p.stage_name||"Singer")+" · "+esc(vidOf(p))+"</option>").join("")+"</select>"
+ +'<label>Or type exact stage name / VID</label>'
+ +'<input id="reportmanual" type="text" placeholder="Stage name or VID #">'
+ +'<label>Reason / category</label><select id="reportcategory">'
+ +'<option value="abuse">Abuse</option><option value="harassment" selected>Harassment</option>'
+ +'<option value="bullying">Bullying</option><option value="other">Other</option></select>'
+ +'<label>Written details</label><textarea id="reportdetails" rows="4" '
+ +'placeholder="What happened? Include room, date/time and exact words if you can."></textarea>'
+ +'<label>Screenshot proof (required)</label>'
+ +'<input id="reportfiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>'
+ +'<p class="note">Limits: 1–'+REPORT_LIMITS.maxFiles+' screenshots, each original up to 8 MB. '
+ +'Images are compressed on your phone to at most 1600 px and about 700 KB each before sending.</p>'
+ +'<div id="reportproofpreview"></div>'
+ +'<p class="note">Anti-spam limit: '+REPORT_LIMITS.perHour+' reports per hour, '
+ +REPORT_LIMITS.perDay+' per day; exact duplicate pending reports are blocked.</p>'
+ +'<button class="dangerbtn" id="reportsubmit" data-act="submitReport">Send privately to Highest Official</button>'
+ +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>');
+ const f=$("reportfiles");if(f)f.addEventListener("change",()=>addReportProof(f.files))}
+function paintReportProofPreview(){const el=$("reportproofpreview");if(!el)return;
+ el.innerHTML=S.reportProof.length?'<div class="reportproofgrid">'
+  +S.reportProof.map((p,i)=>'<span><img src="'+p.data_url+'" alt="Proof '+(i+1)+'" '
+   +'style="width:76px;height:76px;object-fit:cover;border-radius:12px">'
+   +'<br><small>'+Math.round(p.size/1024)+' KB · '+p.width+'×'+p.height+'</small></span>').join("")
+  +"</div>":""}
+async function compressReportImage(file){
+ if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type||""))
+  throw new Error("Proof must be a PNG, JPG, WebP or GIF screenshot.");
+ if(file.size>REPORT_LIMITS.maxOriginalBytes)
+  throw new Error("Each screenshot must be 8 MB or smaller.");
+ let bmp=null,url=null;
+ try{
+  if(window.createImageBitmap)bmp=await createImageBitmap(file);
+  else{url=URL.createObjectURL(file);bmp=await new Promise((res,rej)=>{
+   const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=url})}
+  let scale=Math.min(1,REPORT_LIMITS.maxDimension/Math.max(bmp.width,bmp.height));
+  let data="",w=0,h=0;
+  for(let attempt=0;attempt<8;attempt++){
+   w=Math.max(1,Math.round(bmp.width*scale));h=Math.max(1,Math.round(bmp.height*scale));
+   const c=document.createElement("canvas");c.width=w;c.height=h;
+   const ctx=c.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
+   ctx.drawImage(bmp,0,0,w,h);
+   data=c.toDataURL("image/jpeg",Math.max(.45,.82-attempt*.06));
+   const bytes=Math.round((data.length-data.indexOf(",")-1)*3/4);
+   if(bytes<=REPORT_LIMITS.maxCompressedBytes||Math.max(w,h)<=640)break;
+   scale*=.78}
+  const size=Math.round((data.length-data.indexOf(",")-1)*3/4);
+  return{name:file.name||"screenshot.jpg",type:"image/jpeg",data_url:data,size,width:w,height:h,
+   original_size:file.size};
+ }finally{if(url)URL.revokeObjectURL(url);if(bmp&&bmp.close)bmp.close()}}
+async function addReportProof(files){
+ const list=[...(files||[])];
+ if(!list.length)return;
+ if(S.reportProof.length+list.length>REPORT_LIMITS.maxFiles){
+  toast("Maximum "+REPORT_LIMITS.maxFiles+" screenshots per report");return}
+ try{for(const f of list)S.reportProof.push(await compressReportImage(f));
+  paintReportProofPreview();toast("Screenshot proof ready ✓")}
+ catch(e){toast(e.message||"Could not read that screenshot")}}
+function dataUrlBlob(data){const parts=data.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
+ const bin=atob(parts[1]),arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
+async function persistReport(report){
+ let server=false,error="",paths=[];
+ if(S.sb&&S.sb.storage){try{
+  const bucket=S.sb.storage.from("report-proof");
+  for(let i=0;i<report.proof.length;i++){
+   const path=String(report.reporter_id)+"/"+report.id+"/"+(i+1)+".jpg";
+   const up=await bucket.upload(path,dataUrlBlob(report.proof[i].data_url),
+    {contentType:"image/jpeg",upsert:false});
+   if(up&&up.error)throw up.error;paths.push(path)}
+  report.proof_paths=paths;
+  report.proof=report.proof.map((p,i)=>Object.assign({},p,{path:paths[i]}));
+  let r=null;
+  if(S.sb.rpc)r=await S.sb.rpc("submit_report",{p_report_id:report.id,
+   p_reported_id:report.reported_id,p_reported_stage_name:report.reported_stage_name,
+   p_reported_vid:report.reported_vid,p_category:report.category,
+   p_details:report.details,p_proof_paths:paths,p_proof_ref:report.proof_ref});
+  if(!r||r.error){
+   const ins=await S.sb.from("reports").insert({id:report.id,reporter_id:report.reporter_id,
+    reporter_stage_name:report.reporter_stage_name,reporter_vid:report.reporter_vid,
+    reported_id:report.reported_id,reported_stage_name:report.reported_stage_name,
+    reported_vid:report.reported_vid,category:report.category,details:report.details,
+    proof_paths:paths,proof_ref:report.proof_ref,status:"pending"});
+   if(ins&&!ins.error)server=true;else error=((r&&r.error&&r.error.message)||"")
+    +((ins&&ins.error&&ins.error.message)?" "+ins.error.message:"");
+  }else server=true;
+  if(!server&&paths.length)try{await bucket.remove(paths)}catch(e){}
+ }catch(e){error=e.message||String(e);
+  if(paths.length&&S.sb.storage)try{await S.sb.storage.from("report-proof").remove(paths)}catch(_){}}}
+ report.server_saved=server;report.server_error=server?null:error;
+ const all=localReports().filter(x=>String(x.id)!==String(report.id));
+ all.unshift(report);saveLocalReports(all);
+ if(isHighest(S.profile))S.reports=[report].concat((S.reports||[])
+  .filter(x=>String(x.id)!==String(report.id)));
+ S.reportServer=S.reportServer||server;return server}
+async function submitReport(){
+ if(!S.profile)return;
+ const target=resolveReportTarget(),category=$("reportcategory").value,
+  details=($("reportdetails").value||"").trim();
+ if(!target){toast("Choose the reported user by stage name or VID");return}
+ if(String(target.id)===String(S.profile.id)){toast("You cannot report yourself");return}
+ if(isHighest(target)){toast("Highest Official receives reports — choose another user");return}
+ if(details.length<10){toast("Write what happened (at least 10 characters)");return}
+ if(!S.reportProof.length){toast("Add at least one screenshot proof");return}
+ if(S.reportProof.length>REPORT_LIMITS.maxFiles){toast("Maximum 3 screenshots");return}
+ const rate=reportRateCheck(S.profile.id,target.id,category,details);
+ if(!rate.ok){toast(rate.why);return}
+ const btn=$("reportsubmit");if(btn){btn.disabled=true;btn.textContent="Sending privately…"}
+ const now=new Date();
+ const report=normalizeReport({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"report-"+Date.now(),
+  reporter_id:String(S.profile.id),reporter_stage_name:S.profile.stage_name||"Singer",
+  reporter_vid:vidOf(S.profile),reported_id:String(target.id),
+  reported_stage_name:target.stage_name||"Singer",reported_vid:vidOf(target),
+  category,details,proof:S.reportProof.slice(),status:"pending",
+  created_at:now.toISOString()});
+ report.proof_ref="report-proof/"+report.id;
+ const server=await persistReport(report);
+ const rows=lsGet(reportRateKey,[]).filter(x=>Date.now()-x.at<86400000);
+ rows.push({reporter_id:String(S.profile.id),target_id:String(target.id),category,
+  hash:rate.hash,at:Date.now()});lsSet(reportRateKey,rows);
+ S.reportProof=[];
+ showModal("<h2>Report sent privately</h2>"
+ +'<p class="note">Highest Official only can review this report and screenshot proof. '
+ +'The reported user was not notified by this report.</p>'
+ +'<div class="noticebox">Reference: '+esc(String(report.id).slice(0,8))
+ +"\nCategory: "+esc(category)+"\nReported: "+esc(report.reported_stage_name)
+ +" · "+esc(report.reported_vid)+"</div>"
+ +'<p class="note">'+(server?"Saved on the server in the private Official queue."
+   :"Server setup pending: saved for the private Official queue on this device until the reports SQL/storage setup is run. It was not sent to the reported user or made public.")
+ +'</p><button class="btn" data-act="closeModal">Done</button>')}
+function reportStatusLabel(x){return{pending:"Pending review",dismissed:"Dismissed / no action",
+ warning:"Warning sent",suspended:"Suspension applied",banned:"Permanent ban applied"}[x.status]||x.status}
+function reportQueueHTML(){
+ if(!isHighest(S.profile))return"";
+ const rows=(S.reports||[]).slice().sort((a,b)=>
+  (a.status==="pending"?0:1)-(b.status==="pending"?0:1)
+  ||Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,30);
+ return '<div class="card"><h3>Report review queue</h3>'
+ +'<p class="note">Private to Highest Official only — reporter, notes and screenshot proof are '
+ +'never shown to the reported user, public or staff.</p>'
+ +'<p class="note">'+(S.reportServer?"Server reports table connected."
+   :"Server setup pending: until SUPABASE-SETUP-REPORTS.sql is run, reports saved on this device show here; reports from other phones cannot reach this queue yet.")
+ +"</p>"
+ +(rows.length?rows.map(x=>'<div class="reportcard"><b>'+esc(x.category)+'</b> · '
+   +esc(reportStatusLabel(x))+'<br><span class="mut">Reporter: '
+   +esc(x.reporter_stage_name)+" "+esc(x.reporter_vid||"")+"<br>Reported: "
+   +esc(x.reported_stage_name)+" "+esc(x.reported_vid||"")+"<br>"
+   +esc(new Date(x.created_at).toLocaleString())+"</span>"
+   +'<p class="note" style="white-space:pre-wrap">'+esc(x.details)+"</p>"
+   +(x.proof&&x.proof.length?'<div class="reportproofgrid">'
+     +x.proof.map((p,i)=>'<button data-act="viewProof" data-arg="'+esc(x.id)+":"+i
+       +'" aria-label="View screenshot proof '+(i+1)+'"><img src="'
+       +esc(p.data_url||"")+'" alt="Screenshot proof '+(i+1)+'"></button>').join("")+"</div>"
+     :'<p class="note">Proof reference: '+esc(x.proof_ref||"")+"</p>")
+   +(x.decision?'<p class="note">Decision: '+esc(x.decision)
+     +(x.moderation_log_id?" · moderation log "+esc(String(x.moderation_log_id).slice(0,8)):"")
+     +(x.server_saved?" · server saved":" · this device / setup pending")+"</p>":"")
+   +(x.status==="pending"
+     ?'<div class="sanctiongrid" style="margin-top:10px"><label>Severity<select id="reportseverity-'+esc(x.id)+'">'
+      +'<option value="low">Low</option><option value="medium" selected>Medium</option>'
+      +'<option value="high">High</option><option value="severe">Severe</option></select></label>'
+      +'<label>Suspension<select id="reportduration-'+esc(x.id)+'">'
+      +'<option value="1">1 day</option><option value="7">7 days</option>'
+      +'<option value="30" selected>1 month</option></select></label></div>'
+      +'<div class="reportactions">'
+      +'<button class="pill" data-act="reportDecision" data-arg="'+esc(x.id)+':dismiss">Dismiss / No action</button>'
+      +'<button class="pill" data-act="reportDecision" data-arg="'+esc(x.id)+':warning">Warning</button>'
+      +'<button class="dangerbtn" data-act="reportDecision" data-arg="'+esc(x.id)+':suspend">Temporary suspension</button>'
+      +'<button class="dangerbtn" data-act="reportDecision" data-arg="'+esc(x.id)+':ban">Permanent ban</button>'
+      +"</div>":"")
+   +"</div>").join("")
+  :'<p class="note">No reports waiting.</p>')
+ +"</div>"}
+async function viewProof(arg){
+ if(!isHighest(S.profile))return;
+ const parts=String(arg).split(":"),id=parts.slice(0,-1).join(":"),idx=+parts[parts.length-1];
+ const report=(S.reports||[]).concat(localReports()).find(x=>String(x.id)===String(id));
+ if(!report||!report.proof||!report.proof[idx])return;
+ const proof=report.proof[idx];S.proofZoom=1;S.proofReportId=id;
+ showModal("<h2>Screenshot proof</h2>"
+ +'<p class="note">'+esc(report.reported_stage_name)+" · "+esc(report.category)
+ +" · proof "+(idx+1)+" of "+report.proof.length+" — private to Highest Official.</p>"
+ +'<div class="zoomrow"><button class="pill" data-act="zoomProof" data-arg="-">− Zoom out</button>'
+ +'<button class="pill" data-act="zoomProof" data-arg="reset">Fit</button>'
+ +'<button class="pill" data-act="zoomProof" data-arg="+">＋ Zoom in</button></div>'
+ +'<div class="proofviewer" id="proofviewer"><img id="proofimg" src="'
+ +esc(proof.data_url||"")+'" alt="Full-size screenshot proof" style="width:100%"></div>'
+ +'<p class="note">Pinch or use zoom buttons; scroll to inspect every part at full size.</p>'
+ +'<button class="btn" data-act="closeModal">Back to review queue</button>');
+ if(!proof.data_url&&proof.path&&S.sb&&S.sb.storage){try{
+  const r=await S.sb.storage.from("report-proof").createSignedUrl(proof.path,600);
+  const url=r&&r.data&&(r.data.signedUrl||r.data.signedURL);
+  if(url&&$("proofimg"))$("proofimg").src=url;
+  else if($("proofviewer"))$("proofviewer").innerHTML=
+   '<p class="note" style="padding:14px">Proof is stored privately; signed preview is setup pending.</p>';
+ }catch(e){}}}
+function zoomProof(a){
+ if(a==="reset")S.proofZoom=1;
+ else S.proofZoom=Math.max(.5,Math.min(4,S.proofZoom+(a==="+"?.5:-.5)));
+ const img=$("proofimg");if(img)img.style.width=(S.proofZoom*100)+"%"}
+function reportDecision(arg){
+ if(!isHighest(S.profile))return;
+ const parts=String(arg).split(":"),action=parts.pop(),id=parts.join(":");
+ const report=(S.reports||[]).concat(localReports()).find(x=>String(x.id)===String(id));
+ if(!report||report.status!=="pending")return;
+ const sevEl=$("reportseverity-"+id),durEl=$("reportduration-"+id);
+ const severity=sevEl?sevEl.value:"medium",duration=durEl?durEl.value:"30";
+ const labels={dismiss:"Dismiss / No action",warning:"Warning",
+  suspend:"Temporary suspension",ban:"Permanent account ban"};
+ S.pendingReportDecision={report,action,severity,duration};
+ showModal("<h2>Confirm report decision</h2>"
+ +'<div class="noticebox"><b>'+esc(labels[action])+"</b>\nReported: "
+ +esc(report.reported_stage_name)+" · "+esc(report.reported_vid)
+ +"\nReporter: "+esc(report.reporter_stage_name)+" · "+esc(report.reporter_vid||"")
+ +"\nCategory: "+esc(report.category)+"\nSeverity: "+esc(severity)
+ +(action==="suspend"?"\nDuration: "+(duration==="30"?"1 month":duration+" days"):"")
+ +(action==="ban"?"\nDuration: Permanent":"")
+ +"\nProof: "+(report.proof?report.proof.length:0)+" screenshot(s), private</div>"
+ +'<label>Decision reason / write-up</label><textarea id="reportdecisionreason" rows="3">'
+ +esc("Report reviewed: "+report.category+" — "+report.details)+"</textarea>"
+ +'<p class="note">'+(action==="dismiss"
+   ?"No notice is sent to the reported user."
+   :action==="warning"?"An Official warning notice will be sent. No suspension."
+   :"Seats are cleared, login/presence are blocked while active, the moderation log is linked to this report and proof, and an Official violation notice is sent.")
+ +'</p><button class="dangerbtn" data-act="confirmReportDecision">Confirm decision</button>'
+ +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+async function persistReportDecision(report,decision,logId,notice){
+ let server=false,error="";
+ if(S.sb){try{
+  if(S.sb.rpc){const r=await S.sb.rpc("decide_report",{p_report_id:report.id,
+   p_decision:decision,p_moderation_log_id:logId||null,p_notice:notice||null});
+   if(r&&!r.error)server=true;else error=(r&&r.error&&r.error.message)||""}
+  if(!server){const r=await S.sb.from("reports").update({status:report.status,
+    decision,moderation_log_id:logId||null,decided_by:String(S.profile.id),
+    decided_at:report.decided_at}).eq("id",report.id);
+   if(r&&!r.error)server=true;else error=error||((r&&r.error&&r.error.message)||"")}
+ }catch(e){error=e.message||String(e)}}
+ report.server_saved=server;report.server_error=server?null:error;return server}
+function saveReportLocal(report){
+ const all=localReports().filter(x=>String(x.id)!==String(report.id));
+ all.unshift(report);saveLocalReports(all);
+ S.reports=[report].concat((S.reports||[]).filter(x=>String(x.id)!==String(report.id)))}
+async function finalizeReportDecision(pending,sanction){
+ const report=normalizeReport(pending.report);
+ report.status=pending.action==="ban"?"banned":"suspended";
+ report.decision=pending.action==="ban"?"Permanent account ban"
+  :"Temporary suspension — "+sanctionDurationLabel(sanction);
+ report.moderation_log_id=sanction.id;report.decided_by=String(S.profile.id);
+ report.decided_at=new Date().toISOString();
+ await persistReportDecision(report,report.decision,sanction.id,sanction.notice);
+ saveReportLocal(report);return report}
+async function confirmReportDecision(){
+ if(!isHighest(S.profile)||!S.pendingReportDecision)return;
+ const pending=S.pendingReportDecision,report=normalizeReport(pending.report);
+ const reason=(($("reportdecisionreason")||{}).value||"").trim()
+  ||("Report reviewed: "+report.category);
+ if(pending.action==="dismiss"||pending.action==="warning"){
+  S.pendingReportDecision=null;
+  report.status=pending.action==="dismiss"?"dismissed":"warning";
+  report.decision=pending.action==="dismiss"?"Dismissed / no action":"Warning";
+  report.decided_by=String(S.profile.id);report.decided_at=new Date().toISOString();
+  let notice=null,logId=null;
+  if(pending.action==="warning"){
+   const x={target_id:report.reported_id,target_stage_name:report.reported_stage_name,
+    target_vid:report.reported_vid,severity:pending.severity,reason};
+   notice=warningNoticeText(x);
+   const log={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"warning-"+Date.now(),
+    target_id:report.reported_id,target_stage_name:report.reported_stage_name,
+    target_vid:report.reported_vid,actor_id:String(S.profile.id),issued_by:"Official",
+    action_type:"warning",severity:pending.severity,reason,scope:"account",
+    permanent:false,status:"warning",report_id:report.id,proof_ref:report.proof_ref,
+    notice,created_at:new Date().toISOString()};
+   logId=log.id;report.moderation_log_id=logId;
+   const all=localSanctions().filter(a=>String(a.id)!==String(log.id));
+   all.unshift(log);saveLocalSanctions(all);
+   S.sanctions=[log].concat((S.sanctions||[]).filter(a=>String(a.id)!==String(log.id)));
+   if(S.sb)try{await S.sb.from("moderation_logs").insert({
+    id:log.id,actor_id:log.actor_id,target_id:log.target_id,
+    target_stage_name:log.target_stage_name,target_vid:log.target_vid,
+    action_type:"warning",severity:log.severity,reason,scope:"account",
+    permanent:false,status:"active",notice,report_id:report.id,
+    proof_ref:report.proof_ref})}catch(e){}
+   await sendOfficialNotice(report.reported_id,notice)}
+  const server=await persistReportDecision(report,report.decision,logId,notice);
+  saveReportLocal(report);renderOfficial();
+  showModal("<h2>"+(pending.action==="warning"?"Official warning sent":"Report dismissed")+"</h2>"
+   +'<p class="note">'+(server?"Saved on the server."
+     :"Saved on this device — server setup pending until SUPABASE-SETUP-REPORTS.sql is run.")
+   +"</p>"+(notice?'<div class="noticebox">'+esc(notice)+"</div>":"")
+   +'<div style="height:10px"></div><button class="btn" data-act="closeModal">Done</button>');
+  return}
+ const permanent=pending.action==="ban",days=+pending.duration||30;
+ const now=new Date(),ends=permanent?null:new Date(now.getTime()+days*86400000);
+ const x=normalizeSanction({id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"sanction-"+Date.now(),
+  target_id:String(report.reported_id),target_stage_name:report.reported_stage_name,
+  target_vid:report.reported_vid,actor_id:String(S.profile.id),issued_by:"Official",
+  severity:pending.severity,reason,action_type:permanent?"permanent_ban":"suspension",
+  permanent,duration_label:permanent?"Permanent":days===30?"1 month":days===1?"1 day":days+" days",
+  scope:"account",room_id:null,room_title:null,starts_at:now.toISOString(),
+  ends_at:ends?ends.toISOString():null,status:"active",created_at:now.toISOString(),
+  report_id:report.id,proof_ref:report.proof_ref});
+ x.notice=sanctionNoticeText(x);S.pendingSanction=x;
+ await applySanction()}
 function renderOfficial(){
  if(!isHighest(S.profile)){go("me");return}
- const bans=lsGet("vvi_ban_log",[]),team=lsGet("vvi_official_team",[]);
+ const team=lsGet("vvi_official_team",[]);
+ if(!S.sanctionLoaded)loadSanctions().then(()=>{if(S.screen==="official")renderOfficial()});
+ if(!S.reportLoaded&&!S.reportLoading)loadReports().then(()=>{if(S.screen==="official")renderOfficial()});
  $("scr-official").innerHTML=
   '<div class="head"><button class="iconbtn" data-act="go" data-arg="me" aria-label="Back">‹</button>'
  +"<h2>Highest Official</h2></div>"
- +'<p class="note" style="text-align:center">Only you see this page — not even Official staff.</p>'
+ +'<p class="note" style="text-align:center">Only you see this page — not even Official staff. '
+ +'Publicly you are Official; no personal name, address, phone, or payment details are shown.</p>'
  +'<div class="tiles"><div class="tile"><b>∞</b><span>Coins free</span></div>'
  +'<div class="tile"><b>∞</b><span>Gifts &amp; boxes</span></div>'
  +'<div class="tile"><b>∞</b><span>Entrances</span></div></div>'
  +'<div class="card"><div class="row"><span class="grow"><b>Ghost Mode</b><br>'
- +'<span class="mut">Enter closed / family-only rooms unseen, sit anywhere incl. HOST</span></span>'
+ +'<span class="mut">ON: enter locked, family-only, or following-only rooms completely unseen. '
+ +'OFF: appear normally and normal entry rules apply. Sit anywhere incl. HOST.</span></span>'
  +'<button class="toggle'+(S.ghost?" on":"")+'" data-act="toggleGhost" aria-label="Ghost mode on or off"></button></div></div>'
  +'<button class="btn" data-act="openRoom" data-arg="official-room">Enter Official Room</button>'
+ +reportQueueHTML()+sanctionFormHTML()+sanctionRecordsHTML()
  +'<div class="card"><b>Official staff</b><p class="note">'
  +(team.length?team.map(t=>esc(t.stage_name)).join(", "):"No administrators yet.")
  +'</p><input id="teamname" type="text" placeholder="Stage name or VID #">'
  +'<button class="btn" data-act="addTeam">Assign administrator</button></div>'
- +'<div class="card"><b>Ban record</b><p class="note">'
- +(bans.length?bans.map(b=>esc(b.stage_name)+" · "+esc(b.room)+" · by "+esc(b.by)
-    +" · "+esc(b.reason)).join("<br>")
-  :"No bans yet. You see who, which room, by whom, and the reason.")+"</p></div>"
- +'<div class="card"><b>Monitor</b><p class="note">Rooms, app info and private messages '
- +"for security — never payment details.</p>"
+ +'<div class="card"><b>Silent security monitoring</b><p class="note">Rooms, app info and private messages '
+ +"for security and rules — never payment details.</p>"
  +'<button class="btn ghost" data-act="go" data-arg="messages">Open Messages</button></div>';
 }
 /* ---------- Store ---------- */
@@ -993,8 +2007,8 @@ function peopleInRoom(){
  const seats=seatMap();
  Object.keys(seats).forEach(i=>add(S.profiles[seats[i]]||{id:seats[i],stage_name:"Singer"},
   +i===0?"HOST":"NO."+i));
- Object.keys(S.presence).forEach(id=>add(
-  S.profiles[id]||{id,stage_name:S.presence[id].stage_name},"Audience"));
+ Object.keys(S.presence).filter(id=>!(S.room&&activeRoomBan(id,S.room.id)))
+  .forEach(id=>add(S.profiles[id]||{id,stage_name:S.presence[id].stage_name},"Audience"));
  if(!(S.ghost&&isHighest(S.profile)))
   add(S.profile,S.mySeat===0?"HOST":S.mySeat!=null?"NO."+S.mySeat:"Audience");
  return out;
@@ -1003,10 +2017,12 @@ function seatMap(){
  /* Seats are DERIVED from fresh presence + my seat. One person, one seat:
     a stale DB row or an old seat can never render a duplicate. */
  const map={},claimed=new Set();
- if(S.mySeat!=null&&S.profile){map[S.mySeat]=String(S.profile.id);
+ if(S.mySeat!=null&&S.profile&&!ghostUnseen()){map[S.mySeat]=String(S.profile.id);
   claimed.add(String(S.profile.id))}
+ if(ghostUnseen()&&S.profile)claimed.add(String(S.profile.id));
  Object.values(S.presence)
-  .filter(p=>p.seat!=null&&String(p.id)!==String(S.profile&&S.profile.id))
+  .filter(p=>p.seat!=null&&String(p.id)!==String(S.profile&&S.profile.id)
+   &&!(S.room&&activeRoomBan(p.id,S.room.id)))
   .sort((a,b)=>(a.at||0)-(b.at||0))
   .forEach(p=>{const id=String(p.id);
    if(claimed.has(id)||map[p.seat])return; /* duplicate / taken -> audience */
@@ -1014,12 +2030,20 @@ function seatMap(){
  return map;
 }
 async function openRoom(id){
+ /* Switching rooms: silence the old room immediately, before any await,
+    so mic/hear-me/peers/backing can never leak into the next room. */
+ if(S.room&&String(S.room.id)!==String(id))teardownRoomAudio();
  const rm=S.rooms.find(r=>String(r.id)===String(id))||OFFICIAL_ROOM;
+ if(S.blockedSanction){showSanctionBlocked(S.blockedSanction);return}
+ await loadRoomBans(rm.id);await loadRoomMutes(rm);
+ const access=canEnterRoom(rm);
+ if(!access.ok){if(access.roomBan)showRoomBanBlocked(access.roomBan,rm);
+  else toast(access.why);return}
  if(!singingEnabled()&&roomModeOf(rm)==="singing"&&!rm.is_official){
   comingSoon();return}
- stopVoice();stopSong(); /* previous room audio never carries over */
+ teardownRoomAudio(); /* previous room audio never carries over */
  if(S.room)leaveRoomLocal();
- S.room=rm;S.mode=roomModeOf(rm);S.mySeat=null;S.presence={};S.queue=[];
+ S.room=rm;S.mode=roomModeOf(rm);S.mySeat=null;S.micOn=false;S.selfMuted=false;S.presence={};S.queue=[];
  S.chat=[];S.seatApps=[];S.closed={};S.leaving=false;S.queueVer=0;
  const hist=lsGet("vvi_room_history",[]).filter(x=>String(x)!==String(rm.id));
  hist.unshift(String(rm.id));lsSet("vvi_room_history",hist.slice(0,30));
@@ -1065,6 +2089,8 @@ function joinRoomChannel(rm){
  ch.on("presence",{event:"leave"},apply);
  ch.on("broadcast",{event:"leave"},e=>{if(!live()||!e.payload)return;
   delete S.presence[String(e.payload.id)];renderRoom();voicePresenceChanged()});
+ ch.on("broadcast",{event:"sanction"},e=>{if(live())onSanctionBroadcast(e.payload)});
+ ch.on("broadcast",{event:"room-mod"},e=>{if(live())onRoomModBroadcast(e.payload)});
  ch.on("broadcast",{event:"chat"},e=>{if(live())onChat(e.payload)});
  ch.on("broadcast",{event:"seat-app"},e=>{if(live())onSeatApp(e.payload)});
  ch.on("broadcast",{event:"seat-decision"},e=>{if(live())onSeatDecision(e.payload)});
@@ -1097,20 +2123,21 @@ function joinRoomChannel(rm){
  },3000);
 }
 function trackRoom(){
- if(S.roomCh&&S.profile&&!(S.ghost&&isHighest(S.profile)))
+ if(S.roomCh&&S.profile&&!ghostUnseen()&&!S.blockedSanction)
   try{S.roomCh.track(myPayload())}catch(e){}
 }
 function broadcast(event,data){
- if(!S.roomCh||(S.ghost&&isHighest(S.profile)&&event!=="voice"))return;
+ if(!S.roomCh||ghostUnseen()||S.blockedSanction)return;
  try{const r=S.roomCh.send({type:"broadcast",event,payload:data});
   if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 function leaveRoomLocal(){
- stopVoice();stopSong();
+ teardownRoomAudio();
  S.roomGen++;clearInterval(S._hb);clearInterval(S._sweep);
  if(S.roomCh){try{S.roomCh.untrack()}catch(e){}
   if(S.sb)try{S.sb.removeChannel(S.roomCh)}catch(e){}S.roomCh=null}
  S.room=null;S.mySeat=null;S.presence={};S.queue=[];S.chat=[];S.seatApps=[];
+ S.roomMuted={};S.mutedByRoom=false;S.pendingRoomBan=null;S.roomModTarget=null;
  const pop=$("giftpop");if(pop)pop.classList.remove("on");S._glow=false;
  $("roomview").classList.remove("on");closePanel();
 }
@@ -1119,7 +2146,7 @@ async function leaveRoom(toHome){
  S.leaving=true;
  try{if(ch&&S.profile)ch.send({type:"broadcast",event:"leave",
   payload:{id:String(S.profile.id),reason:"leave-room",at:Date.now()}})}catch(e){}
- stopVoice();stopSong();
+ teardownRoomAudio();
  leaveRoomLocal();
  go(toHome?"home":"party");
  try{if(S.sb&&room&&S.profile)
@@ -1148,6 +2175,7 @@ function renderRoom(){
       :(S.closed[i]?"🔒 Closed":"Open"))
     +(i===0&&p?' <span class="badge">HOST'+(rm.is_official?" · OFFICIAL":"")+"</span>":"")
     +"</span>"
+    +(p&&(S.roomMuted[String(p.id)]||(S.presence[String(p.id)]||{}).muted)?'<span class="no">🔇 muted</span>':"")
     +(i>0?'<span class="no">NO.'+i+"</span>":"")+"</button>";
   }
   body=html+"</div>";
@@ -1189,6 +2217,10 @@ function renderRoom(){
  +'<button class="iconbtn" data-act="roomMenu" aria-label="Room menu">···</button></div>'
  +'<div class="roomsub">'
  +(rm.is_official?'<span class="pill gold">◆ OFFICIAL</span>':"")
+ +(ghostUnseen()?'<span class="pill gold">◆ Ghost — unseen</span>':"")
+ +(canApproveSeats()&&pendingSeatApps().length
+   ?'<button class="pill seatappbtn" data-act="seatApps">🪑 Seat applications ('+pendingSeatApps().length+') — tap to approve</button>':"")
+ +((S.selfMuted||S.mutedByRoom)&&S.mySeat!=null?'<span class="pill mutedpill">🔇 Muted — chat still works</span>':"")
  +'<span class="pill">'+(S.mode==="singing"?"🎤 Singing":"💬 Chat")+"</span>"
  +'<button class="pill" data-act="toggleFav" data-arg="'+esc(rm.id)+'">'
  +(S.favs.includes(String(rm.id))?"✓ Saved":"＋ Save")+"</button></div>"
@@ -1197,7 +2229,9 @@ function renderRoom(){
  +'<div class="roomdock"><input class="msgin" id="chatin" type="text" '
  +'placeholder="Write a comment…" data-enter="sendChat">'
  +'<button class="dockbtn" data-act="emotes" aria-label="Emotes">☺</button>'
- +'<button class="dockbtn'+(S.micOn?" on":"")+'" id="micbtn" data-act="mic" aria-label="Microphone on or off">🎙</button>'
+ +'<button class="dockbtn'+(S.micOn&&!S.selfMuted&&!S.mutedByRoom?" on":"")+'" id="micbtn" data-act="mic" aria-label="'
+ +((S.selfMuted||S.mutedByRoom)?"Microphone muted — tap to unmute":"Microphone on or off")+'">'
+ +((S.selfMuted||S.mutedByRoom)?"🔇":"🎙")+'</button>'
  +'<button class="dockbtn'+(S.hearMe?" on":"")+'" id="hearbtn" data-act="hear" aria-label="Hear me in headphones">🎧</button>'
  +'<button class="dockbtn gift" data-act="gifts" aria-label="Send a gift">🎁</button></div>';
  renderChat();
@@ -1224,6 +2258,7 @@ function onChat(d){
  S.chat.push(d);if(S.chat.length>80)S.chat.shift();renderChat();
 }
 function sendChat(){
+ if(ghostUnseen()){toast("Ghost Mode is ON — turn it OFF to chat");return}
  const inp=$("chatin"),text=(inp.value||"").trim();
  if(!text||!S.room)return;inp.value="";
  const m={room_id:String(S.room.id),user_id:String(S.profile.id),
@@ -1250,14 +2285,21 @@ function seatTap(i){
 }
 function sitHere(i){
  S.mySeat=i; /* previous seat clears by derivation — never two seats */
+ /* mute/hear-me state carries across the move; peer tracks re-sync */
+ syncPeerTracks();applyHear();
  closePanel();trackRoom();syncSeatDb();renderRoom();voicePresenceChanged();
  toast("You are sitting in "+(i===0?"the HOST seat":"seat NO."+i));
 }
 function leaveSeat(){
- S.mySeat=null;closePanel();trackRoom();syncSeatDb();renderRoom();voicePresenceChanged();
+ S.mySeat=null;
+ /* Audience never transmits: room-mute on leaving the seat. Hear-me
+    monitoring is independent and keeps its own state. */
+ if(S.micOn)S.selfMuted=true;
+ syncPeerTracks();applyHear();
+ closePanel();trackRoom();syncSeatDb();renderRoom();voicePresenceChanged();
 }
 function syncSeatDb(){
- if(!S.sb||!S.room||!S.profile)return;
+ if(!S.sb||!S.room||!S.profile||ghostUnseen())return;
  const roomId=S.room.id,seat=S.mySeat;
  S.sb.from("room_seats").update({user_id:null}).eq("room_id",roomId)
   .eq("user_id",S.profile.id).then(()=>{
@@ -1270,15 +2312,28 @@ function applySeat(i){
  closePanel();
  const app={id:"app-"+Date.now(),uid:String(S.profile.id),
   stage_name:S.profile.stage_name,seat:i,at:Date.now()};
+ S.seatApps=S.seatApps.filter(a=>String(a.uid)!==String(S.profile.id));
  S.seatApps.push(app);broadcast("seat-app",app);
  toast("Seat application sent — waiting for the owner");
 }
 function onSeatApp(d){
  if(!d||S.seatApps.some(a=>a.id===d.id))return;
+ S.seatApps=S.seatApps.filter(a=>String(a.uid)!==String(d.uid));
  S.seatApps.push(d);
- if(isBoss())toast(d.stage_name+" applied for seat "
-  +(d.seat===0?"HOST":"NO."+d.seat)+" — open ··· menu to approve");
+ if(canApproveSeats()){toast(d.stage_name+" applied for seat "
+  +(d.seat===0?"HOST":"NO."+d.seat)+" — tap Seat applications to approve");
+  if(S.room)renderRoom()}
 }
+function seatAppsHTML(){
+ const apps=pendingSeatApps();
+ if(!apps.length)return '<p class="note">No pending seat applications.</p>';
+ return apps.map(a=>'<div class="seatapprow"><span class="grow"><b>'+esc(a.stage_name)
+  +'</b><br><span class="mut">Wants seat '+(a.seat===0?"HOST":"NO."+a.seat)+'</span></span>'
+  +'<button class="chip seatappbtn" data-act="decide" data-arg="'+a.id+':1">Approve ✓</button>'
+  +'<button class="chip" data-act="decide" data-arg="'+a.id+':0">Decline</button></div>').join("")}
+function openSeatApps(){
+ if(!canApproveSeats()){toast("Only the room owner, co-owner, assigned room admin, or Official can approve seats");return}
+ showPanel("🪑 Seat applications ("+pendingSeatApps().length+")",seatAppsHTML(),false,true)}
 function onSeatDecision(d){
  if(!d)return;
  S.seatApps=S.seatApps.filter(a=>a.id!==d.appId);
@@ -1288,33 +2343,42 @@ function onSeatDecision(d){
  }
 }
 function decideApp(appId,approve){
- if(!isBoss()){toast("Only the room owner can approve seats");return}
+ if(!canApproveSeats()){toast("Only the room owner, co-owner, assigned room admin, or Official can approve seats");return}
  const app=S.seatApps.find(a=>a.id===appId);if(!app)return;
- if(approve&&!S.presence[String(app.uid)]){
+ if(approve&&!S.presence[String(app.uid)]&&String(app.uid)!==String(S.profile.id)){
   toast("That person left the room");
-  S.seatApps=S.seatApps.filter(a=>a.id!==appId);closePanel();return}
+  S.seatApps=S.seatApps.filter(a=>a.id!==appId);
+  if(pendingSeatApps().length)openSeatApps();else closePanel();
+  if(S.room)renderRoom();return}
+ if(approve){const occ=seatMap()[app.seat];
+  if(occ&&String(occ)!==String(app.uid)){
+   toast("That seat is now taken — application kept");return}}
  S.seatApps=S.seatApps.filter(a=>a.id!==appId);
  broadcast("seat-decision",{appId,approve,uid:app.uid,seat:app.seat});
- closePanel();renderRoom();
+ /* approving moves the applicant into the seat on their device via
+    seat-decision; locally the highlighted button/count clears at once */
+ if(pendingSeatApps().length)openSeatApps();else closePanel();
+ renderRoom();
+ toast(approve?app.stage_name+" approved for seat "+(app.seat===0?"HOST":"NO."+app.seat)
+  :app.stage_name+" declined");
 }
 function roomMenu(){
- const apps=S.seatApps.filter(a=>String(a.uid)!==String(S.profile.id));
+ const apps=pendingSeatApps();
  showPanel("Room menu",
-  (isBoss()&&apps.length?"<h3>Seat applications</h3>"+apps.map(a=>
-   '<div class="listrow"><span class="grow"><b>'+esc(a.stage_name)
-   +'</b><br><span class="mut">Seat '+(a.seat===0?"HOST":"NO."+a.seat)+"</span></span>"
-   +'<button class="chip" data-act="decide" data-arg="'+a.id+':1">Approve</button>'
-   +'<button class="chip" data-act="decide" data-arg="'+a.id+':0">Decline</button></div>').join(""):"")
+  (canApproveSeats()&&apps.length
+   ?'<button class="btn seatappbtn" data-act="seatApps">🪑 Seat applications ('+apps.length+') — tap to approve</button>'
+    +seatAppsHTML():"")
+  +roomModerationMenuHTML()
   +(singingEnabled()
    ?'<button class="btn" data-act="flipMode">Flip to '
     +(S.mode==="chat"?"🎤 Singing":"💬 Chat")+" mode</button>"
-   :'<button class="btn" data-act="comingSoon">🎤 Singing mode · Coming Soon</button>')
+   :'<button class="btn singingbar" data-act="comingSoon">🎤 Singing mode · Coming Soon</button>')
   +'<div style="height:8px"></div><button class="btn ghost" data-act="people">👥 People in room</button>'
   +(singingEnabled()
    ?'<div style="height:8px"></div><button class="btn ghost" data-act="openRequest">🎵 Request songs</button>'
    :'')
   +(S.mySeat!=null?'<div style="height:8px"></div><button class="btn ghost" data-act="leaveSeat">Leave seat</button>':"")
-  +'<div style="height:8px"></div><button class="btn ghost" data-act="leaveRoom">⏻ Leave room</button>');
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="leaveRoom">⏻ Leave room</button>',false,"menu");
 }
 function flipMode(){
  if(!singingEnabled()){comingSoon();return}
@@ -1331,16 +2395,27 @@ function openPeople(){
  showPanel("People in room · "+people.length,
   people.map(x=>'<button class="listrow" data-act="profile" data-arg="'+esc(x.p.id)+'">'
    +avatarHTML(x.p,42)+'<span class="grow"><b>'+esc(x.p.stage_name)+"</b> "+tagOf(x.p)
-   +'<br><span class="mut">'+vidOf(x.p)+'</span></span><span class="badge">'
+   +'<br><span class="mut">'+vidOf(x.p)+(S.roomMuted[String(x.p.id)]?' · 🔇 muted':'')+'</span></span><span class="badge">'
    +esc(x.where)+"</span></button>").join("")
   ||'<p class="note">No one here yet.</p>');
 }
+const CHAT_EMOJI=["😀","😂","❤️","👏","🎤","🎶","🔥","🌹","😍","🥰","👍","🙏","💃","🕺","🎉","😴"];
 function openEmotes(){
- showPanel("Emotes",'<div class="emotegrid">'+EMOTES.map(e=>
-  '<button data-act="sendEmote" data-arg="'+e[1]+'"><img src="'+ASSETS.emotes[e[1]]
-  +'" alt="">'+e[0]+"</button>").join("")+"</div>");
+ showPanel("Emoji & GIFs",
+  '<div class="emojigrid">'+CHAT_EMOJI.map(e=>
+   '<button data-act="sendEmoji" data-arg="'+e+'" aria-label="Send '+e+'">'+e+"</button>").join("")+"</div>"
+  +'<div class="emotegrid">'+EMOTES.map(e=>
+   '<button data-act="sendEmote" data-arg="'+e[1]+'"><img src="'+ASSETS.emotes[e[1]]
+   +'" alt="">'+e[0]+"</button>").join("")+"</div>",false,true);
 }
+function sendEmoji(e){
+ if(ghostUnseen()){closePanel();toast("Ghost Mode is ON — turn it OFF to send");return}
+ closePanel();
+ const m={room_id:String(S.room.id),user_id:String(S.profile.id),
+  name:S.profile.stage_name,text:e,at:Date.now()};
+ S.chat.push(m);renderChat();broadcast("chat",m)}
 function sendEmote(kind){
+ if(ghostUnseen()){closePanel();toast("Ghost Mode is ON — turn it OFF to send");return}
  closePanel();
  const m={room_id:String(S.room.id),user_id:String(S.profile.id),
   name:S.profile.stage_name,emote:kind,at:Date.now()};
@@ -1391,6 +2466,7 @@ function openGifts(){
   true);
 }
 function sendGift(){
+ if(ghostUnseen()){closePanel();toast("Ghost Mode is ON — turn it OFF to send gifts");return}
  const people=peopleInRoom();
  if(!people.some(x=>String(x.p.id)===String(S.selTo))){
   toast("Choose someone in the room");openGifts();return}
@@ -1551,25 +2627,51 @@ function finishSong(){
 }
 /* ---------- voice: hear each other + hear yourself ---------- */
 let micStream=null,voiceGen=0,talkTimer=null,talkSrc=null;const peers={};
+function roomTransmitting(){return !!(S.room&&S.mySeat!=null&&S.micOn
+ &&!S.selfMuted&&!S.mutedByRoom&&!ghostUnseen())}
+function syncPeerTracks(){
+ /* Muted = peers get no track at all (room hears nobody), while the local
+    capture stays alive only for independent Hear-me monitoring. */
+ Object.keys(peers).forEach(id=>{
+  const peer=peers[id];if(!peer)return;
+  const sender=peer.pc.getSenders().find(x=>x.track&&x.track.kind==="audio")
+   ||peer.pc.getSenders().find(x=>!x.track);
+  if(roomTransmitting()&&micStream){
+   const t=micStream.getAudioTracks()[0];
+   if(sender&&sender.track!==t)sender.replaceTrack(t).catch(()=>{});
+   else if(!sender)try{peer.pc.addTrack(t,micStream)}catch(e){}
+  }else if(sender&&sender.track){
+   sender.replaceTrack(null).catch(()=>{})}});
+ const btn=$("micbtn");
+ if(btn){btn.textContent=(S.selfMuted||S.mutedByRoom)?"🔇":"🎙";
+  btn.classList.toggle("on",roomTransmitting())}}
 async function toggleMic(){
- const gen=voiceGen,roomAtTap=S.room?String(S.room.id):null;
- if(S.micOn){S.micOn=false;
-  if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=false);
-  applyHear();trackRoom();renderRoom();toast("Mic muted");return}
+ if(ghostUnseen()){toast("Ghost Mode is ON — nobody can hear you");return}
+ if(!S.room)return;
+ if(S.mySeat==null){toast("Tap a seat and sit down to use the mic — chat works from the audience");return}
+ if(micStream&&S.micOn){
+  if(S.mutedByRoom){toast("You are muted in this room by the room team — chat still works");return}
+  S.selfMuted=!S.selfMuted;
+  syncPeerTracks();applyHear();trackRoom();renderRoom();
+  toast(S.selfMuted?"Mic muted — the room hears nobody, chat still works"
+   :"Mic on — the room can hear you");
+  return}
+ const gen=voiceGen,roomAtTap=String(S.room.id);
  try{
   if(!micStream||micStream.getAudioTracks().every(t=>t.readyState==="ended")){
    try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
      echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
    catch(e1){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
    if(gen!==voiceGen||!S.room||String(S.room.id)!==roomAtTap){
-    /* left the room while mic was starting: kill it, never carry over */
+    /* left/switched while mic was starting: kill it, never carry over */
     micStream.getTracks().forEach(t=>t.stop());micStream=null;return}
-   Object.keys(peers).forEach(addTracks);
    startTalkMeter();
   }
   micStream.getAudioTracks().forEach(t=>t.enabled=true);
-  S.micOn=true;applyHear();trackRoom();voicePresenceChanged();renderRoom();
-  toast("Mic on — the room can hear you");
+  S.micOn=true;S.selfMuted=false;
+  syncPeerTracks();applyHear();trackRoom();voicePresenceChanged();renderRoom();
+  toast(S.mutedByRoom?"Muted by the room team — Hear me still works in headphones, chat still works"
+   :"Mic on — the room can hear you");
  }catch(e){toast("Microphone blocked — allow mic access in your browser")}
 }
 function toggleHear(){
@@ -1589,14 +2691,15 @@ function applyHear(){
  if(!micStream||!S.room)return;
  const ctx=ensureAudio();
  if(!monitorGain){
-  if(!(S.hearMe&&S.micOn))return; /* no monitor until user taps Hear me here */
+  if(!S.hearMe)return; /* monitor only when Hear me is ON */
   monitorSrc=ctx.createMediaStreamSource(micStream);
   monitorGain=ctx.createGain();monitorGain.gain.value=0;
   monitorComp=ctx.createDynamicsCompressor();
   monitorSrc.connect(monitorGain);monitorGain.connect(monitorComp);
   monitorComp.connect(ctx.destination);
  }
- monitorGain.gain.setTargetAtTime(S.hearMe&&S.micOn?.12:0,ctx.currentTime,.04);
+ /* Independent of self-mute and room-team mute: local headphones only. */
+ monitorGain.gain.setTargetAtTime(S.hearMe?.12:0,ctx.currentTime,.04);
 }
 function startTalkMeter(){
  try{const ctx=ensureAudio(),src=ctx.createMediaStreamSource(micStream),
@@ -1606,13 +2709,13 @@ function startTalkMeter(){
   talkTimer=setInterval(()=>{if(!S.profile||!S.room)return;
    an.getByteTimeDomainData(buf);
    let peak=0;for(let i=0;i<buf.length;i++)peak=Math.max(peak,Math.abs(buf[i]-128));
-   const talking=S.micOn&&peak>14,id=String(S.profile.id);
+   const talking=roomTransmitting()&&peak>14,id=String(S.profile.id);
    if(!!S.talking[id]!==talking){S.talking[id]=talking;if(S.room)renderRoom()}
   },350);
  }catch(e){}
 }
 function voicePresenceChanged(){
- if(!S.profile||!S.room)return;
+ if(!S.profile||!S.room||ghostUnseen()){Object.keys(peers).forEach(closePeer);return}
  Object.keys(peers).forEach(id=>{if(!S.presence[id])closePeer(id)});
  Object.keys(S.presence).forEach(id=>{
   if(id===String(S.profile.id)||peers[id])return;
@@ -1648,7 +2751,7 @@ function makePeer(id){
  return peer;
 }
 function addTracks(id){
- const peer=peers[id];if(!peer||!micStream)return;
+ const peer=peers[id];if(!peer||!micStream||!roomTransmitting())return;
  micStream.getAudioTracks().forEach(t=>{
   const sender=peer.pc.getSenders().find(s=>s.track&&s.track.kind==="audio");
   if(sender&&sender.track!==t)sender.replaceTrack(t).catch(()=>{});
@@ -1664,7 +2767,7 @@ function closePeer(id){
 async function onVoice(d){
  if(!d||!S.profile||!S.room||String(d.from)===String(S.profile.id))return;
  if(d.to&&String(d.to)!==String(S.profile.id))return;
- if(S.ghost&&isHighest(S.profile))return;
+ if(ghostUnseen())return;
  const id=String(d.from);
  try{
   const peer=makePeer(id);if(!peer)return;const pc=peer.pc;
@@ -1689,6 +2792,13 @@ async function onVoice(d){
   }
  }catch(e){console.warn("voice",e)}
 }
+function teardownRoomAudio(){
+ /* Zero voice leak on every exit/switch path: mic capture, Hear-me
+    monitor, peer connections + remote audio, backing/song nodes. */
+ stopVoice();stopSong();
+ document.querySelectorAll("audio").forEach(a=>{
+  try{a.pause()}catch(e){}try{a.srcObject=null}catch(e){}try{a.remove()}catch(e){}});
+}
 function stopVoice(){
  voiceGen++; /* cancels any mic still starting */
  Object.keys(peers).forEach(closePeer);
@@ -1700,7 +2810,7 @@ function stopVoice(){
  if(monitorComp){try{monitorComp.disconnect()}catch(e){}monitorComp=null}
  if(micStream){micStream.getTracks().forEach(t=>{try{t.enabled=false}catch(e){}
   try{t.stop()}catch(e){}});micStream=null}
- S.micOn=false;S.talking={};
+ S.micOn=false;S.selfMuted=false;S.talking={};
  /* hear-me starts fresh: only a tap in the next room turns it on */
  if(S.hearMe){S.hearMe=false;lsSet("vvi_hearme",false)}
  const btn=$("hearbtn");if(btn)btn.classList.remove("on");
@@ -1724,7 +2834,10 @@ function showProfile(id){S.profileOf=String(id);
   +(String(p.id)!==String(S.profile.id)
     ?'<button class="pill gold" data-act="openDM" data-arg="'+esc(p.id)+'">Message</button>'
      +'<button class="pill" data-act="follow" data-arg="'+esc(p.id)+'">'
-     +(following?"Following ✓":"Follow")+"</button>":"")
+     +(following?"Following ✓":"Follow")+"</button>"
+     +(!isHighest(p)?'<button class="pill" data-act="openReport" data-arg="'+esc(p.id)+'">Report</button>':"")
+     +(S.room&&canModerateTarget(S.room,S.profile,p).ok
+       ?'<button class="pill" data-act="roomModeration" data-arg="'+esc(p.id)+'">Room moderation</button>':""):"")
   +'<button class="pill" data-act="closeModal">Close</button></div></div>');
 }
 /* ---------- store actions ---------- */
@@ -1857,11 +2970,34 @@ const ACTIONS={
  toggleHear:()=>toggleHear(),
  toggleBanners:()=>{S.banners=!S.banners;lsSet("vvi_banners",S.banners);
   renderSettings();toast("Banners "+(S.banners?"ON":"OFF"))},
- toggleGhost:()=>{S.ghost=!S.ghost;
-  if(S.room){if(S.ghost&&S.roomCh)S.roomCh.untrack();else trackRoom();renderRoom()}
+ toggleGhost:()=>{if(!isHighest(S.profile))return;S.ghost=!S.ghost;
+  if(S.ghost){teardownRoomAudio();
+   try{if(S.roomCh&&S.profile)S.roomCh.send({type:"broadcast",event:"leave",
+    payload:{id:String(S.profile.id),reason:"ghost",at:Date.now()}})}catch(e){}
+   try{if(S.roomCh)S.roomCh.untrack()}catch(e){}
+   try{if(S.onlineCh)S.onlineCh.send({type:"broadcast",event:"offline",
+    payload:{id:String(S.profile.id),at:Date.now()}})}catch(e){}
+   try{if(S.onlineCh)S.onlineCh.untrack()}catch(e){}
+   delete S.online[String(S.profile.id)];
+  }else{
+   try{if(S.onlineCh)S.onlineCh.track({id:String(S.profile.id),
+    stage_name:S.profile.stage_name,at:Date.now()})}catch(e){}
+   trackRoom();
+  }
+  if(S.room)renderRoom();
   if(S.screen==="settings")renderSettings();
   if(S.screen==="official")renderOfficial();
-  toast("Ghost Mode "+(S.ghost?"ON — you are unseen":"OFF"))},
+  toast("Ghost Mode "+(S.ghost?"ON — completely unseen":"OFF — you appear normally"))},
+ reviewSanction:()=>reviewSanction(),
+ applySanction:()=>applySanction(),
+ viewSanctionNotice:a=>viewSanctionNotice(a),
+ liftSanction:a=>liftSanction(a),
+ openReport:a=>openReport(a),
+ submitReport:()=>submitReport(),
+ viewProof:a=>viewProof(a),
+ zoomProof:a=>zoomProof(a),
+ reportDecision:a=>reportDecision(a),
+ confirmReportDecision:()=>confirmReportDecision(),
  addTeam:()=>{const name=($("teamname").value||"").trim();
   if(!name){toast("Type a stage name or VID #");return}
   const team=lsGet("vvi_official_team",[]);
@@ -1874,9 +3010,16 @@ const ACTIONS={
  applySeat:a=>applySeat(+a),
  decide:a=>{const p=String(a).split(":");decideApp(p[0],p[1]==="1")},
  roomMenu:()=>roomMenu(),
+ roomModeration:a=>openRoomModeration(a),
+ roomMod:a=>roomModAction(a),
+ reviewRoomBan:a=>reviewRoomBan(a),
+ confirmRoomBan:()=>confirmRoomBan(),
+ liftRoomBan:a=>liftRoomBan(a),
  flipMode:()=>flipMode(),
  people:()=>openPeople(),
  emotes:()=>openEmotes(),
+ sendEmoji:a=>sendEmoji(a),
+ seatApps:()=>openSeatApps(),
  sendEmote:a=>sendEmote(a),
  gifts:()=>openGifts(),
  giftSel:a=>{S.selGift=+a;openGifts()},
@@ -1924,7 +3067,7 @@ document.addEventListener("keydown",e=>{
    Signed out -> sign-in first. Nobody stays seated or online while away. */
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
-  stopVoice();stopSong(); /* stepped out: silence first, always */
+  teardownRoomAudio(); /* stepped out: silence first, always */
   if(S.room&&S.profile){
    const room=S.room,ch=S.roomCh;
    try{if(ch)ch.send({type:"broadcast",event:"leave",
@@ -1932,19 +3075,19 @@ document.addEventListener("visibilitychange",()=>{
    try{if(ch)ch.untrack()}catch(e){}
    if(S.sb&&room)S.sb.from("room_seats").update({user_id:null})
     .eq("room_id",room.id).eq("user_id",S.profile.id).then(()=>{},()=>{});
-   stopVoice();stopSong();leaveRoomLocal();
+   teardownRoomAudio();leaveRoomLocal();
   }
   if(S.onlineCh)try{S.onlineCh.untrack()}catch(e){}
  }else{
   if(S.profile){
-   if(S.onlineCh)try{S.onlineCh.track({id:String(S.profile.id),
+   if(S.onlineCh&&!ghostUnseen()&&!S.blockedSanction)try{S.onlineCh.track({id:String(S.profile.id),
     stage_name:S.profile.stage_name,at:Date.now()})}catch(e){}
    go("home");
   }else go("auth");
  }
 });
 window.addEventListener("pagehide",()=>{
- stopVoice();stopSong();
+ teardownRoomAudio();
  try{if(S.roomCh&&S.profile)S.roomCh.send({type:"broadcast",event:"leave",
   payload:{id:String(S.profile.id),reason:"pagehide",at:Date.now()}})}catch(e){}
  try{if(S.roomCh)S.roomCh.untrack()}catch(e){}
@@ -1962,7 +3105,7 @@ window.addEventListener("pagehide",()=>{
  if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
  S.sb.auth.onAuthStateChange((event)=>{
   if(event==="SIGNED_OUT"&&S.profile){
-   stopVoice();stopSong();leaveRoomLocal();S.profile=null;S.user=null;S.online={};go("auth")}
+   teardownRoomAudio();leaveRoomLocal();S.profile=null;S.user=null;S.online={};go("auth")}
  });
  (async()=>{
   try{const s=await S.sb.auth.getSession();
@@ -1972,10 +3115,17 @@ window.addEventListener("pagehide",()=>{
  })();
 })();
 window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
+ canEnterRoom,roomAccessRule,ghostUnseen,loadSanctions,activeSanctionFor,
+ sanctionNoticeText,warningNoticeText,reviewSanction,applySanction,renderOfficial,
+ openReport,submitReport,loadReports,reportRateCheck,compressReportImage,
+ roomRoleOf,isRoomModerator,canModerateTarget,activeRoomBan,loadRoomBans,loadRoomMutes,
+ openRoomModeration,applyRoomModeration,liftRoomBan,onRoomModBroadcast,roomBanNoticeText,
+ viewProof,zoomProof,reportDecision,confirmReportDecision,REPORT_LIMITS,
  singingEnabled,loadFeatureFlags,bootstrapProfile,comingSoon,
  showEntrance,openDM,showProfile,closeModal,renderRoom,signOut,toggleMic,toggleHear,startSong,
- stopVoice,stopSong,
- voiceState:()=>({mic:!!micStream,
+ stopVoice,stopSong,teardownRoomAudio,canApproveSeats,isOfficialStaff,openSeatApps,pendingSeatApps,decideApp,leaveSeat,roomMenu,roomTransmitting,syncPeerTracks,openEmotes,sendEmoji,
+ voiceState:()=>({mic:!!micStream,selfMuted:S.selfMuted,mutedByRoom:S.mutedByRoom,
+  transmitting:roomTransmitting(),monitorGain:monitorGain?monitorGain.gain.value:null,
   micTracks:micStream?micStream.getTracks().map(t=>t.readyState):[],
   micOn:S.micOn,hearMe:S.hearMe,peers:Object.keys(peers),
   monitor:!!monitorGain,monitorSrc:!!monitorSrc,
