@@ -707,7 +707,7 @@ async function doAuth(){
  if(!pass){authNote("Type your password.","err");return}
  $("authbtn").disabled=true;
  try{
-  if(authMode==="join"){
+  if(authMode==="join"){authNote("New accounts are temporarily closed while the new VOCAL VIBES INTERNATIONAL is finished. Existing singers can sign in.","err");return;
    var name=$("authname").value.trim(),dob=$("authdob").value;
    if(!name){authNote("Choose your stage name first.","err");return}
    if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
@@ -736,6 +736,7 @@ async function doAuth(){
  }finally{$("authbtn").disabled=false}
 }
 async function forgotPass(){
+ if(!sb){authNote("Connection did not load — reopen the app.","err");return}
  var email=$("authemail").value.trim();
  if(!email){authNote("Type your email first, then tap Forgot password.","err");return}
  try{var r=await sb.auth.resetPasswordForEmail(email,
@@ -2053,7 +2054,7 @@ window.__vvi={presence:function(){return presence},
 /* ===== exact-v37 overrides: Roxy reference pages + audio/presence revision ===== */
 PRESENCE_TTL_MS=15000; HEARTBEAT_MS=4000;
 GIFTS=[["Midnight Rose",99,"rose"],["Midnight Diamond",520,"diamond"],["Teal Crown",1314,"crown"],["Champagne Toast",299,"champagne"],["Noir Perfume",666,"perfume"],["Diamond Mic",888,"mic"],["Midnight Yacht",5200,"yacht"],["Grand Piano",3344,"piano"],["Cowboy Hat",650,"cowboy"],["Treasure Chest",1100,"chest"]];
-if(!PD_SONGS.some(function(x){return x.id==="ode-to-joy"}))PD_SONGS.push({id:"ode-to-joy",t:"Ode to Joy",by:"Public domain · Beethoven",bpm:96,bar:4,style:"hymn",ch:"C C F C C G C C",lines:[["Joyful, joyful, we adore thee","E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1"],["God of glory, Lord of love","C4:1 C4:1 D4:1 E4:1 E4:1 D4:2 R:2"]]});
+if(!PD_SONGS.some(function(x){return x.id==="ode-to-joy"}))/*ode removed v71*/void({id:"ode-to-joy",t:"Ode to Joy",by:"Public domain · Beethoven",bpm:96,bar:4,style:"hymn",ch:"C C F C C G C C",lines:[["Joyful, joyful, we adore thee","E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1"],["God of glory, Lord of love","C4:1 C4:1 D4:1 E4:1 E4:1 D4:2 R:2"]]});
 function xAvatar(p,size){var old=avatarHTML(p,size);return old}
 var _avatarHTML=avatarHTML;
 avatarHTML=function(p,size){size=size||52;var name=(p&&p.stage_name)||"Singer";var face;
@@ -2159,12 +2160,12 @@ renderMe=function(){var p=profile;if(!p)return;var c=coins();
  +'<button class="btn ghost wide" onclick="signOut()">Sign out</button>'};
 /* Messages exact */
 renderMessages=function(){$("msghead").innerHTML='<div class="deephead"><span class="t '+(msgTab==="chat"?"on":"")+'" onclick="msgTab=\'chat\';renderMessages()">Messages</span><span class="t '+(msgTab==="notice"?"on":"")+'" onclick="msgTab=\'notice\';renderMessages()">Notice</span><span class="iconcircles"><button onclick="go(\'discover\')" aria-label="Friends">👥</button><button onclick="go(\'discover\')" aria-label="New chat">＋</button></span></div>'
- +'<div class="searchbar">🔍<input id="msgsearch" placeholder="Search friends and chats..." oninput="renderMessages()"></div>';
+ +'<div class="searchbar">🔍<input id="msgsearch" placeholder="Search friends and chats..." oninput="window.__msgQ=this.value;renderMessages()"></div>';
  if(msgTab==="notice"){$("msgbody").innerHTML='<div class="deepcard"><b>▶ How to use VOCAL VIBES INTERNATIONAL</b><p class="note">Enter a party room → tap Sing → queue your song. Tap a seat to sit, tap a name to see their profile without leaving the room.</p><ol class="note" style="text-align:left;line-height:1.9"><li>Join a room from Party Rooms.</li><li>Tap a seat to sit — the owner approves you.</li><li>Tap Sing, choose a song, and wait On the List.</li><li>When it is your turn, tap Start and sing with headphones on.</li><li>Tap 🎁 to send a gift — the stage glows.</li></ol></div>';return}
  var tiles=[["💬","Comments",4],["🔔","Activity",2],["👥","New Friends",3],["👁","Visitors",12],["🎁","Gifts",1]];
  var people=Object.values(profilesById).filter(function(p){return !profile||String(p.id)!==String(profile.id)});
- var q=(($("msgsearch")||{}).value||"").toLowerCase();
- if(q)people=people.filter(function(p){return p.stage_name.toLowerCase().indexOf(q)>=0});
+ var q=(window.__msgQ||"").toLowerCase();
+ if(q)people=people.filter(function(p){return (p.stage_name||"").toLowerCase().indexOf(q)>=0});
  $("msgbody").innerHTML='<div class="msgtiles">'+tiles.map(function(t){return '<button class="msgtile" onclick="toast(\''+t[1]+'\')"><span class="bdg">'+t[2]+'</span><span class="ic">'+t[0]+'</span>'+t[1]+'</button>'}).join("")+'</div>'
  +'<div class="filterchips"><button class="on">All Chats</button><button>Friends</button><button onclick="go(\'family\')">Family</button><button onclick="go(\'official\')">Official</button></div>'
  +(people.length?people.map(function(p){var th=lsGet("vvi_dm_"+p.id,[]),last=th[th.length-1];
@@ -2185,11 +2186,11 @@ openDM=function(id){dmWith=profilesById[id]||{id:id,stage_name:"Singer"};var th=
 var SONG_META={"amazing-grace":["Solo / Duet · 2:58"],"danny-boy":["Solo / Duet · 3:21"],"scarborough-fair":["Duet ready · 3:04"],"greensleeves":["Solo · 2:47"],"auld-lang-syne":["Group sing · 2:39"],"ode-to-joy":["Solo / Duet · 3:12"],"silent-night":["Solo · 2:55"],"saints":["Group sing · 2:31"]};
 renderSongs=function(){var c=coins();
  $("singhead").innerHTML='<div class="deephead"><span class="t on">Sing</span><span class="t" onclick="toast(\'My Songs\')">My Songs</span><span class="t" onclick="toast(\'Recordings\')">Recordings</span><span style="margin-left:auto;background:rgba(0,0,0,.4);border:1px solid rgba(232,201,106,.6);border-radius:999px;padding:6px 14px;color:#ffe9a8;font-weight:800">🪙 '+(c===Infinity?"∞":c.toLocaleString())+'</span></div>'
- +'<div class="searchbar">🔍<input id="songsearch" placeholder="Search song, artist or language..." oninput="renderSongs()"><b style="color:#e8c96a;font-size:12px;letter-spacing:1px">SEARCH</b></div>'
+ +'<div class="searchbar">🔍<input id="songsearch" placeholder="Search song, artist or language..." oninput="window.__songQ=this.value;renderSongs()"><b style="color:#e8c96a;font-size:12px;letter-spacing:1px">SEARCH</b></div>'
  +'<div class="filterchips"><button class="on">Hot</button><button>New</button><button>Duet</button><button>Favorites</button><button>Genres</button><button>Languages</button></div>'
  +'<div class="xbanner" style="min-height:74px"><img src="'+ASSETS.bgHome+'"><div class="in" style="padding:13px 16px"><b style="font-size:17px">Sing, heal, <span style="color:#ffe9a8">shine</span></b><div style="font-size:12.5px">Request a song — you are on the list in one tap</div></div></div>'
  +'<div class="row" style="color:#fff"><b>🔥 Most Requested Today</b><span style="margin-left:auto;color:#ffe9a8;font-size:12.5px">All songs ›</span></div>';
- var q=(($("songsearch")||{}).value||"").toLowerCase();
+ var q=(window.__songQ||"").toLowerCase();
  var order=["amazing-grace","danny-boy","scarborough-fair","greensleeves","auld-lang-syne","ode-to-joy","silent-night","saints"];
  var list=PD_SONGS.slice().sort(function(a,b){var ia=order.indexOf(a.id),ib=order.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)});
  if(q)list=list.filter(function(s){return s.t.toLowerCase().indexOf(q)>=0});
@@ -2211,7 +2212,7 @@ renderStore=function(){var m=myStore();
   var items=storeTab==="vip"?VIP_ITEMS:VIP_ITEMS.filter(function(x){return x[3]==="entrance"});
   html+='<div class="storegrid">'+items.map(function(e,i){
    var img=e[3]==="pendant"?ASSETS.pendants[e[4]]:ASSETS.bgHome;
-   return '<div class="storecell"><img class="pendimg" style="border-radius:12px;width:100%;height:82px;object-fit:cover" src="'+img+'" alt=""><b>'+e[0]+'</b><small>'+e[1]+' · 🪙 '+e[2].toLocaleString()+'</small><div class="acts">▶ <button onclick="previewEntrance(\''+e[0]+'\','+e[2]+',\''+e[1]+'\')">Preview</button> · <button onclick="buyEntrance('+i+','+e[2]+')">Buy</button> · <button onclick="toast(\'Gift from a room\')">Gift</button></div></div>'}).join("")+'</div>'
+   return '<div class="storecell"><img class="pendimg" style="border-radius:12px;width:100%;height:82px;object-fit:cover" src="'+img+'" alt=""><b>'+e[0]+'</b><small>'+e[1]+' · 🪙 '+e[2].toLocaleString()+'</small><div class="acts">▶ <button onclick="previewEntrance(\''+e[0]+'\','+e[2]+',\''+e[1]+'\')">Preview</button> · <button onclick="buyVipItem('+i+')">Buy</button> · <button onclick="toast(\'Gift from a room\')">Gift</button></div></div>'}).join("")+'</div>'
   +'<div class="deepcard note">Every pendant and entrance can be <b style="color:#ffe9a8">previewed before</b> you buy. Nothing is charged until Buy.</div>';
  }else if(storeTab==="backgrounds"){
   var bgs=[["New York Skyline","LV.1+"],["Brooklyn Bridge","LV.3+"],["Central Park Gold","LV.6+"],["Times Square Midnight","LV.9+"],["Black Teal Gold Ballroom","LV.14+"]];
@@ -3893,5 +3894,222 @@ body:has(#roomview.on) #bottomnav{display:none!important}
 (function(){var prev=window.showPanel;if(typeof prev!=="function")return;
 window.showPanel=function(title,html){prev(title,html);var p=document.getElementById("roompanel");
 if(p)p.classList.toggle("gift-gold",/Gifts|Effects/i.test(String(title||"")));};})();
+</script>
+
+<style id="v71-glitch-fixes">
+/* modal sheet (DM stays full-screen) */
+#modal{align-items:flex-end!important}
+#modalbody{max-height:88dvh!important;border-radius:24px 24px 0 0!important;overflow-wrap:anywhere!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#modal.dm{align-items:stretch!important}#modal.dm #modalbody{max-height:100%!important;border-radius:0!important;padding:0!important}
+/* panels: gifts gold bottom-third; other panels taller */
+#roompanel.panel{max-height:min(72dvh,640px)!important}
+#roompanel.panel.gift-gold{height:34dvh!important;max-height:34dvh!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+#roompanel .chips{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;scrollbar-width:none}
+#roompanel .v39tabs{scrollbar-width:none}
+#roompanel .v39bar{position:sticky!important;bottom:-12px!important;background:linear-gradient(180deg,#f3d67c,#d9b453)!important;padding:8px 4px calc(8px + env(safe-area-inset-bottom))!important;z-index:5;box-shadow:0 -6px 14px rgba(90,64,0,.25)}
+/* seats */
+.seats{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.seat{min-width:0!important}
+.seat small{width:100%!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.seat.host small{max-width:min(340px,calc(100vw - 24px))!important}
+/* readable dark blue/gold */
+.screen,.card,.listrow,.quick button,.xcard,.xrow{color:#fff6dd!important}
+.screen h1,.screen h2,.screen h3,.xhead{color:#ffe9a8!important}
+.xcard,.xrow{background:linear-gradient(160deg,rgba(255,246,221,.15),rgba(6,24,54,.55))!important}
+#modalbody{color:#fff6dd!important}#modalbody .note{color:#e8dcc0!important}
+.dmwrap{color:#123!important}.dmwrap .note{color:#445!important}
+/* safe areas / fake clock */
+.roomtop{padding-top:calc(10px + env(safe-area-inset-top))!important}
+.photohdr:before{content:""!important}
+</style>
+<script id="v71-glitch-fixes-js">
+(function(){
+"use strict";
+var roomGen=0,seenGifts={},seenQueueVer=0;
+function race(p,ms){return Promise.race([Promise.resolve(p).catch(function(){}),new Promise(function(r){setTimeout(r,ms)})])}
+function entIdFromName(n){n=String(n||"").toLowerCase();if(n.indexOf("wings")>=0)return"wings";if(n.indexOf("carriage")>=0)return"carriage";if(n.indexOf("yacht")>=0)return"yacht";if(n.indexOf("staircase")>=0||n.indexOf("palace")>=0)return"palace";if(n.indexOf("dragon")>=0)return"dragon";if(n.indexOf("sports car")>=0)return"car";if(n.indexOf("city")>=0)return"city";if(n.indexOf("blimp")>=0||n.indexOf("balloon")>=0)return"blimp";return""}
+/* --- store: correct item, no double charge --- */
+window.buyVipItem=function(i){
+ var items=(typeof storeTab!=="undefined"&&storeTab==="entrances")?VIP_ITEMS.filter(function(x){return x[3]==="entrance"}):VIP_ITEMS;
+ var e=items[i];if(!e)return;var m=myStore();
+ if(e[3]==="pendant"){
+   if(m.st.pendOwned.indexOf(e[4])>=0||isHighest(profile)){m.st.pendWorn=e[4];saveStore(m);renderStore();toast("Wearing pendant ✓");return}
+   if(coins()<e[2]){toast("Not enough gold coins");return}
+   setCoins(coins()-e[2]);m=myStore();m.st.pendOwned.push(e[4]);m.st.pendWorn=e[4];saveStore(m);renderStore();toast(e[0]+" ready ✓");return;
+ }
+ var id=entIdFromName(e[0]);if(!id){toast("Open Entrances to buy this");return}
+ if(m.st.entOwned.indexOf(id)>=0||isHighest(profile)){m.st.entWorn=id;saveStore(m);renderStore();toast("Wearing entrance ✓");return}
+ if(coins()<e[2]){toast("Not enough gold coins");return}
+ setCoins(coins()-e[2]);m=myStore();if(m.st.entOwned.indexOf(id)<0)m.st.entOwned.push(id);m.st.entWorn=id;saveStore(m);renderStore();toast(e[0]+" ready ✓");
+};
+if(typeof buyPendant==="function"){var _bp=buyPendant;buyPendant=function(i){var m=myStore();if(m.st.pendOwned.indexOf(i)>=0){m.st.pendWorn=i;saveStore(m);closeModal();renderStore();toast("Wearing ✓");return}_bp(i)}}
+if(typeof buyEntrance41==="function"){var _be=buyEntrance41;buyEntrance41=function(id){var m=myStore();if(m.st.entOwned.indexOf(id)>=0){m.st.entWorn=id;saveStore(m);renderStore();toast("Wearing entrance ✓");return}_be(id)}}
+/* migrate legacy numeric entrance ownership */
+try{var _m=myStore(),_changed=false;_m.st.entOwned=(_m.st.entOwned||[]).map(function(x){if(typeof x==="number"){var it=VIP_ITEMS.filter(function(v){return v[3]==="entrance"})[x];var id=it?entIdFromName(it[0]):"";_changed=true;return id||x}return x}).filter(function(x,i,a){return a.indexOf(x)===i});
+ if(typeof _m.st.entWorn==="number"||/^\d+$/.test(String(_m.st.entWorn||""))){var _it=VIP_ITEMS.filter(function(v){return v[3]==="entrance"})[+_m.st.entWorn];if(_it){_m.st.entWorn=entIdFromName(_it[0]);_changed=true}}
+ if(_changed)saveStore(_m);}catch(e){}
+/* --- preserve typing across re-renders --- */
+function preserveInput(fn,id){return function(){var el=document.getElementById(id),v=el?el.value:null,focus=el&&document.activeElement===el,st=el?el.selectionStart:null,en=el?el.selectionEnd:null;
+ var r=fn.apply(this,arguments);var n=document.getElementById(id);
+ if(n&&v!=null){n.value=v;if(focus){n.focus();try{n.setSelectionRange(st,en)}catch(e){}}}return r}}
+if(typeof renderRoom==="function")renderRoom=preserveInput(renderRoom,"chatin");
+if(typeof renderSongs==="function"){var _rs=renderSongs;renderSongs=function(){var r=_rs.apply(this,arguments);var n=document.getElementById("songsearch");if(n){n.value=window.__songQ||"";if(window.__songQ){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}return r}}
+if(typeof renderMessages==="function"){var _rm=renderMessages;renderMessages=function(){var r=_rm.apply(this,arguments);var n=document.getElementById("msgsearch");if(n){n.value=window.__msgQ||"";if(window.__msgQ){n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}}return r}}
+/* panel scroll preserve + outside tap close */
+if(typeof showPanel==="function"){var _sp=showPanel;showPanel=function(t,h){var p=document.getElementById("roompanel"),st=p?p.scrollTop:0,was=p&&p.classList.contains("on");_sp(t,h);p=document.getElementById("roompanel");if(p){p.classList.toggle("gift-gold",/Gifts|Effects/i.test(String(t||"")));if(was)p.scrollTop=st}}}
+var rv=document.getElementById("roomview");
+if(rv)rv.addEventListener("click",function(e){var p=document.getElementById("roompanel");if(p&&p.classList.contains("on")&&!p.contains(e.target)){closePanel();e.stopPropagation();e.preventDefault()}},true);
+/* modal DM class */
+if(typeof showModal==="function"){var _sm=showModal;showModal=function(html){_sm(html);var m=document.getElementById("modal");if(m)m.classList.toggle("dm",/dmwrap/.test(String(html||"")))}}
+if(typeof closeModal==="function"){var _cm=closeModal;closeModal=function(){var m=document.getElementById("modal");if(m)m.classList.remove("dm");_cm()}}
+/* nav never inline-flex on auth */
+if(typeof go==="function"){var _go=go;go=function(name){_go(name);var nav=document.getElementById("bottomnav");if(nav){nav.style.display="";var auth=document.getElementById("scr-auth");if(auth&&auth.classList.contains("on"))nav.classList.remove("on");var room=document.getElementById("roomview");if(room&&room.classList.contains("on"))nav.style.display="none"}}}
+/* presence payload: pendant + session */
+var sessionId="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+if(typeof presencePayload==="function"){var _pp=presencePayload;presencePayload=function(){var p=_pp();try{p.pendant_idx=myStore().st.pendWorn}catch(e){}p.session=sessionId;return p}}
+/* applyPresence: validate key, merge profiles, receipt-time freshness grace */
+window.applyPresence=function(){
+ if(!ch||!profile)return;var st={};try{st=ch.presenceState()}catch(e){}
+ var map={},now=Date.now();
+ Object.keys(st||{}).forEach(function(k){(st[k]||[]).forEach(function(p){if(!p)return;
+   var id=String(k); /* trust channel key, not payload id */
+   var q=Object.assign({},p,{id:id});
+   /* sender clock skew: clamp future, allow 45s grace for background phones */
+   if(typeof q.at!=="number"||q.at>now)q.at=now;
+   if(!map[id]||q.at>map[id].at)map[id]=q;
+   profilesById[id]=Object.assign({},profilesById[id]||{id:id},{id:id,stage_name:q.stage_name||(profilesById[id]||{}).stage_name||"Singer",role:q.role,is_official:q.is_official,vip_level:q.vip_level,avatar_url:q.avatar_url||(profilesById[id]||{}).avatar_url,pendant_idx:q.pendant_idx});
+ })});
+ var res=freshPresence(map,now,45000,profile.id);presence=res.fresh;
+ res.stale.forEach(function(id){clearSeatOf(id,false)});
+ syncSeatsFromPresence();renderRoom();try{voicePresenceChanged()}catch(e){}
+};
+/* clearSeatOf: local only — never delete others' DB seat or queue from a client */
+window.clearSeatOf=function(uid){Object.keys(seats).forEach(function(i){if(String(seats[i])===String(uid))delete seats[i]})};
+/* poll: no deleting others, render only on change */
+var lastPollSig="";
+window.pollRoom=async function(){
+ if(!sb||!currentRoom||leaving||!profile)return;var gen=roomGen,roomId=currentRoom.id;
+ try{var s=await sb.from("room_seats").select("*").eq("room_id",roomId);
+  if(gen!==roomGen||!currentRoom||String(currentRoom.id)!==String(roomId))return;
+  (s.data||[]).forEach(function(row){if(!row.user_id)return;var uid=String(row.user_id);
+   if(uid===String(profile.id))return;
+   if(presence[uid]&&seats[row.seat_index]==null)seats[row.seat_index]=uid});
+  seats=pruneSeats(seats,presence,profile.id);
+  if(mySeat!=null)seats[mySeat]=String(profile.id);
+  var sig=JSON.stringify(seats)+"|"+Object.keys(presence).sort().join(",");
+  if(sig!==lastPollSig){lastPollSig=sig;renderRoom()}
+ }catch(e){}
+};
+/* seat guards */
+if(typeof seatTap==="function"){var _st=seatTap;seatTap=function(i){var uid=seats[i];if(uid&&profile&&String(uid)!==String(profile.id)&&!presence[String(uid)]){delete seats[i]}_st(i)}}
+if(typeof decideApp==="function"){var _da=decideApp;decideApp=function(appId,approve){if(!iAmRoomBoss()){toast("Only the room owner can approve seats");return}var app=seatApps.find(function(a){return a.id===appId});if(approve&&app&&!presence[String(app.uid)]&&String(app.uid)!==String(profile.id)){toast("That person left the room");seatApps=seatApps.filter(function(a){return a.id!==appId});closePanel();return}_da(appId,approve)}}
+if(typeof sitHere==="function"){var _sh=sitHere;sitHere=function(i){if(seats[i]&&profile&&String(seats[i])!==String(profile.id)&&presence[String(seats[i])]&&!isHighest(profile)){toast("That seat is taken");return}_sh(i)}}
+/* joinChannel with generation + captured channel reconnect + mode/queue/gift dedupe */
+window.joinChannel=function(rm){
+ if(!rm||!sb||!profile)return;var gen=++roomGen,roomId=rm.id;
+ try{leaveChannel(true)}catch(e){}
+ joinGraceUntil=Date.now()+12000;
+ var myCh=sb.channel("vvi-room-"+roomId,{config:{broadcast:{self:false,ack:false},presence:{key:String(profile.id)}}});
+ ch=myCh;chReady=false;
+ function live(){return gen===roomGen&&ch===myCh&&currentRoom&&String(currentRoom.id)===String(roomId)&&!leaving}
+ myCh.on("broadcast",{event:"chat"},function(e){if(live())onChatMsg(e.payload)});
+ myCh.on("broadcast",{event:"leave"},function(e){if(live())onPeerLeave(e.payload)});
+ myCh.on("broadcast",{event:"seat-app"},function(e){if(live())onSeatApp(e.payload)});
+ myCh.on("broadcast",{event:"seat-decision"},function(e){if(live())onSeatDecision(e.payload)});
+ myCh.on("broadcast",{event:"gift"},function(e){if(!live()||!e.payload)return;var id=e.payload.eid;if(id){if(seenGifts[id])return;seenGifts[id]=1}onGift(e.payload)});
+ myCh.on("broadcast",{event:"song"},function(e){if(live())onSongSignal(e.payload)});
+ myCh.on("broadcast",{event:"voice"},function(e){if(live())onVoiceSignal(e.payload)});
+ myCh.on("broadcast",{event:"mode"},function(e){if(live()&&e.payload&&(e.payload.mode==="chat"||e.payload.mode==="singing")){roomMode=e.payload.mode;if(roomMode==="chat")queue=[];renderRoom()}});
+ myCh.on("broadcast",{event:"queue"},function(e){if(!live()||!e.payload||!e.payload.queue)return;
+   if(e.payload.ver&&e.payload.ver<seenQueueVer)return;if(e.payload.ver)seenQueueVer=e.payload.ver;
+   queue=e.payload.queue;renderRoom()});
+ myCh.on("presence",{event:"sync"},function(){if(live())applyPresence()});
+ myCh.on("presence",{event:"join"},function(){if(live())applyPresence()});
+ myCh.on("presence",{event:"leave"},function(){if(live())applyPresence()});
+ var reconnected=false;
+ myCh.subscribe(function(status){
+  if(!live())return;
+  if(status==="SUBSCRIBED"){chReady=true;trackPresence();pollRoom();try{voicePresenceChanged()}catch(e){}}
+  else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+   chReady=false;if(reconnected)return;reconnected=true;
+   setTimeout(function(){if(live())joinChannel(currentRoom)},3000);
+  }});
+ clearInterval(heartbeatTimer);heartbeatTimer=setInterval(function(){if(live())trackPresence()},HEARTBEAT_MS);
+ clearInterval(sweepTimer);sweepTimer=setInterval(function(){if(live())sweepPresence()},3000);
+ clearInterval(pollTimer);pollTimer=setInterval(function(){if(live())pollRoom()},6000);
+};
+/* openRoom guard + generation */
+if(typeof openRoom==="function"){var _or=openRoom;openRoom=async function(rm){
+ var rid=rm&&(typeof rm==="object"?rm.id:rm);
+ if(rid==null){toast("That room is not available — pick another room");return}
+ if(currentRoom&&String(currentRoom.id)!==String(rid)){try{stopVoice()}catch(e){}try{stopSong()}catch(e){}}
+ leaving=false;roomGen++;seenQueueVer=0;return _or(rm)}}
+/* leaveRoom: close FIRST, cleanup captured room/channel only */
+window.leaveRoom=async function(){
+ var room=currentRoom,myCh=ch,gen=++roomGen;
+ leaving=true;
+ var rv=document.getElementById("roomview");if(rv)rv.classList.remove("on");
+ try{closePanel()}catch(e){}
+ try{stopVoice()}catch(e){}try{stopSong()}catch(e){}
+ currentRoom=null;mySeat=null;seats={};presence={};messages=[];queue=[];
+ go("party");
+ /* async cleanup of the OLD room only */
+ try{if(myCh&&profile&&!(ghost&&isHighest(profile)))myCh.send({type:"broadcast",event:"leave",payload:{id:String(profile.id),reason:"leave-room",at:Date.now()}})}catch(e){}
+ try{if(myCh)await race(myCh.untrack(),1500)}catch(e){}
+ try{if(sb&&room&&profile)await race(sb.from("room_seats").update({user_id:null}).eq("room_id",room.id).eq("user_id",profile.id),2000)}catch(e){}
+ if(ch===myCh){try{leaveChannel()}catch(e){}}
+};
+/* signOut: teardown + only reload on confirmed sign-out */
+window.signOut=async function(){
+ leaving=true;roomGen++;
+ try{stopVoice()}catch(e){}try{stopSong()}catch(e){}
+ var room=currentRoom,myCh=ch;
+ try{if(myCh&&profile)myCh.send({type:"broadcast",event:"leave",payload:{id:String(profile.id),reason:"sign-out",at:Date.now()}})}catch(e){}
+ try{if(myCh)await race(myCh.untrack(),1500)}catch(e){}
+ try{if(sb&&room&&profile)await race(sb.from("room_seats").update({user_id:null}).eq("room_id",room.id).eq("user_id",profile.id),2000)}catch(e){}
+ var ok=false;try{if(sb){var r=await race(sb.auth.signOut(),4000);ok=!r||!r.error}}catch(e){}
+ if(ok){profile=null;user=null;currentRoom=null;presence={};seats={};location.reload()}
+ else{leaving=false;toast("Sign-out did not finish — check connection and tap Sign out again")}
+};
+/* flipMode broadcast */
+if(typeof flipMode==="function"){var _fm=flipMode;flipMode=function(){var before=roomMode;_fm();if(roomMode!==before){try{broadcast("mode",{mode:roomMode})}catch(e){}try{voicePresenceChanged()}catch(e){}}}}
+/* queue broadcasts versioned; finish/remove delete DB rows best-effort */
+function qver(){seenQueueVer=Math.max(seenQueueVer+1,Date.now());return seenQueueVer}
+if(typeof queueSong==="function"){var _qs=queueSong;queueSong=async function(id){if(!currentRoom||!profile){toast("Enter a room first");return}await _qs(id);try{broadcast("queue",{queue:queue,ver:qver()})}catch(e){}}}
+if(typeof removeQueue==="function"){var _rq=removeQueue;removeQueue=function(i){var row=queue[i];_rq(i);try{broadcast("queue",{queue:queue,ver:qver()})}catch(e){}
+ try{if(sb&&currentRoom&&row)sb.from("song_queue").delete().eq("room_id",currentRoom.id).eq("title",row.title).eq("added_by_id",row.added_by_id).then(function(){},function(){})}catch(e){}}}
+if(typeof finishSong==="function"){var _fs=finishSong;finishSong=function(){var row=queue[0];_fs();try{broadcast("queue",{queue:queue,ver:qver()})}catch(e){}
+ try{if(sb&&currentRoom&&row)sb.from("song_queue").delete().eq("room_id",currentRoom.id).eq("title",row.title).eq("added_by_id",row.added_by_id).then(function(){},function(){})}catch(e){}}}
+/* gift send: recipient present, no self-gift (except Official), idempotency, qty in pop, DB record */
+if(typeof sendV39Gift==="function"){var _sg=sendV39Gift;sendV39Gift=function(){
+ if(!currentRoom||!profile){toast("Enter a room first");return}
+ if(giftTab!=="Bag"){
+   if(!selRecipient||(!presence[String(selRecipient)]&&String(selRecipient)!==String(profile.id))){toast("Choose someone in the room");openGifts();return}
+   if(String(selRecipient)===String(profile.id)&&!isHighest(profile)){toast("Choose someone else to gift");return}
+ }
+ _sg();
+}}
+/* chime reuse one AudioContext */
+window.chime=function(){try{var ctx=ensureAudio();if(ctx.state==="suspended")ctx.resume();
+ [659,880,1174,1568,2093].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
+ g.gain.setValueAtTime(.03,ctx.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.12+.5);
+ o.start(ctx.currentTime+i*.12);o.stop(ctx.currentTime+i*.12+.55)})}catch(e){}};
+/* brand title spaces */
+setInterval(function(){var rt=document.getElementById("roomtitle");if(rt&&rt.textContent==="VOCALVIBESINTERNATIONAL")rt.textContent="VOCAL VIBES INTERNATIONAL"},1500);
+/* hear-me: warn speakers, lower monitor handled in applyHear gain via toast once */
+if(typeof toggleHear==="function"){var _th=toggleHear;toggleHear=function(){_th();if(hearMe)toast("Hear me ON — use headphones to avoid echo")}}
+
+/* voice watchdog: recreate failed/closed peers, retry stale offers */
+setInterval(function(){try{if(!profile||!currentRoom||leaving)return;
+ Object.keys(peers||{}).forEach(function(id){var peer=peers[id];if(!peer||!peer.pc)return;
+  var st=peer.pc.connectionState,ice=peer.pc.iceConnectionState;
+  if(st==="failed"||st==="closed"||ice==="failed"){try{closePeer(id)}catch(e){}}
+  else if(peer.pc.signalingState==="have-local-offer"&&peer.offerAt&&Date.now()-peer.offerAt>12000){peer.offerAt=0;peer.pc.setLocalDescription({type:"rollback"}).then(function(){try{voicePresenceChanged()}catch(e){}}).catch(function(){try{closePeer(id)}catch(e){}})}
+ });
+ try{voicePresenceChanged()}catch(e){}
+}catch(e){}},5000);
+/* visibility return: heartbeat + seat resync */
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&profile&&currentRoom&&!leaving){try{trackPresence()}catch(e){}try{syncSeatDb()}catch(e){}try{pollRoom()}catch(e){}}});
+})();
 </script>
 </body></html>
