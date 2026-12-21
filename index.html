@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>VOCAL VIBES INTERNATIONAL</title>
 <link rel="icon" type="image/png" sizes="512x512" href="app-icon.png?v=20261221">
 <link rel="shortcut icon" type="image/png" href="app-icon.png?v=20261221">
@@ -26,7 +26,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#e8c96a;--gold2:#c9a24b;--cream:#fff6dd;--ink:#04163d;--panel:rgba(6,24,54,.72)}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100dvh;overscroll-behavior:none;overflow:hidden}
+body{position:fixed;inset:0;width:100%}
+button,.card,.roomcard,.listrow,.storecell,.chip,.pill,[data-act]{touch-action:manipulation}
+input,textarea,select{font-size:16px!important}
+body.modal-open{overflow:hidden;overscroll-behavior:none}
+#modalbody,#panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--cream);
  background:radial-gradient(120% 70% at 50% -10%,#1d4e89 0%,#0a2a52 45%,#020d20 100%) fixed}
 #app{position:relative;max-width:480px;margin:0 auto;height:100dvh;overflow:hidden;
@@ -233,7 +238,7 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 #modal{position:absolute;inset:0;z-index:150;background:rgba(2,10,28,.72);display:none;align-items:flex-end}
 #modal.on{display:flex}
 #modalbody{width:100%;max-height:88dvh;overflow-y:auto;overflow-wrap:anywhere;
- background:linear-gradient(170deg,#123a6d,#061a38);border-top:2px solid var(--gold);
+ background:linear-gradient(170deg,#171106,#061a38 38%,#020d20);border-top:2px solid var(--gold);box-shadow:0 -18px 50px rgba(0,0,0,.65),inset 0 1px 0 #fff3c4;
  border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 #modal.dm{align-items:stretch}#modal.dm #modalbody{max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column}
 .dmhead{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:#171106;text-align:center;
@@ -247,20 +252,35 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 .dmfoot{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
  background:rgba(4,18,42,.95)}
 .dmfoot input{flex:1;min-width:0;margin:0;border-radius:999px}
-/* entrance: slow into centre, hold, fade — sized so seats stay visible */
-#entrance{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;pointer-events:none}
-#entrance.on{display:flex}
-.ewrap{text-align:center;animation:entin 3.6s cubic-bezier(.22,.75,.28,1) both}
-.ewrap .eimg{position:relative;width:min(34vw,132px);margin:0 auto}
-.ewrap .eimg>img.obj{width:100%;display:block;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(255,233,168,.65))}
+/* Entrance stage: decoupled from avatar pendant/frame. Full-viewport,
+   pointer-events none, above seats (60), below sheets (80) and modals (150).
+   Store preview temporarily raises it above its own modal. */
+#entrance{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;pointer-events:none;overflow:visible}
+#entrance.on{display:flex}#entrance.preview{z-index:160}
+.ewrap{position:relative;margin-bottom:76px;text-align:center;width:min(94vw,460px);animation:entsweep 3.9s cubic-bezier(.22,.75,.28,1) both;will-change:transform,opacity}
+.ewrap:before{content:"✦  ◆  ✦";display:block;color:#fff3c4;letter-spacing:18px;text-shadow:0 0 18px #e8c96a,0 0 34px #fff;margin-bottom:4px}
+.ewrap .eimg{position:relative;width:min(76vw,320px);margin:0 auto;overflow:visible}
+.ewrap .eimg>img.obj{width:100%;display:block;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(255,233,168,.75))}
 .ewrap .eimg .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.ewrap .ename{font-family:Georgia,serif;font-size:22px;letter-spacing:5px;text-indent:5px;text-align:center;color:#ffe9a8;
- text-shadow:0 0 18px #c9a24b,0 3px 8px #000;margin-top:10px;text-align:center}
-@keyframes entin{0%{opacity:0;transform:translateY(46px) scale(.55)}
- 30%{opacity:1;transform:translateY(0) scale(.92)}
- 55%{opacity:1;transform:translateY(0) scale(1)}
- 82%{opacity:1;transform:translateY(0) scale(1)}
- 100%{opacity:0;transform:translateY(-10px) scale(1.02)}}
+.ewrap .ename{font-family:Georgia,serif;font-size:clamp(21px,6vw,30px);letter-spacing:5px;text-indent:5px;text-align:center;color:#ffe9a8;text-shadow:0 0 18px #c9a24b,0 3px 8px #000;margin-top:10px}
+@keyframes entsweep{0%{opacity:0;transform:translateX(-108vw) translateY(26px) scale(.74)}
+ 24%{opacity:1;transform:translateX(-34vw) translateY(2px) scale(.96)}
+ 50%{opacity:1;transform:translateX(0) translateY(-6px) scale(1.02)}
+ 76%{opacity:1;transform:translateX(42vw) translateY(-14px) scale(1.04)}
+ 100%{opacity:0;transform:translateX(112vw) translateY(-24px) scale(1.06)}}
+/* Store tabs: all four always fit, Recharge never clipped */
+.chips.storetabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+.chips.storetabs .chip{min-width:0;padding:8px 2px;font-size:12px;text-align:center}
+/* Entrance nameplate: readable, never collides with object/modal text */
+.enameplate{display:inline-block;margin-top:12px;padding:7px 20px 9px;border-radius:999px;
+ background:rgba(2,10,28,.82);border:1px solid rgba(232,201,106,.75);
+ box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,243,196,.35)}
+.enameplate .ename{margin-top:0;line-height:1.15}
+.enameplate .badge{margin-top:5px}
+/* Store preview sweep sits in upper stage, clear of modal heading/buttons */
+#entrance.preview{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
+#entrance.preview .ewrap{margin-bottom:0}
+#entrance.preview .eimg{width:min(56vw,228px)}
 #giftpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:90;text-align:center;
  display:none;pointer-events:none}
 #giftpop.on{display:block}
@@ -298,6 +318,7 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
  font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* store */
 .storegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.storegrid.entgrid{grid-template-columns:repeat(2,1fr)}
 .storecell{background:var(--panel);border:1px solid rgba(232,201,106,.55);border-radius:16px;
  padding:12px 6px 14px;text-align:center;min-height:196px;overflow:visible;
  display:flex;flex-direction:column;align-items:center}
@@ -872,6 +893,7 @@ function store(){const all=lsGet("vvi_store2",{}),k=S.profile?String(S.profile.i
 const saveStore=m=>lsSet("vvi_store2",m.all);
 function coins(){if(isHighest(S.profile))return Infinity;const m=store();
  return m.st.coins!=null?m.st.coins:(+(S.profile&&S.profile.coins)||500)}
+function coinLabel(){return coins()===Infinity?"∞ Official unlimited":coins().toLocaleString()}
 function setCoins(n){const m=store();m.st.coins=n;saveStore(m);
  if(S.sb&&S.profile)S.sb.from("profiles").update({coins:n}).eq("id",S.profile.id).then(()=>{},()=>{})}
 function wornPendant(p){if(!p)return -1;
@@ -929,18 +951,32 @@ function renderNav(){
  +'<button data-act="go" data-arg="messages" data-nav="messages"><span class="ni">💬</span>Messages</button>'
  +'<button data-act="go" data-arg="me" data-nav="me"><span class="ni">⭐</span>Me</button>';
 }
-function showModal(html,dm){const m=$("modal");$("modalbody").innerHTML=html;
+let modalReturn=null;
+function lockScroll(){if(document.body.classList.contains("modal-open"))return;
+ const scr=document.querySelector(".screen.on");
+ modalReturn={screen:S.screen,top:scr?scr.scrollTop:0,winY:window.scrollY||0};
+ document.body.classList.add("modal-open")}
+function unlockScroll(){document.body.classList.remove("modal-open");
+ if(modalReturn){const scr=$("scr-"+modalReturn.screen);
+  if(scr)scr.scrollTop=modalReturn.top;window.scrollTo(0,modalReturn.winY||0);
+  const app=$("app");if(app){app.style.transform="";app.style.marginLeft="auto";app.style.marginRight="auto"}}
+ modalReturn=null}
+function showModal(html,dm){lockScroll();const m=$("modal");$("modalbody").innerHTML=html;
  m.classList.toggle("dm",!!dm);m.classList.add("on")}
-function closeModal(){$("modal").classList.remove("on","dm");S.dmWith=null;S.profileOf=null;S.reportProof=[]}
-function showPanel(title,html,gold,compact){const p=$("panel");
- /* entrance emblem/name/badge never overlap an open sheet */
- const ent=$("entrance");if(ent){clearTimeout(ent._h);ent.classList.remove("on");ent.innerHTML=""}
+function closeModal(){const wasDM=!!S.dmWith,ret=S.dmReturn;
+ $("modal").classList.remove("on","dm");S.dmWith=null;S.profileOf=null;S.reportProof=[];S.dmReturn=null;
+ unlockScroll();
+ if(wasDM&&ret&&ret.screen&&ret.screen!==S.screen)go(ret.screen);
+ else if(wasDM&&S.screen==="messages")renderMessages();
+ if(wasDM){const scr=document.querySelector(".screen.on");if(scr&&ret)scr.scrollTop=ret.top||0}}
+function showPanel(title,html,gold,compact){lockScroll();const p=$("panel");
+ /* entrance stage z75 sits below this sheet z80: no overlap, queue completes */
  p.innerHTML='<div class="panelhead"><b>'+esc(title)+'</b>'
   +'<button class="iconbtn" data-act="closePanel" aria-label="Close">×</button></div>'+html;
  p.classList.toggle("gold",!!gold);p.classList.toggle("compact",compact===true);
  p.classList.toggle("menu",compact==="menu");
  p.classList.add("on")}
-function closePanel(){$("panel").classList.remove("on","gold","compact","menu")}
+function closePanel(){$("panel").classList.remove("on","gold","compact","menu");if(!$("modal").classList.contains("on"))unlockScroll()}
 
 /* ---------- auth ---------- */
 function renderAuth(){
@@ -1182,7 +1218,7 @@ function renderHome(){
  const p=S.profile;if(!p)return;
  $("scr-home").innerHTML=
   '<div class="head"><h2>Home</h2><span class="pill">🪙 '
- +(coins()===Infinity?"∞":coins().toLocaleString())+"</span></div>"
+ +coinLabel()+"</span></div>"
  +'<div style="text-align:center;padding-top:6px"><div style="display:flex;justify-content:center">'
  +avatarHTML(p,72)+'</div><div style="font-weight:900;font-size:18px;text-align:center;margin-top:8px">'
  +esc(String(p.stage_name||"Singer").toUpperCase())+'</div><div style="text-align:center">'
@@ -1256,7 +1292,7 @@ function renderSing(){
   return}
  $("scr-sing").innerHTML=
   '<div class="head"><h2>Sing</h2><span class="pill">🪙 '
- +(coins()===Infinity?"∞":coins().toLocaleString())+"</span></div>"
+ +coinLabel()+"</span></div>"
  +'<p class="note">Pick a song — you join the singing room and go On the List. '
  +"Beautiful orchestral backing, lyrics on screen, hear yourself in headphones.</p>"
  +'<div class="searchbar">🔍<input id="songq" placeholder="Search songs..." value="'
@@ -1301,6 +1337,7 @@ function renderMessages(){
  +'<button class="pill" data-act="friendship">Open</button></div></div>';
 }
 function openDM(id){
+ const scr=document.querySelector(".screen.on");S.dmReturn={screen:S.screen,top:scr?scr.scrollTop:0};
  const p=S.profiles[String(id)]||{id,stage_name:"Singer"};
  S.dmWith=p;
  const th=lsGet("vvi_dm_"+id,[]);
@@ -1354,7 +1391,7 @@ function renderMe(){
  +'<input id="photofile" type="file" accept="image/*" style="display:none"></label></div>'
  +'<div class="tiles">'
  +'<button class="tile" data-act="storeTab" data-arg="recharge"><b>'
- +(coins()===Infinity?"∞":coins().toLocaleString())+"</b><span>Coins · Recharge</span></button>"
+ +coinLabel()+"</b><span>Coins · Recharge</span></button>"
  +'<div class="tile"><b>'+(+(p.diamonds)||0)+' ◆</b><span>Diamonds</span></div>'
  +'<button class="tile" data-act="storeTab" data-arg="gifts"><b>Bag</b><span>Gifts</span></button></div>'
  +(isHighest(p)?'<button class="listrow" data-act="go" data-arg="official">'
@@ -1942,7 +1979,7 @@ function renderOfficial(){
  +"<h2>Highest Official</h2></div>"
  +'<p class="note" style="text-align:center">Only you see this page — not even Official staff. '
  +'Publicly you are Official; no personal name, address, phone, or payment details are shown.</p>'
- +'<div class="tiles"><div class="tile"><b>∞</b><span>Coins free</span></div>'
+ +'<div class="tiles"><div class="tile"><b>∞</b><span>Official unlimited coins</span></div>'
  +'<div class="tile"><b>∞</b><span>Gifts &amp; boxes</span></div>'
  +'<div class="tile"><b>∞</b><span>Entrances</span></div></div>'
  +'<div class="card"><div class="row"><span class="grow"><b>Ghost Mode</b><br>'
@@ -1959,6 +1996,7 @@ function renderOfficial(){
  +"for security and rules — never payment details.</p>"
  +'<button class="btn ghost" data-act="go" data-arg="messages">Open Messages</button></div>';
 }
+
 /* ---------- Store ---------- */
 function renderStore(){
  const m=store();
@@ -1975,15 +2013,19 @@ function renderStore(){
     +'<button data-act="'+(worn?"noop":owned?"wearPendant":"buyPendant")+'" data-arg="'+i+'">'
     +(worn?"Wearing ✓":owned?"Wear":"Buy")+"</button></div></div>"}).join("")+"</div>";
  }else if(S.storeTab==="entrances"){
-  body='<p class="note">Entrances come slowly into the room toward you. Preview before you buy — '
+  body='<p class="note">Entrances sweep across the full screen, then clear. Preview before you buy — '
   +"nothing is charged until Buy.</p>"
-  +'<div class="storegrid">'+ENTRANCES.map(e=>{
+  +'<div class="storegrid entgrid">'+ENTRANCES.map(e=>{
    const owned=m.st.entOwned.includes(e[0])||isHighest(S.profile),worn=m.st.entWorn===e[0];
-   return '<div class="storecell"><img class="entimg" src="'+ASSETS.ent[e[0]]+'" alt="">'
-    +"<b>"+e[1]+"</b><small>"+e[3]+" · 🪙 "+e[2].toLocaleString()+'</small><div class="acts">'
+   const thumb='<img class="entimg" src="'+ASSETS.ent[e[0]]+'" alt="">';
+   const price=e[3]+" · 🪙 "+e[2].toLocaleString();
+   const act=worn?"noop":owned?"wearEntrance":"buyEntrance";
+   const label=worn?"Wearing ✓":owned?"Wear":"Buy";
+   return '<div class="storecell">'+thumb
+    +"<b>"+e[1]+"</b><small>"+price+'</small><div class="acts">'
     +'<button data-act="previewEntrance" data-arg="'+e[0]+'">Preview</button>'
-    +'<button data-act="'+(worn?"noop":owned?"wearEntrance":"buyEntrance")+'" data-arg="'+e[0]+'">'
-    +(worn?"Wearing ✓":owned?"Wear":"Buy")+"</button></div></div>"}).join("")+"</div>";
+    +'<button data-act="'+act+'" data-arg="'+e[0]+'">'
+    +label+"</button></div></div>"}).join("")+"</div>";
  }else if(S.storeTab==="gifts"){
   body='<p class="note">Send gifts inside a room — tap 🎁 in the room dock.</p>'
   +'<div class="storegrid">'+GIFTS.map(g=>'<div class="storecell">'
@@ -2004,8 +2046,8 @@ function renderStore(){
  $("scr-store").innerHTML=
   '<div class="head"><button class="iconbtn" data-act="go" data-arg="me" aria-label="Back">‹</button>'
  +"<h2>Store</h2><span class=\"pill\">🪙 "
- +(coins()===Infinity?"∞":coins().toLocaleString())+"</span></div>"
- +'<div class="chips">'+tabs.map(t=>'<button class="chip'+(S.storeTab===t[0]?" on":"")
+ +coinLabel()+"</span></div>"
+ +'<div class="chips storetabs">'+tabs.map(t=>'<button class="chip'+(S.storeTab===t[0]?" on":"")
    +'" data-act="storeTab" data-arg="'+t[0]+'">'+t[1]+"</button>").join("")+"</div>"
  +body;
 }
@@ -2067,7 +2109,7 @@ async function openRoom(id){
   const kind=isHighest(S.profile)?"official"
    :vipOf(S.profile)===17?"vip17"
    :store().st.entWorn?"store":"";
-  if(kind){showEntrance(S.profile,kind);
+  if(kind){onGuestEnter(S.profile.id,kind==="store"?(store().st.entWorn||"wings"):kind,S.profile,false);
    broadcast("entrance",{id:String(S.profile.id),kind,
     ent:store().st.entWorn,at:Date.now()})}
  }
@@ -2110,7 +2152,7 @@ function joinRoomChannel(rm){
  ch.on("broadcast",{event:"entrance"},e=>{if(!live()||!e.payload)return;
   const p=S.profiles[String(e.payload.id)]
    ||{id:e.payload.id,stage_name:"Singer"};
-  showEntrance(p,e.payload.kind,e.payload.ent)});
+  onGuestEnter(e.payload.id,e.payload.kind==="store"?(e.payload.ent||"wings"):e.payload.kind,p,false)});
  ch.on("broadcast",{event:"queue"},e=>{if(!live()||!e.payload)return;
   if(e.payload.ver&&e.payload.ver<S.queueVer)return;
   if(e.payload.ver)S.queueVer=e.payload.ver;
@@ -2433,29 +2475,39 @@ function sendEmote(kind){
   name:S.profile.stage_name,emote:kind,at:Date.now()};
  S.chat.push(m);renderChat();broadcast("chat",m);
 }
-/* entrance: slow into centre, hold, fade, settle into seat */
-function showEntrance(p,kind,entId){
- const el=$("entrance");if(!el||!p)return;
- const obj=(kind==="store"&&entId&&ASSETS.ent[entId])
-  ?ASSETS.ent[entId]:ASSETS.wings;
+/* Entrance queue: pendants stay on avatar; entrance object sweeps the
+   full-viewport stage. Kept-8 entrances + official wings. */
+const entranceQueue=[];let entrancePlaying=false;
+function onGuestEnter(userId,entranceId,profile,preview){
+ const p=profile||S.profiles[String(userId)]||{id:userId,stage_name:"Singer"};
+ let kind="store",entId=entranceId;
+ if(entranceId==="official"||entranceId==="vip17"||entranceId==="wings-official"){kind=entranceId;entId=""}
+ else if(!ENTRANCES.some(e=>e[0]===entranceId)){entId="wings"}
+ entranceQueue.push({userId:String(userId),entranceId:entId||kind,kind,profile:p,preview:!!preview});
+ playEntranceQueue();return entranceQueue.length}
+function playEntranceQueue(){
+ if(entrancePlaying)return;const item=entranceQueue.shift();if(!item)return;
+ entrancePlaying=true;const p=item.profile,el=$("entrance");
+ const obj=(item.kind==="store"&&ASSETS.ent[item.entranceId])?ASSETS.ent[item.entranceId]:ASSETS.wings;
  const name=isHighest(p)?"ROXY":String(p.stage_name||"Singer").toUpperCase();
- el.innerHTML='<div class="ewrap"><div class="eimg"><img class="obj" src="'+obj+'" alt="">'
-  +avatarHTML(p,58)+'</div><div class="ename">'+esc(name)+"</div>"
+ const visual='<img class="obj" src="'+obj+'" alt="">'
+  +(item.kind!=="store"?avatarHTML(p,72):"");
+ el.innerHTML='<div class="ewrap"><div class="eimg">'+visual
+  +'</div><div class="enameplate"><div class="ename">'+esc(name)+"</div>"
   +(isHighest(p)?'<span class="badge" style="font-size:13px;padding:4px 16px">♛ OFFICIAL</span>':"")
-  +"</div>";
- el.classList.add("on");chime();
+  +"</div></div>";
+ el.classList.toggle("preview",item.preview);el.classList.add("on");chime();
  clearTimeout(el._h);
- el._h=setTimeout(()=>{el.classList.remove("on");el.innerHTML="";
-  /* settle: pulse the seat avatar so the eye lands on the seat */
-  const seats=seatMap();
-  Object.keys(seats).forEach(i=>{
-   if(String(seats[i])===String(p.id)){
-    const btn=document.querySelectorAll("#roombody .seat")[+i];
-    const av=btn&&btn.querySelector(".av");
-    if(av){av.classList.add("settle");
-     setTimeout(()=>av.classList.remove("settle"),950)}}});
- },3650);
-}
+ el._h=setTimeout(()=>{el.classList.remove("on","preview");el.innerHTML="";
+  const seats=typeof seatMap==="function"?seatMap():{};
+  Object.keys(seats).forEach(i=>{if(String(seats[i])===String(p.id)){
+   const btn=document.querySelectorAll("#roombody .seat")[+i];
+   const av=btn&&btn.querySelector(".av");
+   if(av){av.classList.add("settle");setTimeout(()=>av.classList.remove("settle"),950)}}});
+  entrancePlaying=false;playEntranceQueue();
+ },3950)}
+function showEntrance(p,kind,entId){if(!p)return;
+ return onGuestEnter(p.id,kind==="store"?(entId||"wings"):kind,p,false)}
 /* gifts */
 function openGifts(){
  const people=peopleInRoom();
@@ -2885,24 +2937,20 @@ function previewPendant(i){
 function previewEntrance(id){
  const e=ENTRANCES.find(x=>x[0]===id);if(!e)return;
  showModal('<div style="text-align:center"><h2>'+esc(e[1])+" Entrance</h2>"
-  +'<div id="entstage" style="position:relative;height:230px;border-radius:18px;overflow:hidden;'
-  +'background:linear-gradient(180deg,rgba(10,39,80,.4),rgba(4,18,42,.85)),url('+ASSETS.room+') center/cover"></div>'
-  +'<p class="note">'+e[3]+' luxury · comes slowly into the room toward you, holds, '
-  +"then settles into your seat. Nothing is charged until Buy.</p>"
+  +'<div id="entstage" style="position:relative;min-height:120px;border-radius:18px;overflow:hidden;'
+  +'display:flex;align-items:center;justify-content:center;color:#ffe9a8;font-weight:900;'
+  +'background:linear-gradient(180deg,rgba(10,39,80,.4),rgba(4,18,42,.85)),url('+ASSETS.room+') center/cover">'
+  +'◆ Full-screen entrance preview ◆</div>'
+  +'<p class="note">'+e[3]+" luxury"
+  +' · sweeps across the full screen, then clears so every seat stays visible. '
+  +"Nothing is charged until Buy.</p>"
   +'<p style="color:#ffe9a8;font-weight:900">🪙 '+e[2].toLocaleString()+"</p>"
   +'<button class="btn ghost" data-act="previewEntrance" data-arg="'+id+'">▶ Preview again</button>'
   +'<div style="height:8px"></div><button class="btn" data-act="buyEntranceClose" data-arg="'+id
-  +'">Buy · 🪙 '+e[2].toLocaleString()+"</button>"
+    +'">Buy · 🪙 '+e[2].toLocaleString()+"</button>"
   +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Close</button></div>');
- const st=$("entstage");
- if(st)st.innerHTML='<div class="ewrap" style="position:absolute;inset:0;display:flex;'
-  +'flex-direction:column;align-items:center;justify-content:center">'
-  +'<div class="eimg"><img class="obj" src="'+ASSETS.ent[id]+'" alt="">'
-  +avatarHTML(S.profile,72)+'</div><div class="ename" style="font-size:20px">'
-  +esc(String(S.profile.stage_name||"").toUpperCase())+"</div></div>";
- chime();
+ onGuestEnter(S.profile.id,id,S.profile,true);
 }
-
 /* ---------- actions (one delegation) ---------- */
 const ACTIONS={
  noop(){},
@@ -3134,7 +3182,7 @@ window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
  openRoomModeration,applyRoomModeration,liftRoomBan,onRoomModBroadcast,roomBanNoticeText,
  viewProof,zoomProof,reportDecision,confirmReportDecision,REPORT_LIMITS,
  singingEnabled,loadFeatureFlags,bootstrapProfile,comingSoon,
- showEntrance,openDM,showProfile,closeModal,renderRoom,signOut,toggleMic,toggleHear,startSong,
+ showEntrance,onGuestEnter,entranceState:()=>({queue:entranceQueue.length,playing:entrancePlaying}),openDM,showProfile,closeModal,renderRoom,signOut,toggleMic,toggleHear,startSong,
  stopVoice,stopSong,teardownRoomAudio,canApproveSeats,isOfficialStaff,openSeatApps,pendingSeatApps,decideApp,leaveSeat,roomMenu,roomTransmitting,syncPeerTracks,openEmotes,sendEmoji,
  voiceState:()=>({mic:!!micStream,selfMuted:S.selfMuted,mutedByRoom:S.mutedByRoom,
   transmitting:roomTransmitting(),monitorGain:monitorGain?monitorGain.gain.value:null,
