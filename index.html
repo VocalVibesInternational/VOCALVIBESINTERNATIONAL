@@ -364,6 +364,7 @@ const RENDER={auth:renderAuth,home:renderHome,party:renderParty,sing:renderSing,
  messages:renderMessages,me:renderMe,store:renderStore,settings:renderSettings,
  official:renderOfficial};
 function go(name){
+ if(S.room){stopVoice();stopSong();leaveRoomLocal()} /* nav away: no room audio follows */
  if(!S.profile&&name!=="auth")name="auth";
  S.screen=name;
  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="scr-"+name));
@@ -892,6 +893,7 @@ function seatMap(){
 }
 async function openRoom(id){
  const rm=S.rooms.find(r=>String(r.id)===String(id))||OFFICIAL_ROOM;
+ stopVoice();stopSong(); /* previous room audio never carries over */
  if(S.room)leaveRoomLocal();
  S.room=rm;S.mode=roomModeOf(rm);S.mySeat=null;S.presence={};S.queue=[];
  S.chat=[];S.seatApps=[];S.closed={};S.leaving=false;S.queueVer=0;
@@ -979,6 +981,7 @@ function broadcast(event,data){
   if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 function leaveRoomLocal(){
+ stopVoice();stopSong();
  S.roomGen++;clearInterval(S._hb);clearInterval(S._sweep);
  if(S.roomCh){try{S.roomCh.untrack()}catch(e){}
   if(S.sb)try{S.sb.removeChannel(S.roomCh)}catch(e){}S.roomCh=null}
@@ -1343,7 +1346,7 @@ function noteFreq(tok){
 }
 const CHORD={C:[0,4,7],D:[2,6,9],E:[4,8,11],F:[5,9,0],G:[7,11,2],A:[9,1,4],B:[11,3,6],
  Am:[9,0,4],Dm:[2,5,9],Em:[4,7,11],Gm:[7,10,2]};
-let audioCtx=null,monitorGain=null,monitorSrc=null;
+let audioCtx=null,monitorGain=null,monitorSrc=null,monitorComp=null,songBus=null,songNodes=[];
 function ensureAudio(){
  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==="suspended")audioCtx.resume();
@@ -1352,12 +1355,14 @@ function ensureAudio(){
 function tone(freq,at,dur,vol,type){
  const ctx=ensureAudio(),o=ctx.createOscillator(),g=ctx.createGain(),
   f=ctx.createBiquadFilter();
+ if(!songBus){songBus=ctx.createGain();songBus.connect(ctx.destination)}
+ songNodes.push(o);
  o.type=type||"triangle";o.frequency.value=freq;
  f.type="lowpass";f.frequency.value=1800;
  g.gain.setValueAtTime(0,at);
  g.gain.linearRampToValueAtTime(vol,at+.08);
  g.gain.exponentialRampToValueAtTime(.0008,at+dur);
- o.connect(f);f.connect(g);g.connect(ctx.destination);
+ o.connect(f);f.connect(g);g.connect(songBus);
  o.start(at);o.stop(at+dur+.05);
 }
 async function startSong(){
@@ -1398,6 +1403,10 @@ async function startSong(){
 }
 function stopSong(){
  if(S.nowPlaying){S.nowPlaying.timers.forEach(clearTimeout);S.nowPlaying=null}
+ songNodes.forEach(o=>{try{o.stop()}catch(e){}try{o.disconnect()}catch(e){}});
+ songNodes=[];
+ if(songBus){try{songBus.gain.value=0}catch(e){}
+  try{songBus.disconnect()}catch(e){}songBus=null}
 }
 function finishSong(){
  const row=S.queue[0];stopSong();S.queue.shift();
@@ -1408,8 +1417,9 @@ function finishSong(){
  if(S.room)renderRoom();
 }
 /* ---------- voice: hear each other + hear yourself ---------- */
-let micStream=null;const peers={};
+let micStream=null,voiceGen=0,talkTimer=null,talkSrc=null;const peers={};
 async function toggleMic(){
+ const gen=voiceGen,roomAtTap=S.room?String(S.room.id):null;
  if(S.micOn){S.micOn=false;
   if(micStream)micStream.getAudioTracks().forEach(t=>t.enabled=false);
   applyHear();trackRoom();renderRoom();toast("Mic muted");return}
@@ -1418,6 +1428,9 @@ async function toggleMic(){
    try{micStream=await navigator.mediaDevices.getUserMedia({audio:{
      echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
    catch(e1){micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+   if(gen!==voiceGen||!S.room||String(S.room.id)!==roomAtTap){
+    /* left the room while mic was starting: kill it, never carry over */
+    micStream.getTracks().forEach(t=>t.stop());micStream=null;return}
    Object.keys(peers).forEach(addTracks);
    startTalkMeter();
   }
@@ -1433,21 +1446,24 @@ function toggleHear(){
 }
 function applyHear(){
  const btn=$("hearbtn");if(btn)btn.classList.toggle("on",!!S.hearMe);
- if(!micStream)return;
+ if(!micStream||!S.room)return;
  const ctx=ensureAudio();
  if(!monitorGain){
+  if(!(S.hearMe&&S.micOn))return; /* no monitor until user taps Hear me here */
   monitorSrc=ctx.createMediaStreamSource(micStream);
   monitorGain=ctx.createGain();monitorGain.gain.value=0;
-  const comp=ctx.createDynamicsCompressor();
-  monitorSrc.connect(monitorGain);monitorGain.connect(comp);comp.connect(ctx.destination);
+  monitorComp=ctx.createDynamicsCompressor();
+  monitorSrc.connect(monitorGain);monitorGain.connect(monitorComp);
+  monitorComp.connect(ctx.destination);
  }
  monitorGain.gain.setTargetAtTime(S.hearMe&&S.micOn?.12:0,ctx.currentTime,.04);
 }
 function startTalkMeter(){
  try{const ctx=ensureAudio(),src=ctx.createMediaStreamSource(micStream),
-  an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+  an=ctx.createAnalyser();an.fftSize=512;src.connect(an);talkSrc=src;
+  clearInterval(talkTimer);
   const buf=new Uint8Array(an.frequencyBinCount);
-  setInterval(()=>{if(!S.profile)return;
+  talkTimer=setInterval(()=>{if(!S.profile||!S.room)return;
    an.getByteTimeDomainData(buf);
    let peak=0;for(let i=0;i<buf.length;i++)peak=Math.max(peak,Math.abs(buf[i]-128));
    const talking=S.micOn&&peak>14,id=String(S.profile.id);
@@ -1456,7 +1472,7 @@ function startTalkMeter(){
  }catch(e){}
 }
 function voicePresenceChanged(){
- if(!S.profile)return;
+ if(!S.profile||!S.room)return;
  Object.keys(peers).forEach(id=>{if(!S.presence[id])closePeer(id)});
  Object.keys(S.presence).forEach(id=>{
   if(id===String(S.profile.id)||peers[id])return;
@@ -1464,7 +1480,7 @@ function voicePresenceChanged(){
 }
 function makePeer(id){
  id=String(id);if(peers[id])return peers[id];
- if(!S.profile||id===String(S.profile.id))return null;
+ if(!S.profile||!S.room||id===String(S.profile.id))return null;
  const pc=new RTCPeerConnection({iceServers:[
   {urls:"stun:stun.l.google.com:19302"},
   {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
@@ -1501,10 +1517,12 @@ function addTracks(id){
 function closePeer(id){
  const peer=peers[id];if(!peer)return;delete peers[id];
  try{peer.pc.close()}catch(e){}
+ try{peer.audio.pause()}catch(e){}
+ try{peer.audio.srcObject=null}catch(e){}
  try{peer.audio.remove()}catch(e){}
 }
 async function onVoice(d){
- if(!d||!S.profile||String(d.from)===String(S.profile.id))return;
+ if(!d||!S.profile||!S.room||String(d.from)===String(S.profile.id))return;
  if(d.to&&String(d.to)!==String(S.profile.id))return;
  if(S.ghost&&isHighest(S.profile))return;
  const id=String(d.from);
@@ -1532,9 +1550,20 @@ async function onVoice(d){
  }catch(e){console.warn("voice",e)}
 }
 function stopVoice(){
+ voiceGen++; /* cancels any mic still starting */
  Object.keys(peers).forEach(closePeer);
- if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
- S.micOn=false;monitorGain=null;monitorSrc=null;S.talking={};
+ clearInterval(talkTimer);talkTimer=null;
+ if(talkSrc){try{talkSrc.disconnect()}catch(e){}talkSrc=null}
+ if(monitorGain){try{monitorGain.gain.value=0}catch(e){}
+  try{monitorGain.disconnect()}catch(e){}monitorGain=null}
+ if(monitorSrc){try{monitorSrc.disconnect()}catch(e){}monitorSrc=null}
+ if(monitorComp){try{monitorComp.disconnect()}catch(e){}monitorComp=null}
+ if(micStream){micStream.getTracks().forEach(t=>{try{t.enabled=false}catch(e){}
+  try{t.stop()}catch(e){}});micStream=null}
+ S.micOn=false;S.talking={};
+ /* hear-me starts fresh: only a tap in the next room turns it on */
+ if(S.hearMe){S.hearMe=false;lsSet("vvi_hearme",false)}
+ const btn=$("hearbtn");if(btn)btn.classList.remove("on");
 }
 /* ---------- profile sheet ---------- */
 function showProfile(id){
@@ -1753,6 +1782,7 @@ document.addEventListener("keydown",e=>{
    Signed out -> sign-in first. Nobody stays seated or online while away. */
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
+  stopVoice();stopSong(); /* stepped out: silence first, always */
   if(S.room&&S.profile){
    const room=S.room,ch=S.roomCh;
    try{if(ch)ch.send({type:"broadcast",event:"leave",
@@ -1772,6 +1802,7 @@ document.addEventListener("visibilitychange",()=>{
  }
 });
 window.addEventListener("pagehide",()=>{
+ stopVoice();stopSong();
  try{if(S.roomCh&&S.profile)S.roomCh.send({type:"broadcast",event:"leave",
   payload:{id:String(S.profile.id),reason:"pagehide",at:Date.now()}})}catch(e){}
  try{if(S.roomCh)S.roomCh.untrack()}catch(e){}
@@ -1789,7 +1820,7 @@ window.addEventListener("pagehide",()=>{
  if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
  S.sb.auth.onAuthStateChange((event)=>{
   if(event==="SIGNED_OUT"&&S.profile){
-   leaveRoomLocal();S.profile=null;S.user=null;S.online={};go("auth")}
+   stopVoice();stopSong();leaveRoomLocal();S.profile=null;S.user=null;S.online={};go("auth")}
  });
  (async()=>{
   try{const s=await S.sb.auth.getSession();
@@ -1799,7 +1830,15 @@ window.addEventListener("pagehide",()=>{
  })();
 })();
 window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
- showEntrance,openDM,renderRoom,signOut};
+ showEntrance,openDM,renderRoom,signOut,toggleMic,toggleHear,startSong,
+ stopVoice,stopSong,
+ voiceState:()=>({mic:!!micStream,
+  micTracks:micStream?micStream.getTracks().map(t=>t.readyState):[],
+  micOn:S.micOn,hearMe:S.hearMe,peers:Object.keys(peers),
+  monitor:!!monitorGain,monitorSrc:!!monitorSrc,
+  remoteAudios:document.querySelectorAll("audio").length,
+  nowPlaying:!!S.nowPlaying,songNodes:songNodes.length,
+  talkTimer:!!talkTimer,room:S.room?String(S.room.id):null})};
 
 </script>
 </body></html>
