@@ -303,7 +303,8 @@ const S={sb:null,user:null,profile:null,profiles:{},screen:"auth",
  storeTab:"pendants",dmWith:null,msgQ:"",songQ:"",
  ghost:false,hearMe:false,micOn:false,banners:true,
  onlineCh:null,roomCh:null,roomGen:0,leaving:false,queueVer:0,
- nowPlaying:null,talking:{},authMode:"login"};
+ nowPlaying:null,talking:{},authMode:"login",
+ flags:{singing_party_enabled:false},flagsLoaded:false};
 try{S.favs=JSON.parse(localStorage.getItem("vvi_favs")||"[]")}catch(e){}
 try{S.hearMe=JSON.parse(localStorage.getItem("vvi_hearme")||"false")}catch(e){}
 try{S.banners=JSON.parse(localStorage.getItem("vvi_banners")||"true")}catch(e){}
@@ -314,6 +315,51 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nu
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const isHighest=p=>!!(p&&p.role==="highest_official");
 const isOfficial=p=>!!(p&&(p.is_official||isHighest(p)));
+/* Phase 1 Chat-First: singing is gated until Phase 2 (licensed catalog + RTC).
+   Flag defaults false and is re-loaded on every login; while false, no
+   karaoke/backing/lyrics/queue code path is reachable. Chat voice stays. */
+const singingEnabled=()=>!!(S.flags&&S.flags.singing_party_enabled===true);
+async function loadFeatureFlags(){
+ S.flags={singing_party_enabled:false};S.flagsLoaded=false;
+ try{
+  if(S.sb){const r=await S.sb.from("feature_flags").select("*");
+   if(r&&!r.error&&Array.isArray(r.data))r.data.forEach(row=>{
+    if(row&&(row.key||row.name))S.flags[row.key||row.name]=
+     row.enabled===true||row.value===true||row.value==="true";});}
+ }catch(e){/* table may not exist yet: defaults stand, no error shown */}
+ /* Phase 1 lock: Roxy confirmed singing Coming Soon for now. */
+ S.flags.singing_party_enabled=false;S.flagsLoaded=true;
+ lsSet("vvi_flags",S.flags);return S.flags}
+function comingSoon(){
+ showModal("<h2>🎤 Singing Rooms</h2>"
+  +'<p class="note" style="text-align:center;font-size:17px"><b>Coming Soon</b><br><br>'
+  +"Singing rooms are being built properly — licensed songs and clear voice — "
+  +"so they work without glitches. Chat rooms are open now.</p>"
+  +'<button class="btn" data-act="closeModal">Close</button>')}
+function bootstrapProfile(row){
+ const p=Object.assign({},row||{});
+ const saved=lsGet("vvi_bootstrap_"+String(p.id||(S.user&&S.user.id)||""),{});
+ p.stage_name=p.stage_name||p.display_name||p.handle||saved.handle
+  ||((S.user&&S.user.email)?S.user.email.split("@")[0]:"Singer");
+ p.handle=p.handle||saved.handle||p.stage_name;
+ if(!p.avatar_url&&p.avatar&&/^(https?:|data:)/.test(p.avatar))p.avatar_url=p.avatar;
+ p.locale=p.locale||p.language||saved.locale
+  ||(navigator.language||"en-US");
+ const dflt={show_online:true,allow_dms:true,
+  show_followers:!isHighest(p)};
+ p.privacy=Object.assign({},dflt,saved.privacy||{},
+  (p.privacy&&typeof p.privacy==="object")?p.privacy:{});
+ if(isHighest(p))p.privacy.show_followers=false;
+ lsSet("vvi_bootstrap_"+String(p.id||""),{handle:p.handle,
+  locale:p.locale,privacy:p.privacy});
+ /* persist defaults only into columns that already exist */
+ try{if(S.sb&&row){const upd={};
+  if("locale" in row&&!row.locale)upd.locale=p.locale;
+  if("privacy" in row&&!row.privacy)upd.privacy=p.privacy;
+  if("handle" in row&&!row.handle)upd.handle=p.handle;
+  if(Object.keys(upd).length)S.sb.from("profiles").update(upd)
+   .eq("id",p.id).then(()=>{},()=>{})}}catch(e){}
+ return p}
 const vipOf=p=>(!p||isHighest(p))?0:Math.max(0,Math.min(17,Math.floor(+p.vip_level||0)));
 function vidOf(p){if(!p)return"";if(p.vid)return"VID #"+String(p.vid).replace(/^VID #/,"");
  let h=0;const s=String(p.id||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
@@ -376,7 +422,7 @@ function go(name){
 function renderNav(){
  $("nav").innerHTML=
   '<button data-act="go" data-arg="party" data-nav="party"><span class="ni">👥</span>Room</button>'
- +'<button id="navmic" data-act="go" data-arg="sing" data-nav="sing" aria-label="Sing">🎤<span>Sing</span></button>'
+ +'<button id="navmic" data-act="go" data-arg="sing" data-nav="sing" aria-label="Sing — Coming Soon">🎤<span>Sing</span><span style="font-size:8px">SOON</span></button>'
  +'<button data-act="go" data-arg="messages" data-nav="messages"><span class="ni">💬</span>Messages</button>'
  +'<button data-act="go" data-arg="me" data-nav="me"><span class="ni">⭐</span>Me</button>';
 }
@@ -395,7 +441,7 @@ function renderAuth(){
  $("scr-auth").innerHTML=
   '<div class="authhero"><div class="logo">🎤</div>'
  +"<h1>VOCAL VIBES<br>INTERNATIONAL</h1>"
- +"<p>Sing, heal, and make friends — live party rooms, karaoke with lyrics, gifts and family.<br>Adults 21+ only.</p></div>"
+ +"<p>Chat, heal, and make friends — live chat rooms, gifts and family.<br>🎤 Singing rooms Coming Soon.<br>Adults 21+ only.</p></div>"
  +'<div class="authcard">'
  +(complete?"":'<div class="chips" style="justify-content:center">'
    +'<button class="chip'+(!join?" on":"")+'" data-act="authMode" data-arg="login">Sign in</button>'
@@ -409,7 +455,9 @@ function renderAuth(){
  +'<div class="authnote" id="authnote"></div>'
  +'<button class="btn" id="authbtn" data-act="doAuth">'
  +(complete?"Complete my profile":join?"Create account":"Sign in")+"</button>"
- +(join||complete?"":'<div style="text-align:center"><button class="linkbtn" data-act="forgot">Forgot password?</button></div>')
+ +(join||complete?"":'<div style="text-align:center"><button class="linkbtn" data-act="forgot">Forgot password?</button>'
+   +' <button class="linkbtn" data-act="emailCode">Email me a sign-in code</button></div>'
+   +'<button class="btn ghost" disabled aria-disabled="true" style="opacity:.55">Google sign-in — setup pending</button>')
  +'<p class="note" style="text-align:center">New signups are closed until the redo is ready. '
  +"Existing singers can sign in.<br>Help: "+SUPPORT+"</p></div>";
 }
@@ -449,10 +497,23 @@ async function forgotPass(){
   authNote(r.error?r.error.message:"Reset link sent — check your email.",r.error?"err":"ok")}
  catch(e){authNote(e.message,"err")}
 }
+async function emailCode(){
+ if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
+ const email=(($("authemail")||{}).value||"").trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+  authNote("Type your email first, then tap Email me a sign-in code.","err");return}
+ try{/* existing accounts only: signups stay closed */
+  const r=await S.sb.auth.signInWithOtp({email,
+   options:{shouldCreateUser:false,
+    emailRedirectTo:"https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/"}});
+  authNote(r.error?r.error.message
+   :"Check your email for the sign-in code/link.",r.error?"err":"ok")}
+ catch(e){authNote(e.message,"err")}}
 async function ensureProfile(){
  const r=await S.sb.from("profiles").select("*").eq("id",S.user.id).maybeSingle();
  if(r.error){authNote("Signed in, but your profile could not load: "+r.error.message,"err");return}
- if(r.data){S.profile=r.data;S.profiles[String(S.profile.id)]=S.profile;afterSignIn();return}
+ if(r.data){S.profile=bootstrapProfile(r.data);
+  S.profiles[String(S.profile.id)]=S.profile;await afterSignIn();return}
  S.authMode="complete";renderAuth();
  authNote("You are signed in ✓ One last step: stage name and date of birth (21+).","ok");
 }
@@ -465,11 +526,13 @@ async function completeProfile(){
   invite_code:Math.random().toString(36).slice(2,8).toUpperCase()};
  const ins=await S.sb.from("profiles").insert(row).select().single();
  if(ins.error){authNote(ins.error.message,"err");return}
- S.profile=ins.data;S.profiles[String(S.profile.id)]=S.profile;afterSignIn();
+ S.profile=bootstrapProfile(ins.data);
+ S.profiles[String(S.profile.id)]=S.profile;await afterSignIn();
 }
-function afterSignIn(){
+async function afterSignIn(){
+ await loadFeatureFlags();
  joinOnline();loadProfiles();loadRooms();
- go("home"); /* always land on Home — never back in a room or seat */
+ go("home"); /* authenticated users land on Home Discovery */
 }
 async function signOut(){
  const room=S.room,ch=S.roomCh,och=S.onlineCh;
@@ -491,6 +554,7 @@ async function signOut(){
  leaveRoomLocal();
  if(S.onlineCh){try{S.sb.removeChannel(S.onlineCh)}catch(e){}S.onlineCh=null}
  S.user=null;S.profile=null;S.online={};S.ghost=false;S.authMode="login";
+ S.flags={singing_party_enabled:false};S.flagsLoaded=false;
  closeModal();closePanel();go("auth");
  toast("Signed out — sign in again to enter");
 }
@@ -584,13 +648,13 @@ function renderHome(){
  +'<div class="row" style="padding-left:24px">'+avatarHTML(p,54)+'<span class="grow"><b style="font-size:18px">'
  +esc(p.stage_name)+"</b> "+tagOf(p)+'<br><span class="mut">'+vidOf(p)+"</span></span></div>"
  +'<div class="big3">'
- +'<button data-act="go" data-arg="sing"><span>🎤</span>Sing a song</button>'
+ +'<button data-act="go" data-arg="sing"><span>🎤</span>Sing a song<br><small>Coming Soon</small></button>'
  +'<button data-act="go" data-arg="party"><span>👥</span>Join a room</button>'
  +'<button data-act="go" data-arg="messages"><span>💬</span>Messages</button></div>'
  +roomCardHTML(OFFICIAL_ROOM)
- +'<div class="card"><b>How it works</b><p class="note">Enter a party room → tap a seat to sit '
- +"→ tap Sing → queue your song. Tap a name or photo to see a profile without leaving the room. "
- +"Wear headphones so you can hear yourself sing.</p></div>";
+ +'<div class="card"><b>How it works</b><p class="note">Enter a chat room → tap a seat to sit '
+ +"→ talk with headphones on. Tap a name or photo to see a profile without leaving the room.</p>"
+ +'<p class="note">🎤 <b>Singing rooms Coming Soon</b> — built properly with licensed songs.</p></div>';
 }
 function roomCardHTML(rm){
  const fav=S.favs.indexOf(String(rm.id))>=0;
@@ -598,7 +662,7 @@ function roomCardHTML(rm){
   +esc(rm.id)+'"><img class="bg" src="'+(rm.is_official?ASSETS.room:ASSETS.home)+'" alt="">'
   +'<span class="shade"></span><span class="meta"><b>'+esc(rm.title)+"</b><small>"
   +(rm.is_official?"◆ OFFICIAL · Host + 15 seats"
-    :(roomModeOf(rm)==="singing"?"🎤 Singing room":"💬 Chat room"))
+    :(roomModeOf(rm)==="singing"?"🎤 Singing room · Coming Soon":"💬 Chat room"))
   +"</small></span></button>"
   +'<button class="savebtn" data-act="toggleFav" data-arg="'+esc(rm.id)
   +'" aria-label="'+(fav?"Remove from favourites":"Save to favourites")+'">'
@@ -639,6 +703,17 @@ function songRows(){
   +'<button class="chip" data-act="singSong" data-arg="'+s.id+'">Sing</button></div>').join("");
 }
 function renderSing(){
+ if(!singingEnabled()){
+  $("scr-sing").innerHTML=
+   '<div class="head"><h2>Sing</h2><span class="pill">Coming Soon</span></div>'
+  +'<div class="card" style="text-align:center;padding:34px 20px">'
+  +'<div style="font-size:54px">🎤</div>'
+  +'<h2 style="margin:10px 0">Singing Rooms<br>Coming Soon</h2>'
+  +'<p class="note">Singing rooms are being built properly — licensed songs '
+  +'and clear voice — so they work without glitches.</p>'
+  +'<p class="note">Chat rooms are open now: join a room, take a seat, and talk.</p>'
+  +'<button class="btn" data-act="go" data-arg="party">Join a chat room</button></div>';
+  return}
  $("scr-sing").innerHTML=
   '<div class="head"><h2>Sing</h2><span class="pill">🪙 '
  +(coins()===Infinity?"∞":coins().toLocaleString())+"</span></div>"
@@ -893,6 +968,8 @@ function seatMap(){
 }
 async function openRoom(id){
  const rm=S.rooms.find(r=>String(r.id)===String(id))||OFFICIAL_ROOM;
+ if(!singingEnabled()&&roomModeOf(rm)==="singing"&&!rm.is_official){
+  comingSoon();return}
  stopVoice();stopSong(); /* previous room audio never carries over */
  if(S.room)leaveRoomLocal();
  S.room=rm;S.mode=roomModeOf(rm);S.mySeat=null;S.presence={};S.queue=[];
@@ -902,7 +979,7 @@ async function openRoom(id){
  $("roomview").classList.add("on");$("nav").classList.remove("on");
  renderRoom();
  joinRoomChannel(rm);
- loadQueue(rm);
+ if(singingEnabled())loadQueue(rm);
  if(!(S.ghost&&isHighest(S.profile))){
   const kind=isHighest(S.profile)?"official"
    :vipOf(S.profile)===17?"vip17"
@@ -955,6 +1032,7 @@ function joinRoomChannel(rm){
   S.queue=e.payload.queue||[];renderRoom()});
  ch.on("broadcast",{event:"mode"},e=>{if(!live()||!e.payload)return;
   if(e.payload.mode==="chat"||e.payload.mode==="singing"){
+   if(e.payload.mode==="singing"&&!singingEnabled())return;
    S.mode=e.payload.mode;if(S.mode==="chat")S.queue=[];renderRoom()}});
  ch.on("broadcast",{event:"voice"},e=>{if(live())onVoice(e.payload)});
  let retried=false;
@@ -1180,14 +1258,19 @@ function roomMenu(){
    +'</b><br><span class="mut">Seat '+(a.seat===0?"HOST":"NO."+a.seat)+"</span></span>"
    +'<button class="chip" data-act="decide" data-arg="'+a.id+':1">Approve</button>'
    +'<button class="chip" data-act="decide" data-arg="'+a.id+':0">Decline</button></div>').join(""):"")
-  +'<button class="btn" data-act="flipMode">Flip to '
-  +(S.mode==="chat"?"🎤 Singing":"💬 Chat")+" mode</button>"
+  +(singingEnabled()
+   ?'<button class="btn" data-act="flipMode">Flip to '
+    +(S.mode==="chat"?"🎤 Singing":"💬 Chat")+" mode</button>"
+   :'<button class="btn" data-act="comingSoon">🎤 Singing mode · Coming Soon</button>')
   +'<div style="height:8px"></div><button class="btn ghost" data-act="people">👥 People in room</button>'
-  +'<div style="height:8px"></div><button class="btn ghost" data-act="openRequest">🎵 Request songs</button>'
+  +(singingEnabled()
+   ?'<div style="height:8px"></div><button class="btn ghost" data-act="openRequest">🎵 Request songs</button>'
+   :'')
   +(S.mySeat!=null?'<div style="height:8px"></div><button class="btn ghost" data-act="leaveSeat">Leave seat</button>':"")
   +'<div style="height:8px"></div><button class="btn ghost" data-act="leaveRoom">⏻ Leave room</button>');
 }
 function flipMode(){
+ if(!singingEnabled()){comingSoon();return}
  if(S.queue.length&&S.mode==="singing"
   &&!confirm("Flip to Chat? The song queue will clear."))return;
  S.mode=S.mode==="chat"?"singing":"chat";
@@ -1296,6 +1379,7 @@ function onGift(d,mine){
 
 /* ---------- songs / queue / backing ---------- */
 function openRequest(){
+ if(!singingEnabled()){comingSoon();return}
  showPanel("Request songs",
   '<div class="searchbar">🔍<input id="reqq" placeholder="Search songs" data-input="reqQ"></div>'
   +'<div id="reqlist"></div>'
@@ -1320,6 +1404,7 @@ function broadcastQueue(){
  broadcast("queue",{queue:S.queue,ver:S.queueVer});
 }
 async function queueSong(songId){
+ if(!singingEnabled()){comingSoon();return}
  const s=SONGS.find(x=>x.id===songId);if(!s)return;
  if(!S.room){ /* from Sing page: enter Official Room in singing mode */
   await openRoom("official-room");}
@@ -1366,6 +1451,7 @@ function tone(freq,at,dur,vol,type){
  o.start(at);o.stop(at+dur+.05);
 }
 async function startSong(){
+ if(!singingEnabled()){comingSoon();return}
  const now=S.queue[0];if(!now){openRequest();return}
  const song=SONGS.find(s=>s.id===now.song_id)||SONGS[0];
  if(String(now.added_by_id)===String(S.profile.id)&&!S.micOn)await toggleMic();
@@ -1645,6 +1731,8 @@ const ACTIONS={
  authMode:a=>{S.authMode=a;renderAuth()},
  doAuth:()=>doAuth(),
  forgot:()=>forgotPass(),
+ emailCode:()=>emailCode(),
+ comingSoon:()=>comingSoon(),
  signOut:()=>signOut(),
  partyTab:a=>{S.partyTab=a;renderParty()},
  toggleFav:(a,el,ev)=>{if(ev)ev.stopPropagation();
@@ -1658,12 +1746,12 @@ const ACTIONS={
    +'<label>Room name</label><input id="newroomname" type="text" placeholder="My Party Room">'
    +'<label>Mode</label><select id="newroommode">'
    +'<option value="chat">💬 Chat — seats and talking</option>'
-   +'<option value="singing">🎤 Singing — queue and lyrics</option></select>'
+   +'<option value="singing" disabled>🎤 Singing — Coming Soon</option></select>'
    +'<div style="height:10px"></div><button class="btn" data-act="createRoomGo">Create room</button>'
    +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')},
  createRoomGo:async()=>{
   const name=($("newroomname").value||"").trim()||"My Party Room";
-  const mode=$("newroommode").value;
+  const mode=singingEnabled()?$("newroommode").value:"chat";
   let rm={id:"room-"+Date.now(),title:name,owner_id:String(S.profile.id),
    host_id:String(S.profile.id),mode};
   if(S.sb){try{const r=await S.sb.from("rooms")
@@ -1684,8 +1772,8 @@ const ACTIONS={
   +'<ol class="note" style="text-align:left;line-height:2">'
   +"<li>Join a room from Party Rooms.</li>"
   +"<li>Tap a seat to sit — the room owner approves you.</li>"
-  +"<li>Tap Sing, choose a song, and wait On the List.</li>"
-  +"<li>When it is your turn, tap Start and sing with headphones on.</li>"
+  +"<li>🎤 Singing rooms are Coming Soon.</li>"
+  +"<li>Talk in chat rooms with headphones on.</li>"
   +"<li>Tap 🎁 to send a gift — the stage glows.</li>"
   +"<li>Tap a name or photo to see a profile without leaving the room.</li></ol>"
   +'<button class="btn" data-act="closeModal">Close</button>'),
@@ -1830,6 +1918,7 @@ window.addEventListener("pagehide",()=>{
  })();
 })();
 window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
+ singingEnabled,loadFeatureFlags,bootstrapProfile,comingSoon,
  showEntrance,openDM,renderRoom,signOut,toggleMic,toggleHear,startSong,
  stopVoice,stopSong,
  voiceState:()=>({mic:!!micStream,
