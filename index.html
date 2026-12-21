@@ -239,16 +239,38 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 #giftpop img{width:96px;height:96px;object-fit:cover;border-radius:20px;border:2px solid var(--gold);
  box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #giftpop b{display:block;color:#ffe9a8;text-shadow:0 2px 8px #000;margin-top:6px}
+/* Me/Settings: clear fixed nav + iPhone safe area; cards never flex-shrink/clip */
+#scr-settings{padding-top:calc(22px + env(safe-area-inset-top))}
+#scr-me{padding-top:calc(58px + env(safe-area-inset-top));
+ padding-bottom:calc(136px + env(safe-area-inset-bottom));
+ scroll-padding-top:calc(58px + env(safe-area-inset-top));
+ scroll-padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+#scr-me>*,#scr-settings>*,#scr-store>*{flex:0 0 auto}
+#scr-me .btn.ghost,#scr-settings .btn.ghost{margin-bottom:18px}
+.hearstatus{display:flex;align-items:center;justify-content:center;gap:8px;
+ margin:16px 0 14px;padding:10px 16px;border-radius:999px;text-align:center;
+ background:rgba(4,18,42,.96);color:#ffe9a8;border:1px solid var(--gold);
+ font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 /* store */
-.storegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.storegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
 .storecell{background:var(--panel);border:1px solid rgba(232,201,106,.55);border-radius:16px;
- padding:10px 6px;text-align:center}
-.storecell img.pendimg{width:74px;height:74px;object-fit:contain}
+ padding:12px 6px 14px;text-align:center;min-height:196px;overflow:visible;
+ display:flex;flex-direction:column;align-items:center}
+.storecell img.pendimg{display:block;width:min(82px,100%);height:auto;aspect-ratio:1;
+ object-fit:contain;margin:0 auto 4px;border-radius:50%;background:transparent;
+ mix-blend-mode:screen;
+ -webkit-mask-image:radial-gradient(circle,transparent 42%,#000 50%);
+ mask-image:radial-gradient(circle,transparent 42%,#000 50%)}
+img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
+ object-fit:contain;margin:0 auto;border-radius:50%;background:transparent;
+ mix-blend-mode:screen;
+ -webkit-mask-image:radial-gradient(circle,transparent 42%,#000 50%);
+ mask-image:radial-gradient(circle,transparent 42%,#000 50%)}
 .storecell img.entimg{width:100%;height:64px;object-fit:cover;border-radius:10px}
 .storecell b{font-size:12.5px;display:block;margin-top:4px}
 .storecell small{color:#ffe9a8;font-weight:800}
 .storecell .acts{margin-top:6px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
-.storecell .acts button{padding:6px 10px;border-radius:999px;border:1px solid rgba(232,201,106,.8);
+.storecell .acts button{padding:6px 8px;border-radius:999px;border:1px solid rgba(232,201,106,.8);
  background:rgba(3,16,38,.85);color:#ffe9a8;font-weight:800;font-size:12px}
 .toggle{position:relative;width:56px;height:32px;border-radius:999px;border:1px solid var(--gold);
  background:rgba(4,18,42,.8);flex:0 0 auto}
@@ -881,6 +903,8 @@ function renderSettings(){
  +'<div class="card"><b>Account</b><p class="note">'+esc(p?p.stage_name:"")+" · "
  +(p?vidOf(p):"")+"<br>Adults 21+ only. The Highest Official may monitor rooms and "
  +"messages for safety and rules — never payment details.<br>Help: "+SUPPORT+"</p></div>"
+ +'<div id="hearstatus" class="hearstatus" role="status">🎧 Hear me '
+ +(S.hearMe?"ON — use headphones to avoid echo":"OFF")+"</div>"
  +'<button class="btn ghost" data-act="signOut">Sign out</button>';
 }
 function renderOfficial(){
@@ -1551,6 +1575,13 @@ async function toggleMic(){
 function toggleHear(){
  S.hearMe=!S.hearMe;lsSet("vvi_hearme",S.hearMe);applyHear();
  if(S.room)renderRoom();
+ if(S.screen==="settings"){
+  const t=document.querySelector('#scr-settings [data-act="toggleHear"]');
+  if(t)t.classList.toggle("on",!!S.hearMe);
+  const hs=$("hearstatus");
+  if(hs)hs.textContent="🎧 Hear me "+(S.hearMe?"ON — use headphones to avoid echo":"OFF");
+  return; /* status pill sits above Sign out; no toast may cover it */
+ }
  toast(S.hearMe?"Hear me ON — use headphones to avoid echo":"Hear me OFF");
 }
 function applyHear(){
@@ -1718,7 +1749,7 @@ function buyEntrance(id){
 }
 function previewPendant(i){
  showModal('<div style="text-align:center"><h2>'+esc(PENDANTS[i][0])+"</h2>"
-  +'<img src="'+ASSETS.pendants[i]+'" style="width:210px;height:210px;object-fit:contain" alt="">'
+  +'<img class="pendpreview" src="'+ASSETS.pendants[i]+'" alt="">'
   +'<p class="note">Profile photo pendant — animated shine and glow, centred on your photo '
   +"in every seat and on your profile.</p>"
   +'<p style="color:#ffe9a8;font-weight:900">🪙 '+PENDANTS[i][1].toLocaleString()+"</p>"
