@@ -362,6 +362,36 @@ img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
  padding:14px 4px;text-align:center;color:var(--cream)}
 .tile b{display:block;font-size:19px;color:#ffe9a8}.tile span{font-size:11.5px}
 .modgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.modgrid button{min-height:46px}.roombanbox{white-space:pre-wrap;text-align:left;line-height:1.55;background:rgba(4,18,42,.72);border:1px solid rgba(255,233,168,.45);border-radius:16px;padding:14px}
+
+/* Families / VIP / tasks / gallery */
+.badge.nwnu{background:rgba(20,40,80,.9);color:#cfe3ff;border-color:rgba(160,200,255,.7)}
+.badge.vip{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05}
+.badge.fam{background:rgba(70,20,90,.85);color:#ffd6ff;border-color:rgba(255,170,255,.7)}
+.famgrid,.vipgrid,.galgrid{display:grid;gap:8px;margin:10px 0}
+.famgrid{grid-template-columns:1fr}
+.vipgrid{grid-template-columns:repeat(5,1fr)}
+.vipcell{border:1px solid rgba(232,201,106,.55);border-radius:12px;padding:9px 2px;text-align:center;
+ background:rgba(3,16,38,.78);color:#ffe9a8;font-weight:900;font-size:12px}
+.vipcell.cur{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05}
+.galgrid{grid-template-columns:repeat(3,1fr)}
+.galcell{position:relative;border:1px solid rgba(232,201,106,.6);border-radius:14px;overflow:hidden;
+ background:#031026;padding:0;min-height:96px}
+.galcell img{display:block;width:100%;height:104px;object-fit:cover}
+.galtools{display:flex;gap:4px;justify-content:center;padding:5px;background:rgba(2,10,28,.9)}
+.galtools button{flex:1;border-radius:999px;border:1px solid rgba(232,201,106,.7);
+ background:rgba(10,39,80,.9);color:#ffe9a8;font-weight:900;padding:5px 2px;font-size:12px}
+.galview{position:fixed;inset:0;z-index:220;background:rgba(0,4,14,.96);display:none;
+ flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.galview.on{display:flex}
+.galview img.main{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:16px}
+.taskrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(232,201,106,.3)}
+.taskrow:first-of-type{border-top:0}
+.progress{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#c9a24b,#ffe9a8)}
+.xpbar{display:block;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#7b2ff7,#c9a24b,#ffe9a8)}
+.badge.famlvl{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05}
+.starterhead{grid-column:1/-1;text-align:left;color:#4a3400;font-weight:900;margin-top:2px}
 </style></head>
 <body>
 <div id="app">
@@ -377,6 +407,7 @@ img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
  <div id="roomview"></div>
  <div id="entrance"></div>
  <div id="giftpop"></div>
+ <div id="galview" class="galview"></div>
  <div id="panel"></div>
  <div id="modal"><div id="modalbody"></div></div>
  <nav id="nav"></nav>
@@ -401,10 +432,12 @@ const ENTRANCES=[["carriage","Crystal Carriage",900,"VIP 5"],["blimp","Celebrati
  ["city","City Lights",4200,"VIP 7"],["yacht","Midnight Yacht",6500,"VIP 10"],
  ["car","Midnight Sports Car",6500,"VIP 10"],["dragon","Golden Dragon",8800,"VIP 11"],
  ["palace","Palace Staircase",10000,"VIP 13"],["wings","Golden Wings",20000,"VIP 16"]];
-const GIFTS=[["Midnight Rose",99,"rose"],["Midnight Diamond",520,"diamond"],["Teal Crown",1314,"crown"],
+const STARTER_GIFTS=[["Starter Rose",1,"rose"],["Starter Sparkle",2,"diamond"],
+ ["Starter Mic",3,"mic"],["Starter Toast",5,"champagne"]];
+const GIFTS=STARTER_GIFTS.concat([["Midnight Rose",99,"rose"],["Midnight Diamond",520,"diamond"],["Teal Crown",1314,"crown"],
  ["Champagne Toast",299,"champagne"],["Noir Perfume",666,"perfume"],["Diamond Mic",888,"mic"],
  ["Midnight Yacht",5200,"yacht"],["Grand Piano",3344,"piano"],["Cowboy Hat",650,"cowboy"],
- ["Treasure Chest",1100,"chest"]];
+ ["Treasure Chest",1100,"chest"]]);
 const EMOTES=[["Applause","applause"],["Hello","hello"],["Kiss","kiss"],["Love","love"],
  ["Laugh","laugh"],["Dance","dance"],["Thank you","thanks"],["Congrats","congrats"]];
 const PACKS=[["Starter",100,5],["Singer",550,25],["Vocal",1200,50],["Diamond",2600,75],["Royal",7000,200]];
@@ -426,7 +459,8 @@ const S={sb:null,user:null,profile:null,profiles:{},screen:"auth",
  reports:[],reportLoaded:false,reportLoading:false,reportServer:false,
  reportProof:[],pendingReportDecision:null,proofZoom:1,proofReportId:null,
  roomBans:[],roomBanLoaded:false,roomBanServer:false,roomMuted:{},mutedByRoom:false,
- pendingRoomBan:null,roomModTarget:null};
+ pendingRoomBan:null,roomModTarget:null,families:[],familyLoaded:false,familyServer:false,
+ gallery:[],galleryOwner:null,galleryIdx:0,galleryServer:false,seatTimer:null};
 try{S.favs=JSON.parse(localStorage.getItem("vvi_favs")||"[]")}catch(e){}
 try{S.hearMe=JSON.parse(localStorage.getItem("vvi_hearme")||"false")}catch(e){}
 try{S.banners=JSON.parse(localStorage.getItem("vvi_banners")||"true")}catch(e){}
@@ -894,12 +928,16 @@ function bootstrapProfile(row){
   if(Object.keys(upd).length)S.sb.from("profiles").update(upd)
    .eq("id",p.id).then(()=>{},()=>{})}}catch(e){}
  return p}
-const vipOf=p=>(!p||isHighest(p))?0:Math.max(0,Math.min(17,Math.floor(+p.vip_level||0)));
+const vipOf=p=>(!p||isHighest(p))?0:Math.max(0,Math.min(50,Math.floor(+p.vip_level||0)));
+function vipTagOf(p){if(!p||isHighest(p))return"";const v=vipOf(p);
+ return v>0?"VIP "+v:"NWNU"}
 function vidOf(p){if(!p)return"";if(p.vid)return"VID #"+String(p.vid).replace(/^VID #/,"");
  let h=0;const s=String(p.id||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
  return"VID #"+String(h%1000000).padStart(6,"0")}
-const tagOf=p=>isOfficial(p)?'<span class="badge">OFFICIAL</span>'
- :(vipOf(p)?'<span class="badge">VIP '+vipOf(p)+"</span>":"");
+const tagOf=p=>{if(!p)return"";if(isHighest(p))return'<span class="badge">OFFICIAL</span>';
+ const v=vipOf(p),vip=v>0?'<span class="badge vip">VIP '+v+"</span>"
+  :'<span class="badge nwnu">NWNU</span>';
+ return (isOfficial(p)?'<span class="badge">OFFICIAL</span> ':"")+vip};
 function store(){const all=lsGet("vvi_store2",{}),k=S.profile?String(S.profile.id):"guest";
  if(!all[k])all[k]={pendOwned:[],pendWorn:-1,entOwned:[],entWorn:"",bag:[],coins:null};
  return{all,k,st:all[k]}}
@@ -1088,7 +1126,7 @@ async function completeProfile(){
 async function afterSignIn(){
  await loadFeatureFlags();
  if(await enforceMySanction())return; /* blocked: no presence heartbeat, no Home */
- await loadRoomBans();joinOnline();loadProfiles();loadRooms();
+ await loadRoomBans();joinOnline();loadProfiles();loadRooms();loadFamilies();startSeatTaskTimer();
  go("home"); /* authenticated users land on Home Discovery */
 }
 async function signOut(){
@@ -1240,6 +1278,7 @@ function renderHome(){
  +'<button data-act="go" data-arg="sing"><span>🎤</span>Sing a song<br><small>Coming Soon</small></button>'
  +'<button data-act="go" data-arg="party"><span>👥</span>Join a room</button>'
  +'<button data-act="go" data-arg="messages"><span>💬</span>Messages</button></div>'
+ +dailyTasksHTML()+myFamilyCardHTML()
  +roomCardHTML(OFFICIAL_ROOM)
  +'<div class="card"><b>How it works</b><p class="note">Enter a chat room → tap a seat to sit '
  +"→ talk with headphones on. Tap a name or photo to see a profile without leaving the room.</p>"
@@ -1259,7 +1298,7 @@ function roomCardHTML(rm){
 }
 /* ---------- Party lobby ---------- */
 function renderParty(){
- const tabs=[["karaoke","Karaoke"],["chat","Chat"],["history","History"],["fav","Favourites"]];
+ const tabs=[["karaoke","Karaoke"],["chat","Chat"],["families","Families"],["history","History"],["fav","Favourites"]];
  let list=S.rooms.slice();
  if(S.partyTab==="karaoke")list=list.filter(r=>r.is_official||roomModeOf(r)==="singing");
  if(S.partyTab==="chat")list=list.filter(r=>r.is_official||roomModeOf(r)==="chat");
@@ -1269,13 +1308,15 @@ function renderParty(){
  if(S.partyQ)list=list.filter(r=>r.title.toLowerCase().includes(S.partyQ));
  $("scr-party").innerHTML=
   '<div class="head"><h2>Party Rooms</h2>'
- +'<button class="pill gold" data-act="createRoom">＋ Create my room</button></div>'
+ +'<button class="pill gold" data-act="createRoom">＋ Create my room</button>'
+ +'<button class="pill" data-act="createFamily">＋ Create Family</button></div>'
  +'<div class="searchbar">🔍<input id="partyq" placeholder="Search rooms..." value="'
  +esc(S.partyQ)+'" data-input="partyQ"></div>'
  +'<div class="chips">'+tabs.map(t=>'<button class="chip'+(S.partyTab===t[0]?" on":"")
    +'" data-act="partyTab" data-arg="'+t[0]+'">'+t[1]+"</button>").join("")+"</div>"
  +'<div id="partylist">'
- +(list.length?list.map(roomCardHTML).join("")
+ +(S.partyTab==="families"?familiesListHTML()
+  :list.length?list.map(roomCardHTML).join("")
    :'<div class="card note">'+(S.partyTab==="fav"?"No saved rooms yet — tap ＋ on a room to save it."
      :S.partyTab==="history"?"Rooms you visit will show here."
      :"No rooms here yet — create your own room.")+"</div>")
@@ -1407,6 +1448,11 @@ function renderMe(){
  +coinLabel()+"</b><span>Coins · Recharge</span></button>"
  +'<div class="tile"><b>'+(+(p.diamonds)||0)+' ◆</b><span>Diamonds</span></div>'
  +'<button class="tile" data-act="storeTab" data-arg="gifts"><b>Bag</b><span>Gifts</span></button></div>'
+ +'<button class="listrow" data-act="vipTasks"><span style="font-size:20px">◆</span>'
+ +'<span class="grow"><b>VIP &amp; Daily Tasks</b><br><span class="mut">'
+ +(isHighest(p)?"Highest Official — no VIP tagline needed":vipTagOf(p)+" · VIP 1–50")
+ +' · free daily coins</span></span><span>›</span></button>'
+ +myFamilyCardHTML()
  +(isHighest(p)?'<button class="listrow" data-act="go" data-arg="official">'
    +'<span style="font-size:20px">◆</span><span class="grow"><b>Highest Official</b><br>'
    +'<span class="mut">Only you — ghost, monitor, bans, events</span></span><span>›</span></button>':"")
@@ -1416,12 +1462,15 @@ function renderMe(){
  +'<span class="grow"><b>Report abuse</b><br><span class="mut">Private to Highest Official · screenshot proof</span></span><span>›</span></button>'
  +'<button class="listrow" data-act="go" data-arg="settings"><span style="font-size:20px">⚙</span>'
  +'<span class="grow"><b>Settings</b><br><span class="mut">Voice, banners, account</span></span><span>›</span></button>'
+ +galleryHTML(p,true)
  +'<div class="card"><label>Tagline</label><input id="taglinein" type="text" value="'
  +esc(p.tagline||"")+'"><label>About me</label><textarea id="bioin" rows="2">'
  +esc(p.bio||"")+'</textarea><button class="btn" data-act="saveBio">Save</button></div>'
  +'<button class="btn ghost" data-act="signOut">Sign out</button>';
  const f=$("photofile");
  if(f)f.addEventListener("change",()=>addPhoto(f.files&&f.files[0]));
+ const gf=$("galleryfiles");
+ if(gf)gf.addEventListener("change",()=>addGalleryPhotos(gf.files));
 }
 function addPhoto(file){
  if(!file)return;
@@ -2041,7 +2090,10 @@ function renderStore(){
     +label+"</button></div></div>"}).join("")+"</div>";
  }else if(S.storeTab==="gifts"){
   body='<p class="note">Send gifts inside a room — tap 🎁 in the room dock.</p>'
-  +'<div class="storegrid">'+GIFTS.map(g=>'<div class="storecell">'
+  +'<h3>⭐ Starter gifts — 1, 2, 3 &amp; 5 coins</h3><div class="storegrid">'
+  +STARTER_GIFTS.map(g=>'<div class="storecell"><img class="entimg" src="'
+   +ASSETS.gifts[g[2]]+'" alt=""><b>'+g[0]+'</b><small>🪙 '+g[1]+'</small></div>').join("")
+  +'</div><h3>All gifts</h3><div class="storegrid">'+GIFTS.slice(4).map(g=>'<div class="storecell">'
    +'<img class="entimg" src="'+ASSETS.gifts[g[2]]+'" alt=""><b>'+g[0]
    +"</b><small>🪙 "+g[1].toLocaleString()+"</small></div>").join("")+"</div>"
   +"<h3>🎒 My Bag</h3>"
@@ -2049,7 +2101,8 @@ function renderStore(){
      +esc(b)+'</b></span><span class="mut">regift in a room</span></div>').join("")
    :'<p class="note">Gifts from opened task boxes wait here for regifting.</p>');
  }else{
-  body='<p class="note">Free bonus coins on every recharge. '
+  body=vipSectionHTML()+familyBoostHTML()
+  +'<p class="note">Free bonus coins on every recharge. '
   +"Payments are not connected yet — no charge is made here.</p>"
   +PACKS.map(pk=>'<div class="listrow"><span style="font-size:24px">🪙</span>'
    +'<span class="grow"><b>'+pk[0]+" — "+pk[1].toLocaleString()+" coins</b><br>"
@@ -2240,7 +2293,8 @@ function renderRoom(){
       :'<span class="av" style="width:'+size+"px;height:"+size+'px">✦</span>')
     +'<span class="nm">'+esc(p?String(p.stage_name||"Singer").toUpperCase()
       :(S.closed[i]?"🔒 Closed":"Open"))
-    +(i===0&&p?' <span class="badge">HOST'+(rm.is_official?" · OFFICIAL":"")+"</span>":"")
+    +(p?(i===0?' <span class="badge">HOST'+(rm.is_official?" · OFFICIAL":"")+"</span>"
+      +(isHighest(p)?"":" "+tagOf(p)):' '+tagOf(p)):"")
     +"</span>"
     +(p&&(S.roomMuted[String(p.id)]||(S.presence[String(p.id)]||{}).muted)?'<span class="no">🔇 muted</span>':"")
     +(i>0?'<span class="no">NO.'+i+"</span>":"")+"</button>";
@@ -2248,7 +2302,7 @@ function renderRoom(){
   body=html+"</div>";
   const aud=people.filter(x=>x.where==="Audience");
   if(aud.length)body+='<p class="note" style="text-align:center">In the audience: '
-   +aud.map(x=>esc(x.p.stage_name)).join(", ")+"</p>";
+   +aud.map(x=>esc(x.p.stage_name)+" "+tagOf(x.p)).join(", ")+"</p>";
  }else{
   const now=S.queue[0];
   const singer=now?(S.profiles[String(now.added_by_id)]
@@ -2312,11 +2366,13 @@ function renderChat(){
   +(S.room&&S.room.is_official?"the VOCAL VIBES INTERNATIONAL OFFICIAL ROOM"
     :esc(S.room?S.room.title:""))+" — tap a seat to sit</div>"
   +S.chat.map(m=>{
-   if(m.giftimg)return '<div class="msg"><b>'+esc(m.name)+'</b> <img class="cgift" src="'
+   const mp=S.profiles[String(m.user_id||m.fromId||"")]||{stage_name:m.name};
+   const mt=" "+tagOf(mp);
+   if(m.giftimg)return '<div class="msg"><b>'+esc(m.name)+'</b>'+mt+' <img class="cgift" src="'
     +ASSETS.gifts[m.giftimg]+'" alt=""> sent '+esc(m.gift)+" to "+esc(m.to)+"</div>";
-   if(m.emote)return '<div class="msg"><b>'+esc(m.name)+'</b> <img class="emote" src="'
+   if(m.emote)return '<div class="msg"><b>'+esc(m.name)+'</b>'+mt+' <img class="emote" src="'
     +ASSETS.emotes[m.emote]+'" alt="'+esc(m.emote)+'"></div>';
-   return '<div class="msg"><b>'+esc(m.name)+"</b> "+esc(m.text)+"</div>"}).join("");
+   return '<div class="msg"><b>'+esc(m.name)+"</b>"+mt+" "+esc(m.text)+"</div>"}).join("");
  el.scrollTop=el.scrollHeight;
 }
 function onChat(d){
@@ -2329,7 +2385,7 @@ function sendChat(){
  const inp=$("chatin"),text=(inp.value||"").trim();
  if(!text||!S.room)return;inp.value="";
  const m={room_id:String(S.room.id),user_id:String(S.profile.id),
-  name:S.profile.stage_name,text,at:Date.now()};
+  name:S.profile.stage_name,vip_level:vipOf(S.profile),text,at:Date.now()};
  S.chat.push(m);renderChat();broadcast("chat",m);
  if(S.sb)S.sb.from("room_messages").insert({room_id:S.room.id,
   user_id:S.profile.id,sender_name:S.profile.stage_name,message:text})
@@ -2535,8 +2591,9 @@ function openGifts(){
   '<div class="chips">'+people.map(x=>'<button class="chip'
    +(String(S.selTo)===String(x.p.id)?" on":"")
    +'" data-act="giftTo" data-arg="'+esc(x.p.id)+'">'+esc(x.p.stage_name)+"</button>").join("")
-  +'</div><div class="giftgrid">'
-  +GIFTS.map((g,i)=>'<button class="giftcell'+(S.selGift===i?" sel":"")
+  +'</div><div class="giftgrid"><div class="starterhead">⭐ Starter gifts — 1 · 2 · 3 · 5 coins</div>'
+  +GIFTS.map((g,i)=>(i===4?'<div class="starterhead">All gifts</div>':"")
+    +'<button class="giftcell'+(S.selGift===i?" sel":"")
     +'" data-act="giftSel" data-arg="'+i+'"><img src="'+ASSETS.gifts[g[2]]+'" alt="">'
     +"<b>"+g[0]+"</b>🪙 "+g[1].toLocaleString()+"</button>").join("")
   +'</div><div class="sendbar"><span>🪙 '
@@ -2562,7 +2619,9 @@ function sendGift(){
   to:recip.stage_name,toId:String(S.selTo),qty:S.giftQty,
   eid:"g"+Date.now()+Math.random().toString(36).slice(2,7),at:Date.now()};
  closePanel();onGift(d,true);broadcast("gift",d);
- toast("Sent "+g[0]+" ×"+S.giftQty+" to "+d.to);
+ const fx=giftFamilyXP(total,d.toId);
+ toast("Sent "+g[0]+" ×"+S.giftQty+" to "+d.to
+  +(fx?" · +"+fx.amount+" Family XP"+(fx.inside?" (inside-family bonus)":""):""));
 }
 const seenGifts={};
 function onGift(d,mine){
@@ -2909,6 +2968,7 @@ function showProfile(id){S.profileOf=String(id);
   +'<p class="note"><span class="onlinedot'+(on?" on":"")+'"></span>'
   +(on?"Online":"Offline")+" · "+vidOf(p)
   +(isHighest(p)?"":"<br>Followers &amp; following are private.")+"</p>"
+  +(familyRoleLabel(p)?'<p><span class="badge fam">'+esc(familyRoleLabel(p))+"</span></p>":"")
   +(p.tagline?'<p class="note">'+esc(p.tagline)+"</p>":"")
   +(p.bio?'<p class="note">'+esc(p.bio)+"</p>":"")
   +'<div class="row" style="justify-content:center;gap:10px;margin-top:12px">'
@@ -2919,8 +2979,459 @@ function showProfile(id){S.profileOf=String(id);
      +(!isHighest(p)?'<button class="pill" data-act="openReport" data-arg="'+esc(p.id)+'">Report</button>':"")
      +(S.room&&canModerateTarget(S.room,S.profile,p).ok
        ?'<button class="pill" data-act="roomModeration" data-arg="'+esc(p.id)+'">Room moderation</button>':""):"")
-  +'<button class="pill" data-act="closeModal">Close</button></div></div>');
+  +'<button class="pill" data-act="closeModal">Close</button></div>'
+  +galleryHTML(p,String(p.id)===String(S.profile.id))+'</div>');
+ const gf2=$("galleryfiles");
+ if(gf2)gf2.addEventListener("change",()=>addGalleryPhotos(gf2.files));
+ loadGallery(p);
 }
+
+/* ---------- Families / VIP 1-50 / daily tasks / starter gifts / gallery ----------
+   Server tables (families, family_members, profile_photos + storage bucket
+   profile-gallery) are attempted when present; until SUPABASE-SETUP-FAMILIES-
+   VIP-GALLERY.sql is run, data saves on this device and labels say so. */
+const familyKey="vvi_families",taskKey="vvi_daily_tasks";
+function localFamilies(){const a=lsGet(familyKey,[]);return Array.isArray(a)?a:[]}
+function saveLocalFamilies(a){lsSet(familyKey,a.slice(0,100))}
+function normalizeFamily(f){if(!f)return f;const members=Array.isArray(f.members)?f.members:[];
+ return Object.assign({},f,{id:String(f.id),name:f.name||"Family",motto:f.motto||"",
+  captain_id:String(f.captain_id||f.owner_id||""),
+  created_at:f.created_at||new Date().toISOString(),
+  status:f.status||"active",xp:Math.max(0,+f.xp||0),members:members.map(m=>({user_id:String(m.user_id||m.id),
+   stage_name:m.stage_name||"Singer",role:m.role||"member",joined_at:m.joined_at||f.created_at})),
+  audit:Array.isArray(f.audit)?f.audit:[]})}
+function allFamilies(){const seen=new Set(),out=[];
+ localFamilies().concat(S.families||[]).forEach(f=>{const n=normalizeFamily(f);
+  if(n&&!seen.has(n.id)){seen.add(n.id);out.push(n)}});return out}
+function familyById(id){return allFamilies().find(f=>f.id===String(id))||null}
+function myFamily(){if(!S.profile)return null;
+ return allFamilies().find(f=>f.status!=="dissolved"
+  &&f.members.some(m=>m.user_id===String(S.profile.id)))||null}
+function familyRoleOf(p){if(!p)return null;
+ for(const f of allFamilies()){if(f.status==="dissolved")continue;
+  const m=f.members.find(x=>x.user_id===String(p.id));
+  if(m)return{family:f,member:m,role:m.role}}return null}
+function familyRoleLabel(p){const r=familyRoleOf(p);if(!r)return"";
+ const label={captain:"Captain",co_captain:"Co-Captain",admin:"Family Admin",member:"Member"}[r.role]||"Member";
+ return r.family.name+" · "+label}
+function familyDeadline(f){return new Date(f.created_at).getTime()+7*86400000}
+function familyStatus(f,now){now=now||Date.now();
+ if(f.status==="dissolved")return{dissolved:true,label:"Dissolved"};
+ const n=f.members.length,daysLeft=Math.ceil((familyDeadline(f)-now)/86400000);
+ if(n>=3)return{ok:true,label:"Active · "+n+" members"};
+ if(now>familyDeadline(f))return{expired:true,label:"Under 3 members after 7 days — dissolve check due"};
+ return{atRisk:true,label:n+" of 3 members needed · "+Math.max(0,daysLeft)+" day(s) left"}}
+/* Family Levels 1-20: cumulative XP to reach level L = 50*(L-1)^2
+   (L2=50, L3=200, L5=800, L10=4,050, L20=18,050). Rates for Roxy approval:
+   daily sign-in +10 XP, sitting task +20 XP, gifts base XP = ceil(coins/10)
+   (min 1), doubled when gifting inside your own family. */
+const FAM_MAX_LEVEL=20,FAM_XP_SIGNIN=10,FAM_XP_SIT=20,FAM_GIFT_BONUS=2;
+function familyLevelForXP(xp){xp=Math.max(0,+xp||0);
+ let lvl=1;while(lvl<FAM_MAX_LEVEL&&xp>=50*lvl*lvl)lvl++;return lvl}
+function familyXPInfo(f){const xp=Math.max(0,+(f&&f.xp)||0),level=familyLevelForXP(xp);
+ const floor=50*(level-1)*(level-1);
+ const next=level>=FAM_MAX_LEVEL?null:50*level*level;
+ const pct=next==null?100:Math.min(100,Math.round((xp-floor)/(next-floor)*100));
+ return{xp,level,next,pct,toNext:next==null?0:next-xp}}
+function familyXPBarHTML(f){const i=familyXPInfo(f);
+ return '<span class="badge famlvl">Family Level '+i.level+" / "+FAM_MAX_LEVEL+"</span>"
+  +'<span class="xpbar" role="progressbar" aria-valuenow="'+i.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+i.pct+'%"></i></span>'
+  +'<span class="mut">'+i.xp.toLocaleString()+" XP"
+  +(i.next==null?" · Max level 👑":" · "+i.toNext.toLocaleString()+" XP to Level "+(i.level+1))
+  +"</span>"}
+function awardFamilyXP(amount,why){const f=myFamily();if(!f||!(amount>0))return null;
+ const before=familyLevelForXP(f.xp);f.xp=Math.max(0,(+f.xp||0))+Math.round(amount);
+ const after=familyLevelForXP(f.xp);
+ familyAudit(f,"+"+Math.round(amount)+" Family XP — "+why+" (total "+f.xp+" XP, Level "+after+").");
+ persistFamily(f);
+ if(after>before)toast("🎉 "+f.name+" reached Family Level "+after+"!");
+ return{family:f,xp:f.xp,level:after,leveledUp:after>before}}
+function giftFamilyXP(coins,recipientId){const f=myFamily();if(!f)return null;
+ const inside=f.members.some(m=>m.user_id===String(recipientId));
+ const base=Math.max(1,Math.ceil((+coins||0)/10));
+ const amount=inside?base*FAM_GIFT_BONUS:base;
+ const r=awardFamilyXP(amount,(inside?"gift inside family (bonus ×"+FAM_GIFT_BONUS+")":"gift outside family"));
+ return r?Object.assign(r,{amount,base,inside}):null}
+function familyBoostHTML(){return '<div class="card"><b>🚀 Family boosts</b> '
+ +'<span class="badge">Coming Soon</span><p class="note">Recharge-based family XP boosts '
+ +'are <b>Coming Soon</b> — billing is not active yet, so nothing can be bought or charged here today.</p></div>'}
+function familyAudit(f,note){f.audit=f.audit||[];
+ f.audit.unshift({at:new Date().toISOString(),by:S.profile?S.profile.stage_name:"System",note})}
+function persistFamily(f){const all=localFamilies().filter(x=>String(x.id)!==f.id);
+ all.unshift(f);saveLocalFamilies(all);
+ S.families=all.map(normalizeFamily).concat((S.families||[])
+  .filter(x=>!all.some(y=>String(y.id)===String(x.id))));
+ if(S.sb&&S.profile){try{
+  S.sb.from("families").upsert({id:f.id,name:f.name,motto:f.motto,
+   captain_id:f.captain_id,status:f.status,created_at:f.created_at})
+   .then(r=>{if(r&&!r.error)S.familyServer=true},()=>{});
+  try{S.sb.from("families").update({xp:f.xp||0}).eq("id",f.id).then(()=>{},()=>{})}catch(e){}
+  f.members.forEach(m=>S.sb.from("family_members").upsert(
+   {family_id:f.id,user_id:m.user_id,role:m.role,joined_at:m.joined_at})
+   .then(()=>{},()=>{}));
+ }catch(e){}}}
+async function loadFamilies(){S.families=localFamilies().map(normalizeFamily);
+ if(S.sb&&S.profile){try{
+  const r=await S.sb.from("families").select("*").limit(100);
+  if(r&&!r.error&&Array.isArray(r.data)){S.familyServer=true;
+   const rm=await S.sb.from("family_members").select("*").limit(500);
+   const mem=(rm&&!rm.error&&Array.isArray(rm.data))?rm.data:[];
+   const server=r.data.map(f=>normalizeFamily(Object.assign({},f,
+    {members:mem.filter(m=>String(m.family_id)===String(f.id))})));
+   const ids=new Set(server.map(f=>f.id));
+   S.families=server.concat(S.families.filter(f=>!ids.has(f.id)));}}
+ catch(e){}}
+ S.familyLoaded=true;checkFamilyDeadlines();
+ if(S.screen==="party")renderParty();if(S.screen==="home")renderHome();
+ if(S.screen==="me")renderMe();return S.families}
+function checkFamilyDeadlines(now){now=now||Date.now();let changed=false;
+ allFamilies().forEach(f=>{const st=familyStatus(f,now);
+  if(st.expired&&f.status==="active"){f.status="pending_dissolve";
+   familyAudit(f,"Auto-check: under 3 members after 7 days — awaiting Captain confirmation to dissolve.");
+   persistFamily(f);changed=true}});
+ return changed}
+function myFamilyCardHTML(){const f=myFamily();
+ if(!f)return '<div class="card"><div class="row"><span style="font-size:22px">👨‍👩‍👧</span>'
+  +'<span class="grow"><b>Family</b><br><span class="mut">Create your own family — you become Captain. '
+  +'Needs 3+ members within 7 days.</span></span>'
+  +'<button class="pill gold" data-act="createFamily">Create Family</button></div></div>';
+ const st=familyStatus(f);
+ return '<div class="card"><div class="row"><span style="font-size:20px">👨‍👩‍👧</span>'
+  +'<span class="grow"><b>'+esc(f.name)+'</b><br>'
+  +'<span class="mut">'+esc(familyRoleLabel(S.profile))+" · "+esc(st.label)+'</span></span>'
+  +'<button class="pill gold" data-act="openFamily" data-arg="'+esc(f.id)+'">Open</button></div>'
+  +familyXPBarHTML(f)+'</div>'}
+function familiesListHTML(){const list=allFamilies().filter(f=>f.status!=="dissolved");
+ if(!list.length)return '<div class="card note">No families yet — tap ＋ Create Family and become Captain. '
+  +'A family needs 3+ members within 7 days.</div>'
+  +'<p class="note">'+(S.familyServer?"Families save to the server."
+    :"Server setup pending — families save on this device until the setup is run.")+"</p>";
+ return list.map(f=>{const st=familyStatus(f);const mine=myFamily()&&myFamily().id===f.id;
+  return '<div class="card"><b>'+esc(f.name)+'</b> <span class="badge fam">'
+   +f.members.length+' members</span>'+familyXPBarHTML(f)+'<p class="note">'+esc(f.motto||"")
+   +'<br>Captain: '+esc((f.members.find(m=>m.role==="captain")||{}).stage_name||"—")
+   +' · Created '+new Date(f.created_at).toLocaleDateString()
+   +'<br>'+esc(st.label)+'</p><div class="row" style="gap:8px">'
+   +'<button class="pill gold" data-act="openFamily" data-arg="'+esc(f.id)+'">Open</button>'
+   +(mine?"":'<button class="pill" data-act="joinFamily" data-arg="'+esc(f.id)+'">Join family</button>')
+   +"</div></div>"}).join("")
+  +'<p class="note">'+(S.familyServer?"Families save to the server."
+    :"Server setup pending — families save on this device until the setup is run.")+"</p>"}
+function openCreateFamily(){
+ showModal("<h2>Create Family</h2>"
+  +'<p class="note">You become <b>Captain</b>. Assign Co-Captain and Admin titles, '
+  +'grow to <b>3+ members within 7 days</b>, or the family is dissolved after a confirmation check.</p>'
+  +'<label>Family name</label><input id="famname" type="text" placeholder="e.g. Golden Voices">'
+  +'<label>Motto (optional)</label><input id="fammotto" type="text" placeholder="Sing, heal, shine">'
+  +'<div style="height:10px"></div><button class="btn" data-act="createFamilyGo">Create Family — I am Captain</button>'
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+function createFamilyGo(){const name=($("famname").value||"").trim();
+ if(!name){toast("Give your family a name");return}
+ if(myFamily()){toast("You are already in a family — leave it first");return}
+ const now=new Date().toISOString();
+ const f=normalizeFamily({id:"family-"+Date.now(),name,
+  motto:($("fammotto").value||"").trim(),captain_id:String(S.profile.id),
+  created_at:now,status:"active",
+  members:[{user_id:String(S.profile.id),stage_name:S.profile.stage_name,
+   role:"captain",joined_at:now}],audit:[]});
+ familyAudit(f,"Family created. Captain: "+S.profile.stage_name+". Needs 3+ members by "
+  +new Date(familyDeadline(f)).toLocaleDateString()+".");
+ persistFamily(f);openFamily(f.id);
+ toast("Family created — you are Captain ✓")}
+function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");return}
+ checkFamilyDeadlines();const st=familyStatus(f);
+ const me=f.members.find(m=>m.user_id===String(S.profile.id));
+ const isCap=me&&me.role==="captain",isCo=me&&me.role==="co_captain";
+ const canManage=isCap||isCo||isHighest(S.profile);
+ const others=Object.values(S.profiles).filter(p=>p&&String(p.id)!==String(S.profile.id)
+  &&!f.members.some(m=>m.user_id===String(p.id)));
+ showModal("<h2>👨‍👩‍👧 "+esc(f.name)+"</h2>"
+  +(f.motto?'<p class="note">'+esc(f.motto)+"</p>":"")
+  +'<p class="note"><b>'+f.members.length+' members</b> · Created '
+  +new Date(f.created_at).toLocaleDateString()+" · "+esc(st.label)
+  +'<br>'+(S.familyServer?"Saved to the server."
+    :"Server setup pending — saved on this device until the setup is run.")+"</p>"
+  +'<div class="card"><b>⭐ Family Level &amp; XP</b>'+familyXPBarHTML(f)
+  +'<p class="note">Earn Family XP: daily sign-in +'+FAM_XP_SIGNIN+' XP · sitting task +'
+  +FAM_XP_SIT+' XP · gifts base XP = coins ÷ 10 (rounded up, min 1), '
+  +'<b>doubled (×'+FAM_GIFT_BONUS+') when gifting inside your own family</b>.</p></div>'
+  +familyBoostHTML()
+  +(f.status==="pending_dissolve"
+    ?'<div class="card"><b>⚠ Dissolve check</b><p class="note">Under 3 members after 7 days. '
+     +'Dissolve this family, or keep testing for 7 more days? The choice is written in the audit notes.</p>'
+     +'<div class="row" style="gap:8px"><button class="dangerbtn" style="flex:1" data-act="dissolveFamily" data-arg="'
+     +esc(f.id)+'">Dissolve family</button>'
+     +'<button class="pill" data-act="extendFamily" data-arg="'+esc(f.id)+'">Keep 7 more days (testing)</button></div></div>':"")
+  +"<h3>Members &amp; titles</h3>"
+  +f.members.map(m=>{const p=S.profiles[m.user_id]||{id:m.user_id,stage_name:m.stage_name};
+    return '<div class="listrow" style="flex-wrap:wrap">'+avatarHTML(p,42)
+     +'<span class="grow" style="min-width:130px"><b>'+esc(m.stage_name)+'</b> '+tagOf(p)
+     +'<br><span class="mut">'+({captain:"Captain",co_captain:"Co-Captain",
+       admin:"Admin",member:"Member"}[m.role]||"Member")
+     +' · joined '+new Date(m.joined_at).toLocaleDateString()+"</span></span>"
+     +(canManage&&m.role!=="captain"
+       ?'<span style="display:flex;gap:6px;flex-wrap:wrap;width:100%;padding-left:54px">'
+        +'<select data-famrole="'+esc(m.user_id)+'" style="width:auto;flex:1;min-width:120px">'
+        +[["member","Member"],["admin","Admin"],["co_captain","Co-Captain"]]
+         .map(r=>'<option value="'+r[0]+'"'+(m.role===r[0]?" selected":"")+">"+r[1]+"</option>").join("")
+        +'</select><button class="chip" data-act="famRole" data-arg="'
+        +esc(f.id)+":"+esc(m.user_id)+'">Set title</button>'
+        +(isCap||isHighest(S.profile)?'<button class="chip" data-act="famRemove" data-arg="'
+          +esc(f.id)+":"+esc(m.user_id)+'">Remove</button>':"")+"</span>"
+       :"")+"</div>"}).join("")
+  +(canManage&&others.length
+    ?'<label>Add a member</label><div class="row" style="gap:8px">'
+     +'<select id="famadd" class="grow">'+others.map(p=>'<option value="'+esc(p.id)+'">'
+      +esc(p.stage_name)+" · "+vidOf(p)+"</option>").join("")+"</select>"
+     +'<button class="pill gold" data-act="famAdd" data-arg="'+esc(f.id)+'">Add</button></div>':"")
+  +(!me&&f.status!=="dissolved"
+    ?'<button class="btn" data-act="joinFamily" data-arg="'+esc(f.id)+'">Join this family</button>':"")
+  +(me&&me.role!=="captain"
+    ?'<button class="btn ghost" data-act="leaveFamily" data-arg="'+esc(f.id)+'">Leave family</button>':"")
+  +(isCap?'<button class="btn ghost" data-act="runFamilyCheck" data-arg="'+esc(f.id)
+    +'">Run 7-day member check</button>':"")
+  +(f.audit&&f.audit.length?"<h3>Audit notes</h3>"+f.audit.slice(0,8).map(a=>
+    '<p class="note">• '+new Date(a.at).toLocaleString()+" — "+esc(a.note)
+    +" ("+esc(a.by)+")</p>").join(""):"")
+  +'<button class="btn" data-act="closeModal">Close</button>')}
+function joinFamily(id){const f=familyById(id);if(!f)return;
+ if(myFamily()){toast("You are already in a family");return}
+ f.members.push({user_id:String(S.profile.id),stage_name:S.profile.stage_name,
+  role:"member",joined_at:new Date().toISOString()});
+ familyAudit(f,S.profile.stage_name+" joined ("+f.members.length+" members).");
+ persistFamily(f);openFamily(id);toast("Welcome to "+f.name+" ✓")}
+function famAdd(id){const f=familyById(id),sel=$("famadd");if(!f||!sel)return;
+ const p=S.profiles[sel.value];if(!p)return;
+ f.members.push({user_id:String(p.id),stage_name:p.stage_name,role:"member",
+  joined_at:new Date().toISOString()});
+ familyAudit(f,p.stage_name+" added by "+S.profile.stage_name+" ("+f.members.length+" members).");
+ persistFamily(f);openFamily(id)}
+function famRole(arg){const[id,uid]=String(arg).split(":");const f=familyById(id);
+ const sel=document.querySelector('[data-famrole="'+uid+'"]');if(!f||!sel)return;
+ const m=f.members.find(x=>x.user_id===uid);if(!m||m.role==="captain")return;
+ m.role=sel.value;
+ familyAudit(f,m.stage_name+" title set to "+sel.value+" by "+S.profile.stage_name+".");
+ persistFamily(f);openFamily(id);toast("Title saved ✓")}
+function famRemove(arg){const[id,uid]=String(arg).split(":");const f=familyById(id);if(!f)return;
+ const m=f.members.find(x=>x.user_id===uid);
+ f.members=f.members.filter(x=>x.user_id!==uid);
+ familyAudit(f,(m?m.stage_name:uid)+" removed by "+S.profile.stage_name+".");
+ persistFamily(f);openFamily(id)}
+function leaveFamily(id){const f=familyById(id);if(!f)return;
+ f.members=f.members.filter(m=>m.user_id!==String(S.profile.id));
+ familyAudit(f,S.profile.stage_name+" left the family.");
+ persistFamily(f);closeModal();if(S.screen==="me")renderMe();if(S.screen==="home")renderHome();
+ toast("Left "+f.name)}
+function dissolveFamily(id){const f=familyById(id);if(!f)return;
+ f.status="dissolved";
+ familyAudit(f,"Family dissolved after confirmation — under 3 members after 7 days.");
+ persistFamily(f);closeModal();if(S.screen==="party")renderParty();
+ toast(f.name+" dissolved")}
+function extendFamily(id){const f=familyById(id);if(!f)return;
+ f.created_at=new Date(Date.now()-0).toISOString();f.status="active";
+ familyAudit(f,"Testing extension confirmed by Captain — 7 more days to reach 3 members.");
+ persistFamily(f);openFamily(id)}
+function runFamilyCheck(id){const f=familyById(id);if(!f)return;
+ const st=familyStatus(f);
+ if(st.expired||f.status==="pending_dissolve"){f.status="pending_dissolve";
+  familyAudit(f,"7-day check run: "+f.members.length+" members — dissolve confirmation shown.");
+  persistFamily(f)}
+ openFamily(id);toast(st.label)}
+
+/* VIP 1-50 + daily tasks */
+const SIT_MINUTES=10,SIT_COINS=10; /* confirmed by Roxy 2026-12-21 */
+function vipSectionHTML(){const cur=vipOf(S.profile);
+ return '<div class="card"><b>◆ VIP 1–50</b><p class="note">'
+  +(isHighest(S.profile)?"Highest Official — you never need a VIP tagline beside your name."
+    :"Your tagline: <b>"+vipTagOf(S.profile)+"</b> — new singers start as NWNU and upgrade to VIP.")
+  +'<br>VIP renews monthly through Recharge. <b>Coming Soon</b> — billing is not active yet, '
+  +'so no charge is made and no VIP is sold here today.</p>'
+  +'<div class="vipgrid">'+Array.from({length:50},(_,i)=>i+1).map(v=>
+    '<div class="vipcell'+(v===cur?" cur":"")+'">VIP '+v+"</div>").join("")+"</div></div>"}
+function todayKey(){const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function taskState(){const all=lsGet(taskKey,{}),k=S.profile?String(S.profile.id):"guest";
+ if(!all[k]||all[k].date!==todayKey())
+  all[k]={date:todayKey(),signin:false,sitSeconds:0,sitClaimed:false};
+ return{all,k,st:all[k]}}
+function saveTasks(t){lsSet(taskKey,t.all)}
+function grantCoins(n,label){if(!isHighest(S.profile))setCoins(coins()+n);
+ toast(label+" +"+n+" free coins ✓")}
+function dailyTasksHTML(){const t=taskState(),st=t.st;
+ const mins=Math.min(SIT_MINUTES,Math.floor(st.sitSeconds/60));
+ const pct=Math.min(100,Math.round(st.sitSeconds/(SIT_MINUTES*60)*100));
+ return '<div class="card"><b>🎁 Daily free coins</b>'
+  +'<div class="taskrow"><span class="grow"><b>Daily sign-in</b><br>'
+  +'<span class="mut">Once per day · 5 free coins</span></span>'
+  +(st.signin?'<span class="badge">Claimed ✓</span>'
+    :'<button class="pill gold" data-act="claimSignin">Claim 5</button>')+"</div>"
+  +'<div class="taskrow"><span class="grow"><b>Sitting down</b><br>'
+  +'<span class="mut">Sit in a seat for '+SIT_MINUTES+' minutes · '+SIT_COINS
+  +' free coins<br>'+mins+" / "+SIT_MINUTES
+  +' minutes today</span><span class="progress"><i style="width:'+pct+'%"></i></span></span>'
+  +(st.sitClaimed?'<span class="badge">Claimed ✓</span>'
+    :st.sitSeconds>=SIT_MINUTES*60
+      ?'<button class="pill gold" data-act="claimSit">Claim '+SIT_COINS+"</button>"
+      :'<span class="badge nwnu">'+mins+" min</span>")+"</div>"
+  +'<p class="note">Starter gifts in any room: 1 · 2 · 3 · 5 coins.</p></div>'}
+function claimSignin(){const t=taskState();if(t.st.signin){toast("Already claimed today");return}
+ t.st.signin=true;saveTasks(t);grantCoins(5,"Daily sign-in");awardFamilyXP(FAM_XP_SIGNIN,"daily sign-in task");
+ if(S.screen==="home")renderHome()}
+function claimSit(){const t=taskState();
+ if(t.st.sitClaimed){toast("Already claimed today");return}
+ if(t.st.sitSeconds<SIT_MINUTES*60){toast("Sit "+SIT_MINUTES+" minutes first");return}
+ t.st.sitClaimed=true;saveTasks(t);grantCoins(SIT_COINS,"Sitting down");awardFamilyXP(FAM_XP_SIT,"sitting down task");
+ if(S.screen==="home")renderHome()}
+function addSeatSeconds(sec){const t=taskState();t.st.sitSeconds+=sec;saveTasks(t);return t.st}
+function startSeatTaskTimer(){if(S.seatTimer)return;
+ S.seatTimer=setInterval(()=>{if(S.profile&&S.room&&S.mySeat!=null&&!document.hidden)
+  addSeatSeconds(15)},15000)}
+function openVipTasks(){showModal("<h2>◆ VIP &amp; Daily Tasks</h2>"
+ +vipSectionHTML()+dailyTasksHTML()
+ +'<button class="btn" data-act="closeModal">Close</button>')}
+
+/* Profile photo gallery */
+const GALLERY_MAX=12,GALLERY_FILE_MAX=8*1024*1024;
+function galleryKey(id){return"vvi_gallery_"+String(id)}
+function localGallery(id){const a=lsGet(galleryKey(id),[]);return Array.isArray(a)?a:[]}
+function saveLocalGallery(id,a){lsSet(galleryKey(id),a.slice(0,GALLERY_MAX))}
+function galleryOf(p){if(!p)return[];
+ if(Array.isArray(p.gallery)&&p.gallery.length)return p.gallery;
+ if(Array.isArray(p.photos)&&p.photos.length)
+  return p.photos.map((u,i)=>({id:"srv-"+i,url:u,at:null}));
+ return localGallery(p.id)}
+async function loadGallery(p){if(!p||!S.sb)return;
+ try{const r=await S.sb.from("profile_photos").select("*")
+   .eq("user_id",p.id).order("sort_order",{ascending:true}).limit(GALLERY_MAX);
+  if(r&&!r.error&&Array.isArray(r.data)&&r.data.length){S.galleryServer=true;
+   p.gallery=r.data.map(x=>({id:String(x.id),url:x.url||x.photo_url,at:x.created_at}));
+   const el=$("gallerygrid");if(el)el.outerHTML=galleryGridHTML(p,
+    String(p.id)===String(S.profile.id))}}catch(e){}}
+function galleryGridHTML(p,own){const photos=galleryOf(p);
+ if(!photos.length)return '<div id="gallerygrid"><p class="note">'
+  +(own?"No gallery photos yet — add up to "+GALLERY_MAX+"."
+       :"No gallery photos yet.")+"</p></div>";
+ return '<div id="gallerygrid" class="galgrid">'+photos.map((ph,i)=>
+  '<div><button class="galcell" data-act="viewGallery" data-arg="'
+  +esc(p.id)+":"+i+'" aria-label="View photo '+(i+1)+'">'
+  +'<img src="'+esc(ph.url)+'" alt="Profile photo '+(i+1)+'"></button>'
+  +(own?'<div class="galtools">'
+    +'<button data-act="galMove" data-arg="'+i+':-1" aria-label="Move left">←</button>'
+    +'<button data-act="galDelete" data-arg="'+i+'" aria-label="Delete photo">🗑</button>'
+    +'<button data-act="galMove" data-arg="'+i+':1" aria-label="Move right">→</button></div>':"")
+  +"</div>").join("")+"</div>"}
+function galleryHTML(p,own){return '<div class="card"><b>🖼 Photo gallery</b>'
+ +'<p class="note">'+(own?"Add, delete and reorder your photos. ":"Tap a photo for full screen. ")
+ +"Up to "+GALLERY_MAX+" photos, each up to 8 MB, compressed on your phone. "
+ +(S.galleryServer?"Saved to the server."
+   :"Server setup pending — photos save on this device until the setup is run.")
+ +'</p><div id="galstatus" class="note"></div>'
+ +galleryGridHTML(p,own)
+ +(own?'<label class="pill gold" style="cursor:pointer;display:inline-block">＋ Add photos'
+   +'<input id="galleryfiles" type="file" accept="image/*" multiple style="display:none"></label>':"")
+ +"</div>"}
+async function compressGalleryImage(file){
+ if(file.size>GALLERY_FILE_MAX)throw new Error(file.name+" is over 8 MB");
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((res,rej)=>{const i=new Image();
+   i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const s=Math.min(1,1200/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  let q=.85,data=c.toDataURL("image/jpeg",q);
+  while(data.length>950000&&q>.45){q-=.1;data=c.toDataURL("image/jpeg",q)}
+  return data}finally{URL.revokeObjectURL(url)}}
+async function addGalleryPhotos(files){if(!files||!files.length||!S.profile)return;
+ const status=$("galstatus");const photos=localGallery(S.profile.id).slice();
+ const room=GALLERY_MAX-photos.length;
+ if(room<=0){toast("Gallery full — "+GALLERY_MAX+" photos max");return}
+ const list=[...files].slice(0,room);let done=0;
+ for(const file of list){
+  if(status)status.textContent="Uploading photo "+(done+1)+" of "+list.length+"…";
+  try{const data=await compressGalleryImage(file);
+   const ph={id:"gal-"+Date.now()+"-"+done,url:data,at:new Date().toISOString()};
+   if(S.sb){try{const blob=dataUrlBlob(data);
+     const path=String(S.profile.id)+"/"+ph.id+".jpg";
+     const up=await S.sb.storage.from("profile-gallery")
+      .upload(path,blob,{contentType:"image/jpeg",upsert:true});
+     if(up&&!up.error){const pub=S.sb.storage.from("profile-gallery").getPublicUrl(path);
+      ph.url=pub.data.publicUrl;S.galleryServer=true;
+      await S.sb.from("profile_photos").insert({user_id:S.profile.id,
+       url:ph.url,sort_order:photos.length}).then(()=>{},()=>{})}}
+    catch(e){/* storage pending: local fallback below */}}
+   photos.push(ph);done++;
+  }catch(e){if(status)status.textContent="⚠ "+e.message;
+   toast(e.message)}}
+ saveLocalGallery(S.profile.id,photos);
+ S.profile.gallery=photos;
+ if(status)status.textContent=done?("Saved "+done+" photo(s) ✓"
+  +(S.galleryServer?"":" (on this device — server setup pending)")):"";
+ const el=$("gallerygrid");
+ if(el)el.outerHTML=galleryGridHTML(S.profile,true);
+ if(S.screen==="me"&&!$("modal").classList.contains("on"))renderMe();
+ toast(done?"Gallery updated ✓":"No photos added")}
+function galMove(arg){const[i,d]=String(arg).split(":").map(Number);
+ const photos=localGallery(S.profile.id);const j=i+d;
+ if(j<0||j>=photos.length)return;
+ [photos[i],photos[j]]=[photos[j],photos[i]];
+ saveLocalGallery(S.profile.id,photos);S.profile.gallery=photos;
+ const el=$("gallerygrid");if(el)el.outerHTML=galleryGridHTML(S.profile,true);
+ persistGalleryOrder(photos)}
+function galDelete(i){const photos=localGallery(S.profile.id);
+ const[removed]=photos.splice(+i,1);
+ saveLocalGallery(S.profile.id,photos);S.profile.gallery=photos;
+ const el=$("gallerygrid");if(el)el.outerHTML=galleryGridHTML(S.profile,true);
+ if(S.sb&&removed)try{S.sb.from("profile_photos").delete()
+  .eq("user_id",S.profile.id).eq("url",removed.url).then(()=>{},()=>{})}catch(e){}
+ toast("Photo deleted")}
+function persistGalleryOrder(photos){if(!S.sb)return;
+ photos.forEach((ph,i)=>{try{S.sb.from("profile_photos")
+  .update({sort_order:i}).eq("user_id",S.profile.id).eq("url",ph.url)
+  .then(()=>{},()=>{})}catch(e){}})}
+function viewGallery(arg){const[id,idx]=String(arg).split(":");
+ const p=S.profiles[id]||(S.profile&&String(S.profile.id)===id?S.profile:{id,stage_name:"Singer"});
+ const photos=galleryOf(p);if(!photos.length)return;
+ S.galleryOwner=p;S.galleryIdx=Math.max(0,Math.min(photos.length-1,+idx||0));
+ paintGalleryView()}
+function paintGalleryView(){const p=S.galleryOwner;if(!p)return;
+ const photos=galleryOf(p),ph=photos[S.galleryIdx];if(!ph)return;
+ const own=S.profile&&String(p.id)===String(S.profile.id);
+ const el=$("galview");el.classList.add("on");
+ el.innerHTML='<div class="row">'+avatarHTML(p,46)
+  +'<span class="grow"><b>'+esc(p.stage_name)+'</b> '+tagOf(p)
+  +(familyRoleLabel(p)?' <span class="badge fam">'+esc(familyRoleLabel(p))+"</span>":"")
+  +'<br><span class="mut">'+vidOf(p)+" · Photo "+(S.galleryIdx+1)+" of "+photos.length
+  +'</span></span><button class="iconbtn" data-act="closeGallery" aria-label="Close">×</button></div>'
+  +'<img class="main" src="'+esc(ph.url)+'" alt="Profile photo">'
+  +'<div class="row" style="gap:8px;justify-content:center;margin-top:10px">'
+  +'<button class="pill" data-act="galNav" data-arg="-1">‹ Prev</button>'
+  +'<button class="pill" data-act="galNav" data-arg="1">Next ›</button>'
+  +(own||isHighest(S.profile)
+    ?'<button class="pill" data-act="galRemoveCurrent">Remove photo</button>'
+    :'<button class="pill" data-act="galReport">Report photo</button>')
+  +"</div>"}
+function galNav(d){const photos=galleryOf(S.galleryOwner);if(!photos.length)return;
+ S.galleryIdx=(S.galleryIdx+ +d+photos.length)%photos.length;paintGalleryView()}
+function closeGallery(){$("galview").classList.remove("on");$("galview").innerHTML=""}
+function galRemoveCurrent(){const p=S.galleryOwner;if(!p)return;
+ if(String(p.id)===String(S.profile.id)){galDelete(S.galleryIdx)}
+ else{ /* Highest Official moderation removal */
+  const photos=localGallery(p.id);const[removed]=photos.splice(S.galleryIdx,1);
+  saveLocalGallery(p.id,photos);p.gallery=photos;
+  if(S.sb&&removed)try{S.sb.from("profile_photos").delete()
+   .eq("user_id",p.id).eq("url",removed.url).then(()=>{},()=>{})}catch(e){}}
+ closeGallery();toast("Photo removed")}
+function galReport(){const p=S.galleryOwner;if(!p)return;
+ const report=normalizeReport({id:"report-"+Date.now(),
+  reporter_id:String(S.profile.id),reporter_stage_name:S.profile.stage_name,
+  target_id:String(p.id),target_stage_name:p.stage_name,target_vid:vidOf(p),
+  category:"other",details:"Reported profile gallery photo "+(S.galleryIdx+1)
+   +" for Highest Official review.",proof:[],status:"pending",
+  created_at:new Date().toISOString()});
+ saveReportLocal(report);closeGallery();
+ toast("Photo reported privately to Highest Official ✓")}
+
 /* ---------- store actions ---------- */
 function buyPendant(i){
  const m=store();
@@ -3082,6 +3593,27 @@ const ACTIONS={
   const team=lsGet("vvi_official_team",[]);
   team.push({stage_name:name});lsSet("vvi_official_team",team);
   renderOfficial();toast(name+" assigned as administrator ✓")},
+ createFamily:()=>openCreateFamily(),
+ createFamilyGo:()=>createFamilyGo(),
+ openFamily:a=>openFamily(a),
+ joinFamily:a=>joinFamily(a),
+ famAdd:a=>famAdd(a),
+ famRole:a=>famRole(a),
+ famRemove:a=>famRemove(a),
+ leaveFamily:a=>leaveFamily(a),
+ dissolveFamily:a=>dissolveFamily(a),
+ extendFamily:a=>extendFamily(a),
+ runFamilyCheck:a=>runFamilyCheck(a),
+ vipTasks:()=>openVipTasks(),
+ claimSignin:()=>claimSignin(),
+ claimSit:()=>claimSit(),
+ viewGallery:a=>viewGallery(a),
+ galMove:a=>galMove(a),
+ galDelete:a=>galDelete(a),
+ galNav:a=>galNav(a),
+ closeGallery:()=>closeGallery(),
+ galRemoveCurrent:()=>galRemoveCurrent(),
+ galReport:()=>galReport(),
  /* room */
  leaveRoom:()=>leaveRoom(false),
  seatTap:a=>seatTap(+a),
@@ -3203,6 +3735,12 @@ window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
  singingEnabled,loadFeatureFlags,bootstrapProfile,comingSoon,
  showEntrance,onGuestEnter,entranceState:()=>({queue:entranceQueue.length,playing:entrancePlaying}),openDM,showProfile,closeModal,renderRoom,signOut,toggleMic,toggleHear,startSong,
  stopVoice,stopSong,teardownRoomAudio,canApproveSeats,isOfficialStaff,openSeatApps,pendingSeatApps,decideApp,leaveSeat,roomMenu,roomTransmitting,syncPeerTracks,openEmotes,sendEmoji,
+ vipOf,vipTagOf,tagOf,loadFamilies,allFamilies,myFamily,familyStatus,
+ checkFamilyDeadlines,openFamily,openCreateFamily,createFamilyGo,joinFamily,
+ taskState,claimSignin,claimSit,addSeatSeconds,dailyTasksHTML,vipSectionHTML,
+ familyLevelForXP,familyXPInfo,familyXPBarHTML,awardFamilyXP,giftFamilyXP,familyBoostHTML,FAM_MAX_LEVEL,FAM_XP_SIGNIN,FAM_XP_SIT,FAM_GIFT_BONUS,
+ galleryOf,addGalleryPhotos,viewGallery,closeGallery,galMove,galDelete,
+ STARTER_GIFTS,GIFTS,SIT_MINUTES,SIT_COINS,
  voiceState:()=>({mic:!!micStream,selfMuted:S.selfMuted,mutedByRoom:S.mutedByRoom,
   transmitting:roomTransmitting(),monitorGain:monitorGain?monitorGain.gain.value:null,
   micTracks:micStream?micStream.getTracks().map(t=>t.readyState):[],
