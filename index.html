@@ -281,6 +281,19 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 #entrance.preview{align-items:flex-start;padding-top:calc(10px + env(safe-area-inset-top))}
 #entrance.preview .ewrap{margin-bottom:0}
 #entrance.preview .eimg{width:min(56vw,228px)}
+
+/* Polish2: entrance sweep higher/smaller so settled frame clears seat labels + badge */
+#entrance{align-items:flex-start;padding-top:calc(46px + env(safe-area-inset-top))}
+#entrance .ewrap{margin-bottom:0;width:min(72vw,300px)}
+#entrance .eimg{width:min(54vw,205px)}
+#entrance .enameplate{margin-top:6px;padding:5px 16px 7px;max-width:88vw}
+#entrance .ename{font-size:clamp(18px,5vw,24px);letter-spacing:3px;text-indent:3px}
+#entrance.preview{padding-top:calc(8px + env(safe-area-inset-top))}
+#entrance.preview .eimg{width:min(46vw,180px)}
+.seat .nm{font-size:11px;letter-spacing:.2px}
+/* Polish2: Store bottom row clear of fixed nav + iPhone safe area */
+#scr-store{padding-bottom:calc(142px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(142px + env(safe-area-inset-bottom))}
+#scr-store .storegrid{padding-bottom:28px}
 #giftpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:90;text-align:center;
  display:none;pointer-events:none}
 #giftpop.on{display:block}
@@ -384,7 +397,7 @@ const PENDANTS=[["Sakura Blossom",100],["Rose Gold Hearts",175],["Golden Sunflow
  ["Violet Orchid",375],["Emerald Vine",500],["Ice Snowflake",700],["Turquoise Mermaid",900],
  ["Sapphire Ocean Wave",1150],["Black Onyx Deco",1450],["Ruby Flame",1750],
  ["Golden Melody",2100],["Rainbow Opal",2500]];
-const ENTRANCES=[["carriage","Crystal Carriage",900,"VIP 6"],["blimp","Celebration Blimp",2900,"VIP 5"],
+const ENTRANCES=[["carriage","Crystal Carriage",900,"VIP 5"],["blimp","Celebration Blimp",2900,"VIP 6"],
  ["city","City Lights",4200,"VIP 7"],["yacht","Midnight Yacht",6500,"VIP 10"],
  ["car","Midnight Sports Car",6500,"VIP 10"],["dragon","Golden Dragon",8800,"VIP 11"],
  ["palace","Palace Staircase",10000,"VIP 13"],["wings","Golden Wings",20000,"VIP 16"]];
@@ -2477,13 +2490,17 @@ function sendEmote(kind){
 }
 /* Entrance queue: pendants stay on avatar; entrance object sweeps the
    full-viewport stage. Kept-8 entrances + official wings. */
-const entranceQueue=[];let entrancePlaying=false;
-function onGuestEnter(userId,entranceId,profile,preview){
+const entranceQueue=[];let entrancePlaying=false;const entranceSeen={};
+function onGuestEnter(userId,entranceId,profile,preview,onDone){
  const p=profile||S.profiles[String(userId)]||{id:userId,stage_name:"Singer"};
  let kind="store",entId=entranceId;
  if(entranceId==="official"||entranceId==="vip17"||entranceId==="wings-official"){kind=entranceId;entId=""}
  else if(!ENTRANCES.some(e=>e[0]===entranceId)){entId="wings"}
- entranceQueue.push({userId:String(userId),entranceId:entId||kind,kind,profile:p,preview:!!preview});
+ const key=String(userId)+"|"+(entId||kind)+"|"+(S.room?String(S.room.id):"");
+ if(!preview){const now=Date.now();
+  if(entranceSeen[key]&&now-entranceSeen[key]<6000)return entranceQueue.length;
+  entranceSeen[key]=now}
+ entranceQueue.push({userId:String(userId),entranceId:entId||kind,kind,profile:p,preview:!!preview,onDone:typeof onDone==="function"?onDone:null});
  playEntranceQueue();return entranceQueue.length}
 function playEntranceQueue(){
  if(entrancePlaying)return;const item=entranceQueue.shift();if(!item)return;
@@ -2504,7 +2521,7 @@ function playEntranceQueue(){
    const btn=document.querySelectorAll("#roombody .seat")[+i];
    const av=btn&&btn.querySelector(".av");
    if(av){av.classList.add("settle");setTimeout(()=>av.classList.remove("settle"),950)}}});
-  entrancePlaying=false;playEntranceQueue();
+  entrancePlaying=false;if(item.onDone)try{item.onDone()}catch(e){} playEntranceQueue();
  },3950)}
 function showEntrance(p,kind,entId){if(!p)return;
  return onGuestEnter(p.id,kind==="store"?(entId||"wings"):kind,p,false)}
@@ -2945,11 +2962,13 @@ function previewEntrance(id){
   +' · sweeps across the full screen, then clears so every seat stays visible. '
   +"Nothing is charged until Buy.</p>"
   +'<p style="color:#ffe9a8;font-weight:900">🪙 '+e[2].toLocaleString()+"</p>"
-  +'<button class="btn ghost" data-act="previewEntrance" data-arg="'+id+'">▶ Preview again</button>'
+  +'<button id="entReplay" class="btn ghost" data-act="previewEntrance" data-arg="'+id+'" disabled style="opacity:.45">▶ Playing…</button>'
   +'<div style="height:8px"></div><button class="btn" data-act="buyEntranceClose" data-arg="'+id
     +'">Buy · 🪙 '+e[2].toLocaleString()+"</button>"
   +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Close</button></div>');
- onGuestEnter(S.profile.id,id,S.profile,true);
+ onGuestEnter(S.profile.id,id,S.profile,true,()=>{
+  const b=document.getElementById("entReplay");
+  if(b){b.disabled=false;b.style.opacity="1";b.textContent="▶ Replay / Preview again"}});
 }
 /* ---------- actions (one delegation) ---------- */
 const ACTIONS={
