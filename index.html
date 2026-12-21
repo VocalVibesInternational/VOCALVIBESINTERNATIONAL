@@ -16,7 +16,15 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VOCAL VIBES INTERNATIONAL gold microphone app logo">
+<!-- Default share preview: gold logo banner above (og:image/twitter:image).
+     Per-room og:image hook: GitHub Pages is static and serves this one
+     default for every ?room=<id> link. For per-room previews deploy a
+     Supabase Edge Function room-preview?room=<id> returning og:title/
+     og:image (room cover_url)/og:url to crawlers and redirecting people
+     to https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/?room=<id>.
+     See SUPABASE-SETUP-SHARE-GROUPS.sql. -->
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/">
 <meta name="twitter:title" content="VOCAL VIBES INTERNATIONAL">
 <meta name="twitter:description" content="VOCAL VIBES INTERNATIONAL - free singing app, 21+">
 <meta name="twitter:image" content="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/og-thumbnail-20261221.jpg">
@@ -392,6 +400,17 @@ img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
 .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#7b2ff7,#c9a24b,#ffe9a8)}
 .badge.famlvl{background:linear-gradient(180deg,#fff3c4,#c9a24b);color:#241a05}
 .starterhead{grid-column:1/-1;text-align:left;color:#4a3400;font-weight:900;margin-top:2px}
+
+.sharecard{border:1px solid rgba(255,220,140,.55);border-radius:18px;overflow:hidden;background:rgba(3,14,38,.88);margin:10px 0}
+.sharecard img{width:100%;height:150px;object-fit:cover;display:block}
+.sharecard .meta{padding:12px}.sharecard .meta b{font-size:17px}
+.groupmsg{max-width:88%;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.09);margin:8px 0}
+.groupmsg.mine{margin-left:auto;background:linear-gradient(180deg,#ffe9a8,#c9a24b);color:#241a05}
+.checkrow{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid rgba(255,220,140,.25);border-radius:14px;margin:8px 0}
+.checkrow input{width:22px;height:22px;flex:0 0 auto}.checkrow.disabled{opacity:.48}
+
+.famlogo{border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid rgba(255,220,140,.75);background:rgba(3,14,38,.9)}
+.famlogoini{display:inline-flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:900;color:#ffe9a8}
 </style></head>
 <body>
 <div id="app">
@@ -460,7 +479,9 @@ const S={sb:null,user:null,profile:null,profiles:{},screen:"auth",
  reportProof:[],pendingReportDecision:null,proofZoom:1,proofReportId:null,
  roomBans:[],roomBanLoaded:false,roomBanServer:false,roomMuted:{},mutedByRoom:false,
  pendingRoomBan:null,roomModTarget:null,families:[],familyLoaded:false,familyServer:false,
- gallery:[],galleryOwner:null,galleryIdx:0,galleryServer:false,seatTimer:null};
+ gallery:[],galleryOwner:null,galleryIdx:0,galleryServer:false,seatTimer:null,
+ groups:[],groupLoaded:false,groupServer:false,shareRoomId:null,groupId:null,auditGroupId:null,
+ pendingFamilyLogo:null};
 try{S.favs=JSON.parse(localStorage.getItem("vvi_favs")||"[]")}catch(e){}
 try{S.hearMe=JSON.parse(localStorage.getItem("vvi_hearme")||"false")}catch(e){}
 try{S.banners=JSON.parse(localStorage.getItem("vvi_banners")||"true")}catch(e){}
@@ -797,7 +818,8 @@ function reviewRoomBan(targetId){
   +esc(reason)+"<br><br>Their seat clears immediately and re-entry to this room is blocked "
   +(permanent?"permanently":"until expiry")+". Their account, login, other rooms and private messages are not blocked.</p>"
   +'<button class="dangerbtn" data-act="confirmRoomBan">Confirm room ban</button>'
-  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>');
+}
 async function confirmRoomBan(){const x=S.pendingRoomBan;S.pendingRoomBan=null;if(!x)return;
  await applyRoomModeration("room_ban",x.target_id,x)}
 async function roomModAction(arg){
@@ -1126,8 +1148,10 @@ async function completeProfile(){
 async function afterSignIn(){
  await loadFeatureFlags();
  if(await enforceMySanction())return; /* blocked: no presence heartbeat, no Home */
- await loadRoomBans();joinOnline();loadProfiles();loadRooms();loadFamilies();startSeatTaskTimer();
+ await loadRoomBans();joinOnline();loadProfiles();await loadRooms();loadFamilies();loadGroups();startSeatTaskTimer();
  go("home"); /* authenticated users land on Home Discovery */
+ const deep=new URLSearchParams(location.search).get("room");
+ if(deep&&S.rooms.some(r=>String(r.id)===String(deep)))openRoom(deep);
 }
 async function signOut(){
  const room=S.room,ch=S.roomCh,och=S.onlineCh;
@@ -1377,6 +1401,7 @@ function renderMessages(){
     +esc(last?last.text:"Tap to write a private message")+"</span></span></button>"}).join("")
   :'<div class="card note">No singers yet.</div>')
  +"</div>"
+ +groupsSectionHTML()
  +'<div class="card"><div class="row"><span style="font-size:22px">▶</span>'
  +'<span class="grow"><b>How to use VOCAL VIBES INTERNATIONAL</b><br>'
  +'<span class="mut">Room, Sing, queue, gifts — step by step</span></span>'
@@ -2049,7 +2074,7 @@ function renderOfficial(){
  +'OFF: appear normally and normal entry rules apply. Sit anywhere incl. HOST.</span></span>'
  +'<button class="toggle'+(S.ghost?" on":"")+'" data-act="toggleGhost" aria-label="Ghost mode on or off"></button></div></div>'
  +'<button class="btn" data-act="openRoom" data-arg="official-room">Enter Official Room</button>'
- +reportQueueHTML()+sanctionFormHTML()+sanctionRecordsHTML()
+ +reportQueueHTML()+groupAuditHTML()+sanctionFormHTML()+sanctionRecordsHTML()
  +'<div class="card"><b>Official staff</b><p class="note">'
  +(team.length?team.map(t=>esc(t.stage_name)).join(", "):"No administrators yet.")
  +'</p><input id="teamname" type="text" placeholder="Stage name or VID #">'
@@ -2335,6 +2360,7 @@ function renderRoom(){
  +'<div class="roomtop"><button class="iconbtn" data-act="leaveRoom" aria-label="Leave room">‹</button>'
  +'<div class="ttl"><b>'+esc(title)+"</b><small>"+esc(sub)+"</small></div>"
  +'<button class="pill" data-act="people" aria-label="People in room">◉ '+people.length+"</button>"
+ +'<button class="iconbtn" data-act="shareRoom" data-arg="'+esc(rm.id)+'" aria-label="Share this room">↗</button>'
  +'<button class="iconbtn" data-act="roomMenu" aria-label="Room menu">···</button></div>'
  +'<div class="roomsub">'
  +(rm.is_official?'<span class="pill gold">◆ OFFICIAL</span>':"")
@@ -2997,7 +3023,8 @@ function normalizeFamily(f){if(!f)return f;const members=Array.isArray(f.members
  return Object.assign({},f,{id:String(f.id),name:f.name||"Family",motto:f.motto||"",
   captain_id:String(f.captain_id||f.owner_id||""),
   created_at:f.created_at||new Date().toISOString(),
-  status:f.status||"active",xp:Math.max(0,+f.xp||0),members:members.map(m=>({user_id:String(m.user_id||m.id),
+  status:f.status||"active",xp:Math.max(0,+f.xp||0),
+  avatar_url:f.avatar_url||f.logo_url||"",members:members.map(m=>({user_id:String(m.user_id||m.id),
    stage_name:m.stage_name||"Singer",role:m.role||"member",joined_at:m.joined_at||f.created_at})),
   audit:Array.isArray(f.audit)?f.audit:[]})}
 function allFamilies(){const seen=new Set(),out=[];
@@ -3066,6 +3093,8 @@ function persistFamily(f){const all=localFamilies().filter(x=>String(x.id)!==f.i
    captain_id:f.captain_id,status:f.status,created_at:f.created_at})
    .then(r=>{if(r&&!r.error)S.familyServer=true},()=>{});
   try{S.sb.from("families").update({xp:f.xp||0}).eq("id",f.id).then(()=>{},()=>{})}catch(e){}
+  try{if(f.avatar_url&&!/^data:/.test(f.avatar_url))
+   S.sb.from("families").update({avatar_url:f.avatar_url}).eq("id",f.id).then(()=>{},()=>{})}catch(e){}
   f.members.forEach(m=>S.sb.from("family_members").upsert(
    {family_id:f.id,user_id:m.user_id,role:m.role,joined_at:m.joined_at})
    .then(()=>{},()=>{}));
@@ -3090,13 +3119,54 @@ function checkFamilyDeadlines(now){now=now||Date.now();let changed=false;
    familyAudit(f,"Auto-check: under 3 members after 7 days — awaiting Captain confirmation to dissolve.");
    persistFamily(f);changed=true}});
  return changed}
+function familyAvatarHTML(f,size){size=size||52;
+ const u=f&&(f.avatar_url||f.logo_url);
+ if(u&&/^(https?:|data:)/.test(u))
+  return '<img class="famlogo" src="'+esc(u)+'" alt="" style="width:'+size+'px;height:'+size+'px">';
+ return '<span class="famlogo famlogoini" style="width:'+size+'px;height:'+size
+  +'px;font-size:'+Math.round(size*.42)+'px">'
+  +esc(String((f&&f.name)||"F").charAt(0).toUpperCase())+'</span>'}
+async function pickFamilyLogo(file,previewId){
+ if(!file)return null;
+ if(!/^image\//.test(file.type||"")){toast("Choose an image for the family logo");return null}
+ if(file.size>8*1024*1024){toast("Family logo must be 8 MB or smaller");return null}
+ try{const img=await compressReportImage(file);
+  S.pendingFamilyLogo=img.data_url;
+  const el=previewId&&$(previewId);
+  if(el)el.innerHTML='<img class="famlogo" src="'+img.data_url+'" alt="" style="width:84px;height:84px">'
+   +'<p class="note">Logo ready — compressed to '+Math.round(img.size/1024)+' KB. '
+   +'Server setup pending: saves on this device until the family-logo storage setup is run.</p>';
+  return img.data_url;
+ }catch(e){toast(e.message||"Could not read that logo image");return null}}
+async function uploadFamilyLogo(f){
+ if(!f||!f.avatar_url||!String(f.avatar_url).startsWith("data:"))return;
+ if(!S.sb)return;
+ try{const path=f.id+"/logo-"+Date.now()+".jpg";
+  const up=await S.sb.storage.from("family-logos")
+   .upload(path,dataUrlBlob(f.avatar_url),{contentType:"image/jpeg",upsert:true});
+  if(up&&!up.error){const pub=S.sb.storage.from("family-logos").getPublicUrl(path);
+   if(pub&&pub.data&&pub.data.publicUrl){f.avatar_url=pub.data.publicUrl;
+    const all=localFamilies().filter(x=>String(x.id)!==f.id);
+    all.unshift(f);saveLocalFamilies(all);
+    S.sb.from("families").update({avatar_url:f.avatar_url}).eq("id",f.id)
+     .then(()=>{},()=>{})}}
+ }catch(e){}}
+async function changeFamilyLogo(id,file){const f=familyById(id);if(!f||!file)return;
+ const me=f.members.find(m=>m.user_id===String(S.profile.id));
+ if(!((me&&me.role==="captain")||isHighest(S.profile))){
+  toast("Only the Captain can change the family logo");return}
+ const url=await pickFamilyLogo(file,"famlogopreview");if(!url)return;
+ f.avatar_url=url;S.pendingFamilyLogo=null;
+ familyAudit(f,"Family logo updated by "+S.profile.stage_name+".");
+ persistFamily(f);uploadFamilyLogo(f);openFamily(id);
+ toast("Family logo saved ✓")}
 function myFamilyCardHTML(){const f=myFamily();
  if(!f)return '<div class="card"><div class="row"><span style="font-size:22px">👨‍👩‍👧</span>'
   +'<span class="grow"><b>Family</b><br><span class="mut">Create your own family — you become Captain. '
   +'Needs 3+ members within 7 days.</span></span>'
   +'<button class="pill gold" data-act="createFamily">Create Family</button></div></div>';
  const st=familyStatus(f);
- return '<div class="card"><div class="row"><span style="font-size:20px">👨‍👩‍👧</span>'
+ return '<div class="card"><div class="row">'+familyAvatarHTML(f,52)
   +'<span class="grow"><b>'+esc(f.name)+'</b><br>'
   +'<span class="mut">'+esc(familyRoleLabel(S.profile))+" · "+esc(st.label)+'</span></span>'
   +'<button class="pill gold" data-act="openFamily" data-arg="'+esc(f.id)+'">Open</button></div>'
@@ -3107,11 +3177,12 @@ function familiesListHTML(){const list=allFamilies().filter(f=>f.status!=="disso
   +'<p class="note">'+(S.familyServer?"Families save to the server."
     :"Server setup pending — families save on this device until the setup is run.")+"</p>";
  return list.map(f=>{const st=familyStatus(f);const mine=myFamily()&&myFamily().id===f.id;
-  return '<div class="card"><b>'+esc(f.name)+'</b> <span class="badge fam">'
+  return '<div class="card"><div class="row">'+familyAvatarHTML(f,56)
+   +'<span class="grow"><b>'+esc(f.name)+'</b> <span class="badge fam">'
    +f.members.length+' members</span>'+familyXPBarHTML(f)+'<p class="note">'+esc(f.motto||"")
    +'<br>Captain: '+esc((f.members.find(m=>m.role==="captain")||{}).stage_name||"—")
    +' · Created '+new Date(f.created_at).toLocaleDateString()
-   +'<br>'+esc(st.label)+'</p><div class="row" style="gap:8px">'
+   +'<br>'+esc(st.label)+'</p></span></div><div class="row" style="gap:8px">'
    +'<button class="pill gold" data-act="openFamily" data-arg="'+esc(f.id)+'">Open</button>'
    +(mine?"":'<button class="pill" data-act="joinFamily" data-arg="'+esc(f.id)+'">Join family</button>')
    +"</div></div>"}).join("")
@@ -3123,20 +3194,31 @@ function openCreateFamily(){
   +'grow to <b>3+ members within 7 days</b>, or the family is dissolved after a confirmation check.</p>'
   +'<label>Family name</label><input id="famname" type="text" placeholder="e.g. Golden Voices">'
   +'<label>Motto (optional)</label><input id="fammotto" type="text" placeholder="Sing, heal, shine">'
+  +'<label>Family avatar / logo (Captain)</label>'
+  +'<div id="famlogopreview" style="text-align:center;padding:8px">'
+  +'<span class="famlogo famlogoini" style="width:84px;height:84px;font-size:35px">F</span></div>'
+  +'<label class="pill" style="cursor:pointer;display:inline-block">＋ Upload family logo'
+  +'<input id="famlogofile" type="file" accept="image/*" style="display:none"></label>'
+  +'<p class="note">One image, up to 8 MB, compressed on your phone. '
+  +'Server setup pending — logo saves on this device until the family-logo storage setup is run.</p>'
   +'<div style="height:10px"></div><button class="btn" data-act="createFamilyGo">Create Family — I am Captain</button>'
-  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>');
+ S.pendingFamilyLogo=null;
+ const lf=$("famlogofile");
+ if(lf)lf.addEventListener("change",()=>pickFamilyLogo(lf.files[0],"famlogopreview"))}
 function createFamilyGo(){const name=($("famname").value||"").trim();
  if(!name){toast("Give your family a name");return}
  if(myFamily()){toast("You are already in a family — leave it first");return}
  const now=new Date().toISOString();
  const f=normalizeFamily({id:"family-"+Date.now(),name,
-  motto:($("fammotto").value||"").trim(),captain_id:String(S.profile.id),
+  motto:($("fammotto").value||"").trim(),avatar_url:S.pendingFamilyLogo||"",
+  captain_id:String(S.profile.id),
   created_at:now,status:"active",
   members:[{user_id:String(S.profile.id),stage_name:S.profile.stage_name,
    role:"captain",joined_at:now}],audit:[]});
  familyAudit(f,"Family created. Captain: "+S.profile.stage_name+". Needs 3+ members by "
   +new Date(familyDeadline(f)).toLocaleDateString()+".");
- persistFamily(f);openFamily(f.id);
+ persistFamily(f);uploadFamilyLogo(f);S.pendingFamilyLogo=null;openFamily(f.id);
  toast("Family created — you are Captain ✓")}
 function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");return}
  checkFamilyDeadlines();const st=familyStatus(f);
@@ -3145,7 +3227,16 @@ function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");
  const canManage=isCap||isCo||isHighest(S.profile);
  const others=Object.values(S.profiles).filter(p=>p&&String(p.id)!==String(S.profile.id)
   &&!f.members.some(m=>m.user_id===String(p.id)));
- showModal("<h2>👨‍👩‍👧 "+esc(f.name)+"</h2>"
+ showModal('<div style="text-align:center">'+familyAvatarHTML(f,96)
+  +'<h2>'+esc(f.name)+'</h2></div>'
+  +((isCap||isHighest(S.profile))
+   ?'<div style="text-align:center"><div id="famlogopreview"></div>'
+    +'<label class="pill" style="cursor:pointer;display:inline-block">'
+    +(f.avatar_url?"Change family logo":"＋ Upload family logo")
+    +'<input id="famlogofile2" type="file" accept="image/*" style="display:none"></label>'
+    +'<p class="note">Captain only · one image up to 8 MB, compressed on your phone. '
+    +'Server setup pending — logo saves on this device until the family-logo storage setup is run.</p></div>'
+   :"")
   +(f.motto?'<p class="note">'+esc(f.motto)+"</p>":"")
   +'<p class="note"><b>'+f.members.length+' members</b> · Created '
   +new Date(f.created_at).toLocaleDateString()+" · "+esc(st.label)
@@ -3193,7 +3284,9 @@ function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");
   +(f.audit&&f.audit.length?"<h3>Audit notes</h3>"+f.audit.slice(0,8).map(a=>
     '<p class="note">• '+new Date(a.at).toLocaleString()+" — "+esc(a.note)
     +" ("+esc(a.by)+")</p>").join(""):"")
-  +'<button class="btn" data-act="closeModal">Close</button>')}
+  +'<button class="btn" data-act="closeModal">Close</button>');
+ const lf2=$("famlogofile2");
+ if(lf2)lf2.addEventListener("change",()=>changeFamilyLogo(f.id,lf2.files[0]))}
 function joinFamily(id){const f=familyById(id);if(!f)return;
  if(myFamily()){toast("You are already in a family");return}
  f.members.push({user_id:String(S.profile.id),stage_name:S.profile.stage_name,
@@ -3481,6 +3574,283 @@ function previewEntrance(id){
   const b=document.getElementById("entReplay");
   if(b){b.disabled=false;b.style.opacity="1";b.textContent="▶ Replay / Preview again"}});
 }
+
+/* ---------- Universal room sharing + mutual-follow private groups ----------
+   Server tables (follows, private_groups, private_group_members,
+   private_group_messages) are attempted when present; until
+   SUPABASE-SETUP-SHARE-GROUPS.sql is run, groups save on this device and
+   labels say "Server setup pending". Normal users only ever see groups
+   they belong to; Highest Official audit is a separate gated section. */
+const groupKey="vvi_private_groups";
+function followingIds(){return lsGet("vvi_following",[]).map(String)}
+function followerIds(){const mine=S.profile?String(S.profile.id):"";
+ const local=lsGet("vvi_followers",[]).map(String);
+ const fromProfile=S.profile?idList(S.profile.followed_by_ids||S.profile.follower_ids):[];
+ return [...new Set(local.concat(fromProfile))]}
+function isMutualFollow(p){if(!p||!S.profile)return false;const id=String(p.id);
+ if(id===String(S.profile.id))return false;
+ const iFollow=followingIds().includes(id)
+  ||idList(S.profile.following_ids).includes(id);
+ const followsMe=followerIds().includes(id)
+  ||idList(p.following_ids).includes(String(S.profile.id));
+ return iFollow&&followsMe}
+function mutualFollows(){return Object.values(S.profiles||{})
+ .filter(p=>isMutualFollow(p))}
+function roomCover(rm){const u=rm&&(rm.cover_url||rm.cover||rm.thumbnail_url
+  ||rm.image_url||rm.background_url);
+ return (u&&/^(https?:|data:)/.test(u))?u:(rm&&rm.is_official?ASSETS.room:ASSETS.home)}
+function roomDeepLink(rm){
+ const base=(location.protocol==="http:"||location.protocol==="https:")
+  ?location.origin+location.pathname
+  :"https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/";
+ return base+"?room="+encodeURIComponent(String(rm.id))}
+const MAIN_SITE_URL="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/";
+function roomSharePayload(rm){return{title:rm.title||"VOCAL VIBES INTERNATIONAL room",
+ text:"Join me in "+(rm.title||"this room")+" on VOCAL VIBES INTERNATIONAL",
+ url:MAIN_SITE_URL,deep_url:roomDeepLink(rm),image:roomCover(rm),room_id:String(rm.id)}}
+function shareCardHTML(rm,joinBtn){const pay=roomSharePayload(rm);
+ return '<div class="sharecard"><img src="'+esc(pay.image)+'" alt="">'
+  +'<div class="meta"><b>'+esc(pay.title)+'</b><br>'
+  +'<span class="mut">'+esc(pay.text)+'</span><br>'
+  +'<span class="mut" style="word-break:break-all">'+esc(pay.deep_url||pay.url)+'</span>'
+  +(joinBtn?'<div style="height:8px"></div><button class="btn" data-act="joinSharedRoom" data-arg="'
+    +esc(rm.id)+'">Join room</button>':"")+'</div></div>'}
+function localGroups(){const a=lsGet(groupKey,[]);return Array.isArray(a)?a:[]}
+function saveLocalGroups(a){lsSet(groupKey,a.slice(0,100))}
+function normalizeGroup(g){if(!g)return g;return Object.assign({},g,{id:String(g.id),
+ name:g.name||"Private group",owner_id:String(g.owner_id||""),
+ created_at:g.created_at||new Date().toISOString(),
+ members:(Array.isArray(g.members)?g.members:[]).map(m=>({
+  user_id:String(m.user_id||m.id),stage_name:m.stage_name||"Singer",
+  role:m.role||"member"})),
+ messages:Array.isArray(g.messages)?g.messages:[]})}
+function allGroups(){const seen=new Set(),out=[];
+ localGroups().concat(S.groups||[]).forEach(g=>{const n=normalizeGroup(g);
+  if(n&&!seen.has(n.id)){seen.add(n.id);out.push(n)}});return out}
+function groupById(id){return allGroups().find(g=>g.id===String(id))||null}
+function myGroups(){if(!S.profile)return[];
+ return allGroups().filter(g=>g.members.some(m=>m.user_id===String(S.profile.id)))}
+function persistGroup(g){const all=localGroups().filter(x=>String(x.id)!==String(g.id));
+ all.unshift(g);saveLocalGroups(all);
+ S.groups=allGroups();
+ if(S.sb){(async()=>{try{
+   const r=await S.sb.from("private_groups").upsert({id:g.id,name:g.name,
+    owner_id:g.owner_id,created_at:g.created_at}).select().single();
+   if(!r.error){S.groupServer=true;
+    await S.sb.from("private_group_members").upsert(g.members.map(m=>({
+     group_id:g.id,user_id:m.user_id,role:m.role})));
+   }}catch(e){}})()}}
+async function loadGroups(){if(S.groupLoaded)return;S.groupLoaded=true;
+ S.groups=localGroups();
+ if(!S.sb)return;
+ try{const r=await S.sb.from("private_groups").select("*").limit(100);
+  if(r.error||!r.data)return;
+  const mem=await S.sb.from("private_group_members").select("*").limit(1000);
+  const msg=await S.sb.from("private_group_messages").select("*")
+   .order("created_at").limit(1000);
+  if(mem.error)return;
+  S.groupServer=true;
+  S.groups=r.data.map(g=>normalizeGroup(Object.assign({},g,{
+   members:(mem.data||[]).filter(m=>String(m.group_id)===String(g.id))
+    .map(m=>({user_id:m.user_id,role:m.role,
+     stage_name:(S.profiles[String(m.user_id)]||{}).stage_name||"Singer"})),
+   messages:(msg.data||[]).filter(m=>String(m.group_id)===String(g.id))
+    .map(m=>({id:m.id,sender_id:String(m.sender_id),
+     sender_name:(S.profiles[String(m.sender_id)]||{}).stage_name||"Singer",
+     text:m.message||"",kind:m.kind||"text",room_id:m.room_id||null,
+     room_title:m.room_title||"",room_cover:m.room_cover||"",
+     at:m.created_at?Date.parse(m.created_at):Date.now()}))})));
+  if(S.screen==="messages")renderMessages();
+  if(S.screen==="official")renderOfficial();
+ }catch(e){}}
+function groupsSectionHTML(){const mine=myGroups();
+ return '<div class="card"><div class="row"><span style="font-size:22px">👥</span>'
+  +'<span class="grow"><b>Private group chats</b><br>'
+  +'<span class="mut">Mutual follows only · share rooms privately</span></span>'
+  +'<button class="pill gold" data-act="createGroup">＋ Create group</button></div>'
+  +(S.groupServer?"":'<p class="note">Server setup pending — groups save on this device until the setup script is run.</p>')
+  +(mine.length?mine.map(g=>'<button class="listrow" data-act="openGroup" data-arg="'
+    +esc(g.id)+'"><span style="font-size:24px">💬</span><span class="grow"><b>'
+    +esc(g.name)+'</b><br><span class="mut">'+g.members.length+' members · '
+    +esc(g.messages.length?(g.messages[g.messages.length-1].text||"Shared a room"):"No messages yet")
+    +'</span></span><span>›</span></button>').join("")
+   :'<p class="note">No private groups yet.</p>')+'</div>'}
+function openCreateGroup(){const people=Object.values(S.profiles||{})
+  .filter(p=>S.profile&&String(p.id)!==String(S.profile.id));
+ showModal('<h2>Create private group</h2>'
+  +'<p class="note">Only mutual follows can be added — you follow each other.</p>'
+  +'<label>Group name</label><input id="groupname" type="text" placeholder="My private group">'
+  +'<h3>Add members</h3>'
+  +(people.length?people.map(p=>{const ok=isMutualFollow(p);
+    return '<label class="checkrow'+(ok?"":" disabled")+'">'
+     +'<input type="checkbox" data-groupmember="'+esc(p.id)+'"'+(ok?"":" disabled")+'>'
+     +avatarHTML(p,40)+'<span class="grow"><b>'+esc(p.stage_name)+'</b> '+tagOf(p)
+     +'<br><span class="mut">'+(ok?"Mutual follow ✓":"Not mutual — follow each other first")
+     +'</span></span></label>'}).join("")
+   :'<p class="note">No singers yet.</p>')
+  +'<div style="height:10px"></div><button class="btn" data-act="createGroupGo">Create group</button>'
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Cancel</button>')}
+function createGroupGo(){const name=($("groupname").value||"").trim()||"My private group";
+ const ids=[...document.querySelectorAll("[data-groupmember]:checked")]
+  .map(el=>String(el.dataset.groupmember));
+ const bad=ids.filter(id=>!isMutualFollow(S.profiles[id]));
+ if(bad.length){toast("Only mutual follows can be added");return}
+ const g=normalizeGroup({id:"group-"+Date.now(),name,owner_id:String(S.profile.id),
+  created_at:new Date().toISOString(),
+  members:[{user_id:String(S.profile.id),stage_name:S.profile.stage_name,role:"owner"}]
+   .concat(ids.map(id=>({user_id:id,
+    stage_name:(S.profiles[id]||{}).stage_name||"Singer",role:"member"}))),
+  messages:[]});
+ persistGroup(g);openGroup(g.id);toast("Private group created ✓")}
+function groupMessageHTML(g,m,audit){const mine=S.profile
+   &&String(m.sender_id)===String(S.profile.id);
+ let inner='<b>'+esc(m.sender_name||"Singer")+'</b><br>';
+ if(m.kind==="room"&&m.room_id){const rm=S.rooms.find(r=>String(r.id)===String(m.room_id))
+   ||{id:m.room_id,title:m.room_title||"Shared room",cover_url:m.room_cover};
+  inner+=shareCardHTML(rm,!audit)}
+ else inner+=esc(m.text||"");
+ inner+='<div class="mut" style="font-size:11px;margin-top:3px">'
+  +new Date(m.at||Date.now()).toLocaleString()+'</div>';
+ return '<div class="groupmsg'+(mine&&!audit?" mine":"")+'">'+inner+'</div>'}
+function openGroup(id,audit){const g=groupById(id);if(!g){toast("Group not found");return}
+ const member=S.profile&&g.members.some(m=>m.user_id===String(S.profile.id));
+ if(!member&&!(audit&&isHighest(S.profile))){toast("Private group — members only");return}
+ S.groupId=g.id;S.auditGroupId=audit?g.id:null;
+ showModal('<h2>'+esc(g.name)+'</h2>'
+  +'<p class="note">'+(audit?"Highest Official audit — read only. ":"Private group · mutual follows only. ")
+  +g.members.length+' members: '
+  +g.members.map(m=>esc(m.stage_name)+(m.role==="owner"?" (owner)":"")).join(", ")
+  +(S.groupServer?"":"<br>Server setup pending — saved on this device.")+'</p>'
+  +'<div id="groupthread">'
+  +(g.messages.length?g.messages.map(m=>groupMessageHTML(g,m,audit)).join("")
+    :'<p class="note">No messages yet. Share a room or write below.</p>')+'</div>'
+  +(audit?'<button class="btn ghost" data-act="closeModal">Close audit</button>'
+   :'<div class="row" style="gap:8px;margin-top:10px">'
+    +'<button class="pill gold" data-act="shareRoomToGroup" data-arg="'+esc(g.id)+'">↗ Share a room</button>'
+    +'<button class="pill" data-act="addGroupMembers" data-arg="'+esc(g.id)+'">＋ Add mutual follows</button></div>'
+    +'<div class="dmfoot" style="position:static;margin-top:10px">'
+    +'<input id="groupin" type="text" placeholder="Write a message..." data-enter="sendGroupMsg">'
+    +'<button class="iconbtn" data-act="sendGroupMsg" aria-label="Send" '
+    +'style="background:linear-gradient(180deg,#ffe9a8,#c9a24b);color:#241a05">➤</button></div>'
+    +'<div style="height:8px"></div><button class="btn ghost" data-act="closeModal">Close</button>'),true)}
+function postGroupMessage(g,msg){g.messages.push(msg);persistGroup(g);
+ if(S.sb&&S.groupServer)S.sb.from("private_group_messages").insert({
+  group_id:g.id,sender_id:S.profile.id,message:msg.text||"",
+  kind:msg.kind||"text",room_id:msg.room_id||null,
+  room_title:msg.room_title||null,room_cover:msg.room_cover||null})
+  .then(()=>{},()=>{});
+ openGroup(g.id)}
+function sendGroupMsg(){const g=groupById(S.groupId);if(!g)return;
+ const inp=$("groupin"),text=(inp.value||"").trim();
+ if(!text){toast("Write a message first");return}
+ postGroupMessage(g,{id:"gm-"+Date.now(),sender_id:String(S.profile.id),
+  sender_name:S.profile.stage_name,text,kind:"text",at:Date.now()})}
+function addGroupMembers(id){const g=groupById(id);if(!g)return;
+ const inIds=new Set(g.members.map(m=>m.user_id));
+ const people=Object.values(S.profiles||{}).filter(p=>S.profile
+  &&String(p.id)!==String(S.profile.id)&&!inIds.has(String(p.id)));
+ showModal('<h2>Add to '+esc(g.name)+'</h2>'
+  +'<p class="note">Only mutual follows can be added.</p>'
+  +(people.length?people.map(p=>{const ok=isMutualFollow(p);
+    return '<label class="checkrow'+(ok?"":" disabled")+'">'
+     +'<input type="checkbox" data-groupmember="'+esc(p.id)+'"'+(ok?"":" disabled")+'>'
+     +avatarHTML(p,40)+'<span class="grow"><b>'+esc(p.stage_name)+'</b><br>'
+     +'<span class="mut">'+(ok?"Mutual follow ✓":"Not mutual — follow each other first")
+     +'</span></span></label>'}).join("")
+   :'<p class="note">Nobody else to add.</p>')
+  +'<button class="btn" data-act="addGroupMembersGo" data-arg="'+esc(g.id)+'">Add selected</button>'
+  +'<div style="height:8px"></div><button class="btn ghost" data-act="openGroup" data-arg="'
+  +esc(g.id)+'">Back</button>')}
+function addGroupMembersGo(id){const g=groupById(id);if(!g)return;
+ const ids=[...document.querySelectorAll("[data-groupmember]:checked")]
+  .map(el=>String(el.dataset.groupmember));
+ if(ids.some(x=>!isMutualFollow(S.profiles[x]))){
+  toast("Only mutual follows can be added");return}
+ ids.forEach(x=>g.members.push({user_id:x,
+  stage_name:(S.profiles[x]||{}).stage_name||"Singer",role:"member"}));
+ persistGroup(g);openGroup(g.id);toast("Members added ✓")}
+function openShareRoom(roomId){const rm=S.rooms.find(r=>String(r.id)===String(roomId))
+  ||S.room||OFFICIAL_ROOM;S.shareRoomId=String(rm.id);
+ const pay=roomSharePayload(rm),mine=myGroups();
+ const friends=Object.values(S.profiles||{}).filter(p=>S.profile
+  &&String(p.id)!==String(S.profile.id));
+ showModal('<h2>Share room</h2><p class="note">Any user can share any room.</p>'
+  +shareCardHTML(rm,false)
+  +'<label>Website link (external share)</label><input id="sharelink" type="text" readonly value="'
+  +esc(pay.url)+'">'
+  +'<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">'
+  +'<button class="pill gold" data-act="copyShareLink">Copy link</button>'
+  +'<button class="pill" data-act="deviceShare">Share via device…</button></div>'
+  +'<h3>Send to a private group</h3>'
+  +(mine.length?mine.map(g=>'<button class="listrow" data-act="sendShareToGroup" data-arg="'
+    +esc(g.id)+'"><span style="font-size:22px">👥</span><span class="grow"><b>'
+    +esc(g.name)+'</b><br><span class="mut">'+g.members.length+' members</span></span>'
+    +'<span>Send ›</span></button>').join("")
+   :'<p class="note">No private groups yet — create one in Messages.</p>')
+  +'<h3>Send to a friend</h3>'
+  +(friends.length?friends.map(p=>'<button class="listrow" data-act="sendShareToDM" data-arg="'
+    +esc(p.id)+'">'+avatarHTML(p,44)+'<span class="grow"><b>'+esc(p.stage_name)
+    +'</b> '+tagOf(p)+'<br><span class="mut">Private message</span></span>'
+    +'<span>Send ›</span></button>').join("")
+   :'<p class="note">No singers yet.</p>')
+  +'<p class="note">External preview note: GitHub Pages is static, so one site-wide '
+  +'Open Graph image is served for every link today. Per-room og:image previews need '
+  +'a small server/edge function (Supabase Edge Function or similar) that reads '
+  +'?room= and returns that room cover — hook noted in the setup script.</p>'
+  +'<button class="btn ghost" data-act="closeModal">Close</button>')}
+async function copyShareLink(){const inp=$("sharelink");const url=inp?inp.value:"";
+ try{await navigator.clipboard.writeText(url);toast("Room link copied ✓")}
+ catch(e){if(inp){inp.focus();inp.select();
+  try{document.execCommand("copy");toast("Room link copied ✓")}
+  catch(_){toast("Long-press the link to copy it")}}}}
+async function deviceShare(){const rm=S.rooms.find(r=>String(r.id)===String(S.shareRoomId))
+  ||OFFICIAL_ROOM;const pay=roomSharePayload(rm);
+ if(navigator.share){try{await navigator.share({title:pay.title,
+   text:pay.text,url:pay.url});return}catch(e){if(e&&e.name==="AbortError")return}}
+ copyShareLink()}
+function shareRoomMessage(rm){const pay=roomSharePayload(rm);
+ return{id:"gm-"+Date.now(),sender_id:String(S.profile.id),
+  sender_name:S.profile.stage_name,kind:"room",room_id:String(rm.id),
+  room_title:pay.title,room_cover:pay.image,
+  text:"Shared a room: "+pay.title+" — "+pay.url,at:Date.now()}}
+function sendShareToGroup(groupId){const g=groupById(groupId);if(!g)return;
+ const rm=S.rooms.find(r=>String(r.id)===String(S.shareRoomId))||OFFICIAL_ROOM;
+ postGroupMessage(g,shareRoomMessage(rm));toast("Room shared to "+g.name+" ✓")}
+function shareRoomToGroup(groupId){S.groupId=String(groupId);
+ showModal('<h2>Share a room</h2><p class="note">Pick a room to share privately in this group.</p>'
+  +S.rooms.map(rm=>'<button class="listrow" data-act="pickShareRoom" data-arg="'
+   +esc(rm.id)+'"><img src="'+esc(roomCover(rm))+'" alt="" '
+   +'style="width:54px;height:44px;object-fit:cover;border-radius:10px">'
+   +'<span class="grow"><b>'+esc(rm.title)+'</b><br><span class="mut">'
+   +(rm.is_official?"Official room":"Chat room")+'</span></span><span>Share ›</span></button>').join("")
+  +'<button class="btn ghost" data-act="openGroup" data-arg="'+esc(groupId)+'">Back</button>')}
+function pickShareRoom(roomId){const g=groupById(S.groupId);if(!g)return;
+ const rm=S.rooms.find(r=>String(r.id)===String(roomId))||OFFICIAL_ROOM;
+ postGroupMessage(g,shareRoomMessage(rm));toast("Room shared ✓")}
+function sendShareToDM(id){const rm=S.rooms.find(r=>String(r.id)===String(S.shareRoomId))
+  ||OFFICIAL_ROOM;const pay=roomSharePayload(rm);
+ const text="Join me in "+pay.title+" on VOCAL VIBES INTERNATIONAL: "+pay.url;
+ const th=lsGet("vvi_dm_"+id,[]);
+ th.push({mine:true,text,at:Date.now()});lsSet("vvi_dm_"+id,th);
+ if(S.sb&&S.profile)S.sb.from("private_messages")
+  .insert({sender_id:S.profile.id,receiver_id:id,message:text}).then(()=>{},()=>{});
+ openDM(id);toast("Room shared ✓")}
+function groupAuditHTML(){if(!isHighest(S.profile))return"";
+ const all=allGroups();
+ return '<div class="card"><b>Private group audit</b>'
+  +'<p class="note">Highest Official read/audit access across private chat groups '
+  +'for security and rules — never payment details. Normal users only see groups '
+  +'they belong to.'
+  +(S.groupServer?"":"<br>Server setup pending — showing groups saved on this device "
+   +"until the setup script is run.")+'</p>'
+  +(all.length?all.map(g=>'<button class="listrow" data-act="auditGroup" data-arg="'
+    +esc(g.id)+'"><span style="font-size:22px">👥</span><span class="grow"><b>'
+    +esc(g.name)+'</b><br><span class="mut">'+g.members.length+' members · '
+    +g.messages.length+' messages · owner '
+    +esc((g.members.find(m=>m.role==="owner")||{}).stage_name||"")+'</span></span>'
+    +'<span>Audit ›</span></button>').join("")
+   :'<p class="note">No private groups yet.</p>')+'</div>'}
+
 /* ---------- actions (one delegation) ---------- */
 const ACTIONS={
  noop(){},
@@ -3519,6 +3889,21 @@ const ACTIONS={
   toast("Your room is open ✓")},
  singSong:a=>queueSong(a),
  openDM:a=>openDM(a),
+ shareRoom:a=>openShareRoom(a),
+ copyShareLink:()=>copyShareLink(),
+ deviceShare:()=>deviceShare(),
+ sendShareToGroup:a=>sendShareToGroup(a),
+ sendShareToDM:a=>sendShareToDM(a),
+ joinSharedRoom:a=>{closeModal();S._roomEntryAt=Date.now();openRoom(a)},
+ createGroup:()=>openCreateGroup(),
+ createGroupGo:()=>createGroupGo(),
+ openGroup:a=>openGroup(a),
+ auditGroup:a=>{if(isHighest(S.profile))openGroup(a,true)},
+ sendGroupMsg:()=>sendGroupMsg(),
+ addGroupMembers:a=>addGroupMembers(a),
+ addGroupMembersGo:a=>addGroupMembersGo(a),
+ shareRoomToGroup:a=>shareRoomToGroup(a),
+ pickShareRoom:a=>pickShareRoom(a),
  sendDM:()=>sendDM(),
  profile:a=>showProfile(a),
  follow:a=>{const list=lsGet("vvi_following",[]),id=String(a),i=list.indexOf(id);
@@ -3740,7 +4125,13 @@ window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
  taskState,claimSignin,claimSit,addSeatSeconds,dailyTasksHTML,vipSectionHTML,
  familyLevelForXP,familyXPInfo,familyXPBarHTML,awardFamilyXP,giftFamilyXP,familyBoostHTML,FAM_MAX_LEVEL,FAM_XP_SIGNIN,FAM_XP_SIT,FAM_GIFT_BONUS,
  galleryOf,addGalleryPhotos,viewGallery,closeGallery,galMove,galDelete,
+ familyAvatarHTML,pickFamilyLogo,changeFamilyLogo,uploadFamilyLogo,
  STARTER_GIFTS,GIFTS,SIT_MINUTES,SIT_COINS,
+ isMutualFollow,mutualFollows,roomCover,roomDeepLink,roomSharePayload,MAIN_SITE_URL,
+ openShareRoom,copyShareLink,deviceShare,sendShareToGroup,sendShareToDM,
+ loadGroups,allGroups,myGroups,groupById,openCreateGroup,createGroupGo,
+ openGroup,sendGroupMsg,addGroupMembers,addGroupMembersGo,shareRoomToGroup,
+ pickShareRoom,groupAuditHTML,groupsSectionHTML,
  voiceState:()=>({mic:!!micStream,selfMuted:S.selfMuted,mutedByRoom:S.mutedByRoom,
   transmitting:roomTransmitting(),monitorGain:monitorGain?monitorGain.gain.value:null,
   micTracks:micStream?micStream.getTracks().map(t=>t.readyState):[],
