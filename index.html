@@ -271,11 +271,13 @@ label{font-size:13px;font-weight:700;color:#ffe9a8}
 .ewrap .eimg>img.obj{width:100%;display:block;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(255,233,168,.75))}
 .ewrap .eimg .av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .ewrap .ename{font-family:Georgia,serif;font-size:clamp(21px,6vw,30px);letter-spacing:5px;text-indent:5px;text-align:center;color:#ffe9a8;text-shadow:0 0 18px #c9a24b,0 3px 8px #000;margin-top:10px}
-@keyframes entsweep{0%{opacity:0;transform:translateX(-108vw) translateY(26px) scale(.74)}
- 24%{opacity:1;transform:translateX(-34vw) translateY(2px) scale(.96)}
- 50%{opacity:1;transform:translateX(0) translateY(-6px) scale(1.02)}
- 76%{opacity:1;transform:translateX(42vw) translateY(-14px) scale(1.04)}
- 100%{opacity:0;transform:translateX(112vw) translateY(-24px) scale(1.06)}}
+@keyframes entsweep{0%{opacity:0;transform:translateX(108vw) translateY(26px) scale(.72);filter:blur(2px)}
+ 26%{opacity:1;transform:translateX(30vw) translateY(2px) scale(1);filter:blur(0)}
+ 50%{opacity:1;transform:translateX(0) translateY(-8px) scale(1.22);filter:drop-shadow(0 0 34px rgba(255,233,168,.95))}
+ 72%{opacity:1;transform:translateX(-16vw) translateY(-14px) scale(1.26);filter:drop-shadow(0 0 44px rgba(255,243,196,1))}
+ 100%{opacity:0;transform:translateX(-30vw) translateY(-26px) scale(1.38);filter:blur(10px) drop-shadow(0 0 60px rgba(255,233,168,1))}}
+.ewrap:after{content:"✦ ✧ ◆ ✧ ✦";display:block;color:#fff6dd;letter-spacing:14px;text-shadow:0 0 18px #ffe9a8,0 0 36px #fff;animation:entspark 3.9s ease both}
+@keyframes entspark{0%,35%{opacity:0}50%,72%{opacity:1}100%{opacity:0}}
 /* Store tabs: all four always fit, Recharge never clipped */
 .chips.storetabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
 .chips.storetabs .chip{min-width:0;padding:8px 2px;font-size:12px;text-align:center}
@@ -568,6 +570,7 @@ function canEnterRoom(rm,p){p=p||S.profile;if(!rm||!p)return{ok:false,why:"Sign 
  const ban=activeSanctionFor(mine,rm.id);
  if(ban)return{ok:false,why:"Official sanction is active for this room",sanction:ban};
  if(rm.is_official)return{ok:true};
+ if(officialRoleOf(p))return{ok:true,officialRole:officialRoleOf(p)}; /* Admin/Security enter closed rooms visibly, never ghost */
  if(mine===owner)return{ok:true};
  const rule=roomAccessRule(rm);
  if(rule==="everyone")return{ok:true};
@@ -959,7 +962,7 @@ function vidOf(p){if(!p)return"";if(p.vid)return"VID #"+String(p.vid).replace(/^
 const tagOf=p=>{if(!p)return"";if(isHighest(p))return'<span class="badge">OFFICIAL</span>';
  const v=vipOf(p),vip=v>0?'<span class="badge vip">VIP '+v+"</span>"
   :'<span class="badge nwnu">NWNU</span>';
- return (isOfficial(p)?'<span class="badge">OFFICIAL</span> ':"")+vip};
+ return officialRoleTag(p)+(isOfficial(p)&&!officialRoleOf(p)?'<span class="badge">OFFICIAL</span> ':"")+vip+familyTagHTML(p)};
 function store(){const all=lsGet("vvi_store2",{}),k=S.profile?String(S.profile.id):"guest";
  if(!all[k])all[k]={pendOwned:[],pendWorn:-1,entOwned:[],entWorn:"",bag:[],coins:null};
  return{all,k,st:all[k]}}
@@ -1284,6 +1287,7 @@ function canApproveSeats(rm,p){rm=rm||S.room;p=p||S.profile;
  if(!rm||!p)return false;
  if(isHighest(p))return true;
  if(rm.is_official&&isOfficialStaff(p))return true;
+ if(officialRoleOf(p))return true; /* Official Admin/Security tap-to-accept */
  return ["owner","co_owner","moderator"].includes(roomRoleOf(rm,p))}
 function pendingSeatApps(){return (S.seatApps||[])
  .filter(a=>!S.profile||String(a.uid)!==String(S.profile.id))}
@@ -1477,7 +1481,7 @@ function renderMe(){
  +'<span class="grow"><b>VIP &amp; Daily Tasks</b><br><span class="mut">'
  +(isHighest(p)?"Highest Official — no VIP tagline needed":vipTagOf(p)+" · VIP 1–50")
  +' · free daily coins</span></span><span>›</span></button>'
- +myFamilyCardHTML()
+ +xpCardHTML()+deviceGuardHTML()+myFamilyCardHTML()
  +(isHighest(p)?'<button class="listrow" data-act="go" data-arg="official">'
    +'<span style="font-size:20px">◆</span><span class="grow"><b>Highest Official</b><br>'
    +'<span class="mut">Only you — ghost, monitor, bans, events</span></span><span>›</span></button>':"")
@@ -2075,10 +2079,7 @@ function renderOfficial(){
  +'<button class="toggle'+(S.ghost?" on":"")+'" data-act="toggleGhost" aria-label="Ghost mode on or off"></button></div></div>'
  +'<button class="btn" data-act="openRoom" data-arg="official-room">Enter Official Room</button>'
  +reportQueueHTML()+groupAuditHTML()+sanctionFormHTML()+sanctionRecordsHTML()
- +'<div class="card"><b>Official staff</b><p class="note">'
- +(team.length?team.map(t=>esc(t.stage_name)).join(", "):"No administrators yet.")
- +'</p><input id="teamname" type="text" placeholder="Stage name or VID #">'
- +'<button class="btn" data-act="addTeam">Assign administrator</button></div>'
+ +officialRolesHTML()
  +'<div class="card"><b>Silent security monitoring</b><p class="note">Rooms, app info and private messages '
  +"for security and rules — never payment details.</p>"
  +'<button class="btn ghost" data-act="go" data-arg="messages">Open Messages</button></div>';
@@ -2459,6 +2460,7 @@ function syncSeatDb(){
 }
 function applySeat(i){
  closePanel();
+ if(isHighest(S.profile)||officialRoleOf(S.profile)==="official_security"||["owner","co_owner"].includes(roomRoleOf(S.room,S.profile))){sitHere(i);toast("Seated ✓");return}
  const app={id:"app-"+Date.now(),uid:String(S.profile.id),
   stage_name:S.profile.stage_name,seat:i,at:Date.now()};
  S.seatApps=S.seatApps.filter(a=>String(a.uid)!==String(S.profile.id));
@@ -2995,6 +2997,7 @@ function showProfile(id){S.profileOf=String(id);
   +(on?"Online":"Offline")+" · "+vidOf(p)
   +(isHighest(p)?"":"<br>Followers &amp; following are private.")+"</p>"
   +(familyRoleLabel(p)?'<p><span class="badge fam">'+esc(familyRoleLabel(p))+"</span></p>":"")
+  +xpProfileHTML(p)
   +(p.tagline?'<p class="note">'+esc(p.tagline)+"</p>":"")
   +(p.bio?'<p class="note">'+esc(p.bio)+"</p>":"")
   +'<div class="row" style="justify-content:center;gap:10px;margin-top:12px">'
@@ -3003,6 +3006,7 @@ function showProfile(id){S.profileOf=String(id);
      +'<button class="pill" data-act="follow" data-arg="'+esc(p.id)+'">'
      +(following?"Following ✓":"Follow")+"</button>"
      +(!isHighest(p)?'<button class="pill" data-act="openReport" data-arg="'+esc(p.id)+'">Report</button>':"")
+     +(officialRoleOf(S.profile)==="official_security"&&!isHighest(p)?'<button class="pill" data-act="secRemoveSeat" data-arg="'+esc(p.id)+'">Remove from seat</button><button class="pill" data-act="secBan7" data-arg="'+esc(p.id)+'">7-day ban</button><button class="pill" data-act="secReport" data-arg="'+esc(p.id)+'">Report to founder</button>':"")
      +(S.room&&canModerateTarget(S.room,S.profile,p).ok
        ?'<button class="pill" data-act="roomModeration" data-arg="'+esc(p.id)+'">Room moderation</button>':""):"")
   +'<button class="pill" data-act="closeModal">Close</button></div>'
@@ -3208,6 +3212,8 @@ function openCreateFamily(){
  if(lf)lf.addEventListener("change",()=>pickFamilyLogo(lf.files[0],"famlogopreview"))}
 function createFamilyGo(){const name=($("famname").value||"").trim();
  if(!name){toast("Give your family a name");return}
+ if(/official/i.test(name)&&!isHighest(S.profile)){toast("The Official Family name is locked to the founder");return}
+ if(familyCooldownLeft(S.profile.id)>0){toast(cooldownMsg());return}
  if(myFamily()){toast("You are already in a family — leave it first");return}
  const now=new Date().toISOString();
  const f=normalizeFamily({id:"family-"+Date.now(),name,
@@ -3253,7 +3259,7 @@ function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");
      +'<div class="row" style="gap:8px"><button class="dangerbtn" style="flex:1" data-act="dissolveFamily" data-arg="'
      +esc(f.id)+'">Dissolve family</button>'
      +'<button class="pill" data-act="extendFamily" data-arg="'+esc(f.id)+'">Keep 7 more days (testing)</button></div></div>':"")
-  +"<h3>Members &amp; titles</h3>"
+  +familyRequestsHTML(f)+"<h3>Members &amp; titles</h3>"
   +f.members.map(m=>{const p=S.profiles[m.user_id]||{id:m.user_id,stage_name:m.stage_name};
     return '<div class="listrow" style="flex-wrap:wrap">'+avatarHTML(p,42)
      +'<span class="grow" style="min-width:130px"><b>'+esc(m.stage_name)+'</b> '+tagOf(p)
@@ -3289,12 +3295,16 @@ function openFamily(id){const f=familyById(id);if(!f){toast("Family not found");
  if(lf2)lf2.addEventListener("change",()=>changeFamilyLogo(f.id,lf2.files[0]))}
 function joinFamily(id){const f=familyById(id);if(!f)return;
  if(myFamily()){toast("You are already in a family");return}
- f.members.push({user_id:String(S.profile.id),stage_name:S.profile.stage_name,
-  role:"member",joined_at:new Date().toISOString()});
- familyAudit(f,S.profile.stage_name+" joined ("+f.members.length+" members).");
- persistFamily(f);openFamily(id);toast("Welcome to "+f.name+" ✓")}
+ if(familyCooldownLeft(S.profile.id)>0){toast(cooldownMsg());return}
+ const reqs=lsGet("vvi_family_requests",[]);
+ if(reqs.some(r=>r.family_id===String(id)&&String(r.user_id)===String(S.profile.id)&&r.status==="pending")){toast("Join request already sent to the Captain");return}
+ reqs.push({id:"freq-"+Date.now(),family_id:String(id),user_id:String(S.profile.id),stage_name:S.profile.stage_name,status:"pending",at:Date.now()});
+ lsSet("vvi_family_requests",reqs);
+ if(S.sb)S.sb.from("family_join_requests").insert({family_id:String(id),user_id:S.profile.id}).then(()=>{},()=>{});
+ toast("Join request sent to the Captain of "+f.name)}
 function famAdd(id){const f=familyById(id),sel=$("famadd");if(!f||!sel)return;
  const p=S.profiles[sel.value];if(!p)return;
+ if(familyCooldownLeft(p.id)>0){toast(p.stage_name+" is in the 72-hour family cooldown");return}
  f.members.push({user_id:String(p.id),stage_name:p.stage_name,role:"member",
   joined_at:new Date().toISOString()});
  familyAudit(f,p.stage_name+" added by "+S.profile.stage_name+" ("+f.members.length+" members).");
@@ -3311,10 +3321,11 @@ function famRemove(arg){const[id,uid]=String(arg).split(":");const f=familyById(
  familyAudit(f,(m?m.stage_name:uid)+" removed by "+S.profile.stage_name+".");
  persistFamily(f);openFamily(id)}
 function leaveFamily(id){const f=familyById(id);if(!f)return;
+ const cd=lsGet("vvi_family_cooldown",{});cd[String(S.profile.id)]=Date.now()+72*3600000;lsSet("vvi_family_cooldown",cd);
  f.members=f.members.filter(m=>m.user_id!==String(S.profile.id));
  familyAudit(f,S.profile.stage_name+" left the family.");
  persistFamily(f);closeModal();if(S.screen==="me")renderMe();if(S.screen==="home")renderHome();
- toast("Left "+f.name)}
+ toast("Left "+f.name+" — 72-hour cooldown before joining another family")}
 function dissolveFamily(id){const f=familyById(id);if(!f)return;
  f.status="dissolved";
  familyAudit(f,"Family dissolved after confirmation — under 3 members after 7 days.");
@@ -3852,7 +3863,153 @@ function groupAuditHTML(){if(!isHighest(S.profile))return"";
    :'<p class="note">No private groups yet.</p>')+'</div>'}
 
 /* ---------- actions (one delegation) ---------- */
+
+/* ===== Official roles / family cooldown / XP weekly (2026-12-21) =====
+   Founder = Highest Official account only. Server enforcement pending SQL:
+   official_roles, family_join_requests/cooldown, device registry, XP ledger.
+   Client labels stay honest until migrations + Edge Functions are deployed. */
+function officialRoles(){return lsGet("vvi_official_roles",[])}
+function officialRoleOf(p){if(!p||isHighest(p))return null;
+ const r=officialRoles().find(t=>String(t.id||"")===String(p.id)
+  ||String(t.stage_name||"").toLowerCase()===String(p.stage_name||"").toLowerCase()
+  ||(t.vid&&String(t.vid)===String(p.vid||"")));
+ return r&&["official_admin","official_security"].includes(r.role)?r.role:null}
+function officialRoleTag(p){const r=officialRoleOf(p);if(!r)return"";
+ return '<span class="badge">◆ OFFICIAL</span> <span class="badge vip">'
+ +(r==="official_admin"?"Official Admin":"Official Security Team")+"</span> "}
+function familyTagHTML(p){const r=typeof familyRoleOf==="function"?familyRoleOf(p):null;
+ return r?' <span class="badge fam">'+esc(r.family.name)+"</span>":""}
+function officialRolesHTML(){const roles=officialRoles();
+ return '<div class="card"><b>◆ Official Family &amp; roles</b>'
+ +'<p class="note">Locked to the founder account. Only two assigned roles: '
+ +'<b>Official Admin</b> (enters closed rooms, never ghost) and '
+ +'<b>Official Security Team</b> (closed rooms, free seating, seat removal, '
+ +'7-day ban, reports to founder). Server setup pending — assignments save '
+ +'on this device until the official-roles SQL is run.</p>'
+ +(roles.length?roles.map((t,i)=>'<div class="listrow"><span class="grow"><b>'
+   +esc(t.stage_name)+'</b> <span class="badge">◆ OFFICIAL</span> '
+   +'<span class="badge vip">'+(t.role==="official_admin"?"Official Admin":"Official Security Team")
+   +'</span></span><button class="pill" data-act="removeOfficialRole" data-arg="'+i+'">Remove</button></div>').join("")
+   :'<p class="note">No Official Admin or Security Team assigned yet.</p>')
+ +'<input id="offrolename" type="text" placeholder="Stage name or VID #">'
+ +'<select id="offrolepick"><option value="official_admin">Official Admin</option>'
+ +'<option value="official_security">Official Security Team</option></select>'
+ +'<button class="btn" data-act="assignOfficialRole">Assign official role</button></div>'}
+function assignOfficialRole(){if(!isHighest(S.profile)){toast("Only the founder assigns official roles");return}
+ const name=($("offrolename").value||"").trim(),role=$("offrolepick").value;
+ if(!name){toast("Type a stage name or VID #");return}
+ const p=Object.values(S.profiles).find(x=>String(x.stage_name||"").toLowerCase()===name.toLowerCase()||String(x.vid||"")===name);
+ const roles=officialRoles().filter(t=>String(t.stage_name||"").toLowerCase()!==name.toLowerCase());
+ roles.push({id:p?String(p.id):"",stage_name:p?p.stage_name:name,vid:p?String(p.vid||""):"",role});
+ lsSet("vvi_official_roles",roles);
+ if(S.sb&&p)S.sb.from("official_roles").upsert({user_id:p.id,role,assigned_by:S.profile.id}).then(()=>{},()=>{});
+ renderOfficial();toast(name+" assigned "+(role==="official_admin"?"Official Admin":"Official Security Team")+" ✓")}
+function removeOfficialRole(i){if(!isHighest(S.profile))return;
+ const roles=officialRoles();roles.splice(+i,1);lsSet("vvi_official_roles",roles);renderOfficial()}
+function securityGate(){return officialRoleOf(S.profile)==="official_security"||isHighest(S.profile)}
+function securityRemoveSeat(id){if(!securityGate()){toast("Official Security Team only");return}
+ delete S.presence[String(id)];broadcast("security-remove-seat",{uid:String(id)});
+ if(S.room)renderRoom();closeModal();toast("Removed from seat — Security Team action logged")}
+function securityBan7(id){if(!securityGate()){toast("Official Security Team only");return}
+ const p=S.profiles[String(id)]||{id,stage_name:"Singer"};
+ const bans=lsGet("vvi_security_bans",[]);bans.unshift({user_id:String(id),stage_name:p.stage_name,
+  by:String(S.profile.id),days:7,ends_at:new Date(Date.now()+7*86400000).toISOString(),at:Date.now()});
+ lsSet("vvi_security_bans",bans);delete S.presence[String(id)];
+ broadcast("security-ban",{uid:String(id),days:7});
+ if(S.sb&&S.sb.rpc)S.sb.rpc("security_ban_7day",{p_target_id:id}).then(()=>{},()=>{});
+ closeModal();if(S.room)renderRoom();toast(p.stage_name+" banned 7 days — founder notified in audit")}
+function securityReport(id){if(!securityGate()){toast("Official Security Team only");return}
+ const p=S.profiles[String(id)]||{id,stage_name:"Singer"};
+ const reps=lsGet("vvi_security_reports",[]);reps.unshift({user_id:String(id),stage_name:p.stage_name,
+  by:String(S.profile.id),room:S.room?S.room.title:"",at:Date.now(),status:"pending"});
+ lsSet("vvi_security_reports",reps);
+ if(S.sb)S.sb.from("security_reports").insert({target_id:id,reporter_id:S.profile.id}).then(()=>{},()=>{});
+ closeModal();toast("Violation report sent privately to the founder")}
+function familyCooldownLeft(uid){const cd=lsGet("vvi_family_cooldown",{});
+ return Math.max(0,(+cd[String(uid)]||0)-Date.now())}
+function cooldownMsg(){const h=Math.ceil(familyCooldownLeft(S.profile.id)/3600000);
+ return "72-hour family cooldown — you can join another family in about "+h+" hour"+(h===1?"":"s")}
+function familyRequestsHTML(f){const reqs=lsGet("vvi_family_requests",[])
+ .filter(r=>r.family_id===String(f.id)&&r.status==="pending");
+ const me=f.members.find(m=>m.user_id===String(S.profile.id));
+ const canDecide=(me&&["captain","co_captain"].includes(me.role))||isHighest(S.profile);
+ let h="";
+ if(familyCooldownLeft(S.profile.id)>0)h+='<p class="note">⏳ '+esc(cooldownMsg())+'.</p>';
+ if(reqs.length&&canDecide)h+='<div class="card"><b>Join requests</b>'+reqs.map(r=>
+  '<div class="listrow"><span class="grow"><b>'+esc(r.stage_name)+'</b> wants to join</span>'
+  +'<button class="chip seatappbtn" data-act="famReqDecide" data-arg="'+r.id+':1">Accept ✓</button>'
+  +'<button class="chip" data-act="famReqDecide" data-arg="'+r.id+':0">Decline</button></div>').join("")+"</div>";
+ return h}
+function familyRequestDecide(arg){const[id,ok]=String(arg).split(":");
+ const reqs=lsGet("vvi_family_requests",[]),r=reqs.find(x=>x.id===id);if(!r)return;
+ const f=familyById(r.family_id);if(!f)return;
+ if(ok==="1"){if(familyCooldownLeft(r.user_id)>0){toast(r.stage_name+" is still in the 72-hour cooldown");return}
+  if(!f.members.some(m=>m.user_id===String(r.user_id)))
+   f.members.push({user_id:String(r.user_id),stage_name:r.stage_name,role:"member",joined_at:new Date().toISOString()});
+  familyAudit(f,r.stage_name+" join request accepted by "+S.profile.stage_name+".");persistFamily(f)}
+ r.status=ok==="1"?"accepted":"declined";lsSet("vvi_family_requests",reqs);
+ openFamily(f.id);toast(ok==="1"?r.stage_name+" welcomed ✓":"Request declined")}
+/* XP + theme + weekly coins (America/New_York) */
+const XP_THEMES=["Golden Standards","Healing Hearts","Paris Nights","New York Lights","Family Harmony","Duet Dreams","Sunday Celebration"];
+function etParts(d){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",
+ weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false});
+ const o={};f.formatToParts(d||new Date()).forEach(x=>o[x.type]=x.value);return o}
+function themeOfDay(d){const p=etParts(d);const idx=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday);
+ return{name:XP_THEMES[idx<0?0:idx],date:p.year+"-"+p.month+"-"+p.day,weekday:p.weekday,
+  note:"Daily XP/theme update runs 8:00 PM America/New_York (server job pending — see SQL/Edge definitions)."}}
+function xpOf(p){if(!p)return 0;const all=lsGet("vvi_xp",{});
+ return Math.max(0,+(all[String(p.id)]!=null?all[String(p.id)]:p.xp)||0)}
+function xpProfileHTML(p){return '<p class="note">⭐ <b>'+xpOf(p).toLocaleString()+' XP</b> · Theme: '
+ +esc(themeOfDay().name)+"</p>"}
+function weeklyCoinsDue(p){return Math.floor(xpOf(p||S.profile)/1000)*50}
+function xpCardHTML(){const xp=xpOf(S.profile),blocks=Math.floor(xp/1000),rem=xp%1000,due=blocks*50,th=themeOfDay();
+ const ledger=lsGet("vvi_weekly_ledger",[]),mine=ledger.filter(x=>String(x.user_id)===String(S.profile.id));
+ return '<div class="card"><b>⭐ XP &amp; weekly coins</b>'
+ +'<p class="note">Your XP: <b>'+xp.toLocaleString()+' XP</b> · Theme of the day: <b>'
+ +esc(th.name)+'</b><br>Daily theme/XP update: 8:00 PM America/New_York. '
+ +'Every Sunday 8:00 PM America/New_York: <b>50 free gold coins for each full 1,000 XP</b> '
+ +'for pendants and gifts.<br><b>How yours adds up:</b> '+xp.toLocaleString()+' XP = '
+ +blocks.toLocaleString()+' full 1,000-XP block'+(blocks===1?"":"s")+' × 50 = <b>'
+ +due.toLocaleString()+' coins</b>'
+ +(rem?' · '+rem.toLocaleString()+' XP left over toward your next block (needs '
+ +(1000-rem).toLocaleString()+' more XP).':'.')
+ +'<br>Your current coin balance is separate: <b>'
+ +(isHighest(S.profile)?"∞ Official unlimited":coins().toLocaleString()+" coins")
+ +'</b> — the Sunday coins above are added to it when claimed. '
+ +'Server ledger job pending — claims here are idempotent on this device until the SQL/Edge job is deployed.</p>'
+ +'<button class="btn" data-act="claimWeeklyCoins">Claim Sunday XP coins</button>'
+ +(mine.length?'<p class="note">Last grant: '+mine[mine.length-1].coins+' coins · '+esc(mine[mine.length-1].week)+"</p>":"")+"</div>"}
+function claimWeeklyCoins(nowOverride){const now=nowOverride?new Date(nowOverride):new Date();
+ const p=etParts(now);
+ if(p.weekday!=="Sun"||+p.hour<20){toast("Sunday XP coins open Sunday 8:00 PM America/New_York");return null}
+ const week=p.year+"-"+p.month+"-"+p.day,ledger=lsGet("vvi_weekly_ledger",[]);
+ if(ledger.some(x=>String(x.user_id)===String(S.profile.id)&&x.week===week)){
+  toast("Already claimed this Sunday ✓");return null}
+ const due=weeklyCoinsDue();if(due<=0){toast("Earn 1,000 XP to unlock Sunday coins");return null}
+ ledger.push({user_id:String(S.profile.id),week,coins:due,xp:xpOf(S.profile),at:now.toISOString()});
+ lsSet("vvi_weekly_ledger",ledger);
+ if(!isHighest(S.profile))setCoins(coins()+due);
+ if(S.sb&&S.sb.rpc)S.sb.rpc("claim_weekly_xp_coins",{}).then(()=>{},()=>{});
+ toast("+"+due+" free gold coins ✓");if(S.screen==="me")renderMe();return due}
+/* One account per device guardrail (honest client limits) */
+function deviceId(){let id=lsGet("vvi_device_id","");if(!id){
+ id="dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+ lsSet("vvi_device_id",id)}return id}
+async function registerDevice(){if(!S.sb||!S.profile)return{ok:false,pending:true};
+ try{const r=await S.sb.rpc("register_device",{p_device_id:deviceId()});
+  return r.error?{ok:false,pending:true,error:r.error.message}:{ok:true}}
+ catch(e){return{ok:false,pending:true}}}
+function deviceGuardHTML(){return '<div class="card"><b>📱 One account per device</b>'
+ +'<p class="note">This device is registered to your account when the server '
+ +'device registry is deployed (SQL pending). A second account on the same '
+ +'device will be blocked server-side. New phone or locked out? Contact '
+ +'Official support from your account email — never share your password. '
+ +'Client checks alone cannot prove a device; enforcement is server-side.</p></div>'}
+
 const ACTIONS={
+ assignOfficialRole:()=>assignOfficialRole(),removeOfficialRole:a=>removeOfficialRole(a),
+ secRemoveSeat:a=>securityRemoveSeat(a),secBan7:a=>securityBan7(a),secReport:a=>securityReport(a),
+ famReqDecide:a=>familyRequestDecide(a),claimWeeklyCoins:()=>claimWeeklyCoins(),
  noop(){},
  go:a=>go(a),
  authMode:a=>{S.authMode=a;renderAuth()},
@@ -4117,7 +4274,7 @@ window.addEventListener("pagehide",()=>{
   go("auth");
  })();
 })();
-window.__vvi={S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
+window.__vvi={canEnterRoom,joinFamily,leaveFamily,familyTagHTML,officialRoleOf,officialRoleTag,assignOfficialRole,securityRemoveSeat,securityBan7,securityReport,familyCooldownLeft,familyRequestsHTML,familyRequestDecide,xpOf,xpCardHTML,themeOfDay,weeklyCoinsDue,claimWeeklyCoins,deviceId,registerDevice,S,go,openRoom,leaveRoom,sitHere,seatMap,peopleInRoom,isOnline,
  canEnterRoom,roomAccessRule,ghostUnseen,loadSanctions,activeSanctionFor,
  sanctionNoticeText,warningNoticeText,reviewSanction,applySanction,renderOfficial,
  openReport,submitReport,loadReports,reportRateCheck,compressReportImage,
