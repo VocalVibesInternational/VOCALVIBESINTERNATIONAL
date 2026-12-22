@@ -3181,7 +3181,7 @@ async function changeFamilyLogo(id,file){const f=familyById(id);if(!f||!file)ret
  familyAudit(f,"Family logo updated by "+S.profile.stage_name+".");
  persistFamily(f);uploadFamilyLogo(f);openFamily(id);
  toast("Family logo saved ✓")}
-function myFamilyCardHTML(){const f=myFamily();
+function myFamilyCardHTML(){if(isHighest(S.profile))return '<div class="card"><b>◆ Official Family</b><p class="note">Established — assigned admin/staff are listed automatically.</p><button class="pill gold" data-act="go" data-arg="official">Open / Manage Official Family</button></div>';const f=myFamily();
  if(!f)return '<div class="card"><div class="row"><span style="font-size:22px">👨‍👩‍👧</span>'
   +'<span class="grow"><b>Family</b><br><span class="mut">Create your own family — you become Captain. '
   +'Needs 3+ members within 7 days.</span></span>'
@@ -3885,7 +3885,7 @@ function groupAuditHTML(){if(!isHighest(S.profile))return"";
    Founder = Highest Official account only. Server enforcement pending SQL:
    official_roles, family_join_requests/cooldown, device registry, XP ledger.
    Client labels stay honest until migrations + Edge Functions are deployed. */
-function officialRoles(){return lsGet("vvi_official_roles",[])}
+function officialRoles(){const r=lsGet("vvi_official_roles",[]);if(!r.some(t=>String(t.vid)==="288555"))r.push({id:"",stage_name:"Insatiable",vid:"288555",role:"official_admin"});return r}
 function officialRoleOf(p){if(!p||isHighest(p))return null;
  const r=officialRoles().find(t=>String(t.id||"")===String(p.id)
   ||String(t.stage_name||"").toLowerCase()===String(p.stage_name||"").toLowerCase()
