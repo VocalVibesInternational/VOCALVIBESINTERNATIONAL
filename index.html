@@ -3893,7 +3893,7 @@ function officialRoleOf(p){if(!p||isHighest(p))return null;
  return r&&["official_admin","official_security"].includes(r.role)?r.role:null}
 function officialRoleTag(p){const r=officialRoleOf(p);if(!r)return"";
  return '<span class="badge" style="background:linear-gradient(90deg,#b8860b,#ffd700,#fff2a8,#ffd700);color:#111;box-shadow:0 0 8px gold">◆ OFFICIAL</span> <span class="badge" style="background:linear-gradient(90deg,#b8860b,#ffd700,#fff2a8);color:#111">'
- +(r==="official_admin"?"Official Admin":"Official Security Team")+"</span> "}
+ +(r==="official_admin"?"ADMIN · Official Admin":"Official Security Team")+"</span> "}
 function familyTagHTML(p){const r=typeof familyRoleOf==="function"?familyRoleOf(p):null;
  return r?' <span class="badge fam">'+esc(r.family.name)+"</span>":""}
 function officialRolesHTML(){const roles=officialRoles();
@@ -3905,7 +3905,7 @@ function officialRolesHTML(){const roles=officialRoles();
  +'on this device until the official-roles SQL is run.</p>'
  +(roles.length?roles.map((t,i)=>'<div class="listrow"><span class="grow"><b>'
    +esc(t.stage_name)+'</b> <span class="badge">◆ OFFICIAL</span> '
-   +'<span class="badge vip">'+(t.role==="official_admin"?"Official Admin":"Official Security Team")
+   +'<span class="badge vip">'+(t.role==="official_admin"?"ADMIN · Official Admin":"Official Security Team")
    +'</span></span><button class="pill" data-act="removeOfficialRole" data-arg="'+i+'">Remove</button></div>').join("")
    :'<p class="note">No Official Admin or Security Team assigned yet.</p>')
  +'<input id="offrolename" type="text" placeholder="Stage name or VID #">'
@@ -3920,7 +3920,7 @@ function assignOfficialRole(){if(!isHighest(S.profile)){toast("Only the founder 
  roles.push({id:p?String(p.id):"",stage_name:p?p.stage_name:name,vid:p?String(p.vid||""):"",role});
  lsSet("vvi_official_roles",roles);
  if(S.sb&&p)S.sb.from("official_roles").upsert({user_id:p.id,role,assigned_by:S.profile.id}).then(()=>{},()=>{});
- renderOfficial();toast(name+" assigned "+(role==="official_admin"?"Official Admin":"Official Security Team")+" ✓")}
+ renderOfficial();toast(name+" assigned "+(role==="official_admin"?"ADMIN · Official Admin":"Official Security Team")+" ✓")}
 function removeOfficialRole(i){if(!isHighest(S.profile))return;
  const roles=officialRoles();roles.splice(+i,1);lsSet("vvi_official_roles",roles);renderOfficial()}
 function securityGate(){return officialRoleOf(S.profile)==="official_security"||isHighest(S.profile)}
