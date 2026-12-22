@@ -653,7 +653,7 @@ function roomRoleOf(rm,p){if(!rm||!p)return"member";const id=String(p.id);
  return"member"}
 const roomRoleRank=r=>({highest_official:100,owner:80,co_owner:60,moderator:40,member:0}[r]||0);
 const roomRoleLabel=r=>({highest_official:"Highest Official",owner:"Room owner",
- co_owner:"Co-owner",moderator:"Moderator",member:"Member"}[r]||"Member");
+ co_owner:"Co-owner",moderator:"Admin",member:"Member"}[r]||"Member");
 function isRoomModerator(rm,p){return roomRoleRank(roomRoleOf(rm||S.room,p||S.profile))>=40}
 function canModerateTarget(rm,actor,target){
  if(!rm||!actor||!target)return{ok:false,why:"Choose a person in this room"};
@@ -714,9 +714,9 @@ async function persistRoomModeration(action,target,opts){
   starts_at:new Date().toISOString(),ends_at:ban?ban.expires_at:null,status:"active",
   created_at:new Date().toISOString(),server_saved:false};
  if(S.sb){try{
-  if(S.sb.rpc){const r=await S.sb.rpc("room_moderate",{
-   p_room_id:String(rm.id),p_room_title:rm.title,p_target_id:String(target.id),
-   p_action:action,p_reason:log.reason,
+  if(S.sb.rpc){const r=await S.sb.rpc("vvi_room_moderate",{
+   p_room_id:String(rm.id),p_target_id:String(target.id),
+   p_action:action==="room_ban"?"ban":action,p_reason:log.reason,
    p_duration_days:opts.durationDays||null,p_permanent:!!(ban&&ban.permanent)});
    if(r&&!r.error){server=true;const row=Array.isArray(r.data)?r.data[0]:r.data;
     if(row){if(row.log_id||row.moderation_log_id)log.id=row.log_id||row.moderation_log_id;
@@ -799,11 +799,10 @@ function openRoomModeration(targetId){
  +(muted?"Unmute":"Mute")+'</button>'
  +'<button class="dangerbtn" data-act="roomMod" data-arg="kick:'+esc(target.id)+'">Kick from room</button>'
  +'<button class="btn ghost" data-act="openReport" data-arg="'+esc(target.id)+'">Report to Highest Official</button></div>'
- +'<h3>Room ban</h3><label>Duration</label><select id="roombanduration">'
- +'<option value="1">1 day</option><option value="7" selected>7 days</option>'
- +'<option value="30">30 days</option><option value="permanent">Permanent room ban</option></select>'
- +'<div style="height:10px"></div><button class="dangerbtn" data-act="reviewRoomBan" data-arg="'
- +esc(target.id)+'">Review room ban</button>'
+ +(gate.actorRole==="moderator"?'<p class="note">Admins have no ban authority.</p>':'<h3>Room ban</h3><label>Duration</label><select id="roombanduration">'
+ +(gate.actorRole==="co_owner"?'<option value="7" selected>7 days</option>':'<option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="permanent">Permanent room ban</option>')
+ +'</select>')
+ +(gate.actorRole==="moderator"?"":'<div style="height:10px"></div><button class="dangerbtn" data-act="reviewRoomBan" data-arg="'+esc(target.id)+'">Review room ban</button>')
  +'<p class="note">'+(S.roomBanServer?"Server room-moderation tables connected."
   :"Server setup pending: until the room-moderation SQL is run, this saves on this device and reaches people online now; it cannot yet block re-entry from another device.")
  +'</p><button class="btn ghost" data-act="closeModal">Cancel</button>')}
@@ -953,15 +952,17 @@ function bootstrapProfile(row){
   if(Object.keys(upd).length)S.sb.from("profiles").update(upd)
    .eq("id",p.id).then(()=>{},()=>{})}}catch(e){}
  return p}
-const vipOf=p=>(!p||isHighest(p))?0:Math.max(0,Math.min(50,Math.floor(+p.vip_level||0)));
+const vipActive=p=>{if(!p||isHighest(p))return false;const exp=p.vip_renews_at||p.vip_expires_at;return (+p.vip_level>0)&&(!exp||Date.parse(exp)>Date.now())};
+const vipOf=p=>vipActive(p)?Math.max(0,Math.min(50,Math.floor(+p.vip_level||0))):0;
+function xpTagOf(p){const xp=Math.floor(+p.xp||0);return xp<100?"NEW":xp.toLocaleString()+" XP"}
 function vipTagOf(p){if(!p||isHighest(p))return"";const v=vipOf(p);
- return v>0?"VIP "+v:"NWNU"}
+ return v>0?"VIP "+v:xpTagOf(p)}
 function vidOf(p){if(!p)return"";if(p.vid)return"VID #"+String(p.vid).replace(/^VID #/,"");
  let h=0;const s=String(p.id||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
  return"VID #"+String(h%1000000).padStart(6,"0")}
 const tagOf=p=>{if(!p)return"";if(isHighest(p))return'<span class="badge">OFFICIAL</span>';
- const v=vipOf(p),vip=v>0?'<span class="badge vip">VIP '+v+"</span>"
-  :'<span class="badge nwnu">NWNU</span>';
+ const v=vipOf(p),vip=v>0?'<span class="badge vip" style="background:'+(v>=30?'#ffd700;color:#111':v>=15?'#c0c0ff;color:#111':'#ffe9a8;color:#111')+'">VIP '+v+"</span>"
+  :'<span class="badge nwnu">'+xpTagOf(p)+'</span>';
  return officialRoleTag(p)+(isOfficial(p)&&!officialRoleOf(p)?'<span class="badge">OFFICIAL</span> ':"")+vip+familyTagHTML(p)};
 function store(){const all=lsGet("vvi_store2",{}),k=S.profile?String(S.profile.id):"guest";
  if(!all[k])all[k]={pendOwned:[],pendWorn:-1,entOwned:[],entWorn:"",bag:[],coins:null};
@@ -3361,7 +3362,7 @@ const SIT_MINUTES=10,SIT_COINS=10; /* confirmed by Roxy 2026-12-21 */
 function vipSectionHTML(){const cur=vipOf(S.profile);
  return '<div class="card"><b>◆ VIP 1–50</b><p class="note">'
   +(isHighest(S.profile)?"Highest Official — you never need a VIP tagline beside your name."
-    :"Your tagline: <b>"+vipTagOf(S.profile)+"</b> — new singers start as NWNU and upgrade to VIP.")
+    :"Your tagline: <b>"+vipTagOf(S.profile)+"</b> — new singers start as NEW, then show XP, and VIP replaces it while active.")
   +'<br>VIP renews monthly through Recharge. <b>Coming Soon</b> — billing is not active yet, '
   +'so no charge is made and no VIP is sold here today.</p>'
   +'<div class="vipgrid">'+Array.from({length:50},(_,i)=>i+1).map(v=>
@@ -3889,7 +3890,7 @@ function officialRoleOf(p){if(!p||isHighest(p))return null;
   ||(t.vid&&String(t.vid)===String(p.vid||"")));
  return r&&["official_admin","official_security"].includes(r.role)?r.role:null}
 function officialRoleTag(p){const r=officialRoleOf(p);if(!r)return"";
- return '<span class="badge">◆ OFFICIAL</span> <span class="badge vip">'
+ return '<span class="badge" style="background:linear-gradient(90deg,#b8860b,#ffd700,#fff2a8,#ffd700);color:#111;box-shadow:0 0 8px gold">◆ OFFICIAL</span> <span class="badge" style="background:linear-gradient(90deg,#b8860b,#ffd700,#fff2a8);color:#111">'
  +(r==="official_admin"?"Official Admin":"Official Security Team")+"</span> "}
 function familyTagHTML(p){const r=typeof familyRoleOf==="function"?familyRoleOf(p):null;
  return r?' <span class="badge fam">'+esc(r.family.name)+"</span>":""}
@@ -4053,9 +4054,10 @@ const ACTIONS={
   let rm={id:"room-"+Date.now(),title:name,owner_id:String(S.profile.id),
    host_id:String(S.profile.id),mode};
   if(S.sb){try{const r=await S.sb.from("rooms")
-    .insert({title:name,owner_id:S.profile.id,room_mode:mode}).select().single();
+    .insert({title:name,owner_id:S.profile.id,host_id:S.profile.id,owner_name:S.profile.stage_name,host_name:S.profile.stage_name,room_mode:mode}).select().single();
+    if(r.error){toast("Room could not be created for everyone: "+r.error.message);return}
     if(r.data)rm={id:r.data.id,title:name,owner_id:String(S.profile.id),
-     host_id:String(S.profile.id),mode}}catch(e){}}
+     host_id:String(S.profile.id),mode}}catch(e){toast("Room could not be created: "+e.message);return}}
   S.rooms.push(rm);closeModal();S._roomEntryAt=Date.now();openRoom(rm.id);
   toast("Your room is open ✓")},
  singSong:a=>queueSong(a),
