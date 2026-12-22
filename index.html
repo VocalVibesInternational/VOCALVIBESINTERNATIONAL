@@ -1077,16 +1077,30 @@ function renderAuth(){
  +(join||complete?"":'<div style="text-align:center"><button class="linkbtn" data-act="forgot">Forgot password?</button>'
    +' <button class="linkbtn" data-act="emailCode">Email me a sign-in code</button></div>'
    +'<button class="btn ghost" disabled aria-disabled="true" style="opacity:.55">Google sign-in — setup pending</button>')
- +'<p class="note" style="text-align:center">New signups are closed until the redo is ready. '
- +"Existing singers can sign in.<br>Help: "+SUPPORT+"</p></div>";
+ +'<p class="note" style="text-align:center">Signups are open — welcome! 21+ only.<br>Help: "+SUPPORT+"</p></div>";
 }
 function authNote(msg,kind){const n=$("authnote");if(n){n.textContent=msg;n.className="authnote "+(kind||"")}}
 const ageOf=dob=>{if(!dob)return 0;const d=new Date(dob),n=new Date();
  let a=n.getFullYear()-d.getFullYear();
  if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a};
 async function doAuth(){
- if(S.authMode==="join"){authNote("New accounts are temporarily closed while the new "
-  +"VOCAL VIBES INTERNATIONAL is finished. Existing singers can sign in.","err");return}
+ if(S.authMode==="join"){
+  if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
+  const email=($("authemail").value||"").trim(),pass=$("authpass").value||"",name=($("authname").value||"").trim(),dob=$("authdob").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authNote("Type your email address.","err");return}
+  if(pass.length<6){authNote("Password needs at least 6 characters.","err");return}
+  if(!name){authNote("Choose your stage name.","err");return}
+  if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
+  const btn=$("authbtn");btn.disabled=true;
+  try{const r=await S.sb.auth.signUp({email,password:pass});
+   if(r.error)throw r.error;
+   if(r.data&&r.data.user&&r.data.session){S.user=r.data.user;await ensureProfile();const n=($("authname")||{}).value; }
+   else authNote("Account created — check your email to confirm, then sign in.","ok");
+   // store pending profile details
+   try{localStorage.setItem("vvi_pending_profile",JSON.stringify({name,dob}))}catch(e){}
+  }catch(e){authNote(e.message||"Signup failed","err")}
+  finally{const b=$("authbtn");if(b)b.disabled=false}
+  return}
  if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
  const btn=$("authbtn");btn.disabled=true;
  try{
