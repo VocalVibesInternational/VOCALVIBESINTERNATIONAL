@@ -979,7 +979,7 @@ function avatarHTML(p,size){
  let face;
  if(p&&isHighest(p))face='<img class="face" src="'+ASSETS.roxy+'" alt="">';
  else if(p&&p.avatar_url&&/^(https?:|data:)/.test(p.avatar_url))
-  face='<img class="face" src="'+esc(p.avatar_url)+'" alt="">';
+  face='<img class="face" src="'+esc(p.avatar_url)+'" alt="'+esc(name.charAt(0).toUpperCase())+'">';
  else face='<span class="ini">'+esc(name.charAt(0).toUpperCase())+"</span>";
  const wings=(p&&isHighest(p)&&size>=54)
   ?'<img class="wings" src="'+ASSETS.wings+'" alt="" aria-hidden="true">':"";
@@ -3122,7 +3122,7 @@ function checkFamilyDeadlines(now){now=now||Date.now();let changed=false;
 function familyAvatarHTML(f,size){size=size||52;
  const u=f&&(f.avatar_url||f.logo_url);
  if(u&&/^(https?:|data:)/.test(u))
-  return '<img class="famlogo" src="'+esc(u)+'" alt="" style="width:'+size+'px;height:'+size+'px">';
+  return '<img class="famlogo" src="'+esc(u)+'" alt="'+esc(((f&&f.name)||'F').charAt(0).toUpperCase())+'" style="width:'+size+'px;height:'+size+'px">';
  return '<span class="famlogo famlogoini" style="width:'+size+'px;height:'+size
   +'px;font-size:'+Math.round(size*.42)+'px">'
   +esc(String((f&&f.name)||"F").charAt(0).toUpperCase())+'</span>'}
@@ -4032,6 +4032,13 @@ const ACTIONS={
  closePanel:()=>closePanel(),
  closeModal:()=>closeModal(),
 };
+/* Broken avatar/logo URLs fall back to the initial letter, never a broken image. */
+document.addEventListener("error",e=>{const t=e.target;
+ if(t&&t.tagName==="IMG"&&(t.classList.contains("face")||t.classList.contains("famlogo"))){
+  const s=document.createElement("span");
+  s.className=t.classList.contains("famlogo")?"famlogo famlogoin":"ini";
+  if(t.classList.contains("famlogo")){s.style.width=t.style.width;s.style.height=t.style.height}
+  s.textContent=(t.alt||"?").charAt(0).toUpperCase();t.replaceWith(s)}},true);
 document.addEventListener("click",e=>{
  const el=e.target.closest("[data-act]");
  if(el){const fn=ACTIONS[el.dataset.act];
