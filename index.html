@@ -643,7 +643,7 @@ function roomRoleIds(rm,fields){let out=[];fields.forEach(f=>{out=out.concat(idL
  return out.map(String)}
 function roomRoleOf(rm,p){if(!rm||!p)return"member";const id=String(p.id);
  if(isHighest(p))return"highest_official";
- if(id===String(rm.owner_id||rm.host_id||""))return"owner";
+ if(id===String(rm.owner_id||"")||id===String(rm.host_id||""))return"owner";
  const assigned=Array.isArray(rm.room_roles)?rm.room_roles:[];
  const row=assigned.find(r=>String(r.user_id||r.id)===id);
  if(row&&/co/.test(String(row.role||"")))return"co_owner";
@@ -2534,6 +2534,7 @@ function roomMenu(){
   (canApproveSeats()&&apps.length
    ?'<button class="btn seatappbtn" data-act="seatApps">🪑 Seat applications ('+apps.length+') — tap to approve</button>'
     +seatAppsHTML():"")
+  +(roomRoleOf(S.room,S.profile)==="owner"?'<div class="card"><b>Assigned Admins</b><p class="note">Owner-assigned: seat approval, mute, seat removal only.</p>'+((S.room.room_roles||[]).filter(r=>/admin|mod/.test(r.role||"")).map(r=>'<div class="listrow"><span class="grow">'+esc(r.stage_name||r.user_id)+'</span></div>').join("")||'<p class="note">No admins assigned yet. Tap a member profile to assign.</p>')+'</div>':"")
   +roomModerationMenuHTML()
   +(singingEnabled()
    ?'<button class="btn" data-act="flipMode">Flip to '
