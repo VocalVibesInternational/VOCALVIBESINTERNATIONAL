@@ -413,7 +413,7 @@ img.pendpreview{display:block;width:min(210px,72vw);height:auto;aspect-ratio:1;
 
 .famlogo{border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid rgba(255,220,140,.75);background:rgba(3,14,38,.9)}
 .famlogoini{display:inline-flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:900;color:#ffe9a8}
-</style></head>
+.marquee{overflow:hidden;white-space:nowrap;background:rgba(3,16,38,.7);color:#ffe9a8;font-size:12px;padding:4px}.marquee span{display:inline-block;animation:mq 18s linear infinite}@keyframes mq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}</style></head>
 <body>
 <div id="app">
  <section class="screen" id="scr-auth"></section>
@@ -960,7 +960,7 @@ function vipTagOf(p){if(!p||isHighest(p))return"";const v=vipOf(p);
 function vidOf(p){if(!p)return"";if(p.vid)return"VID #"+String(p.vid).replace(/^VID #/,"");
  let h=0;const s=String(p.id||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
  return"VID #"+String(h%1000000).padStart(6,"0")}
-const tagOf=p=>{if(!p)return"";if(isHighest(p))return'<span class="badge">OFFICIAL</span>';
+const tagOf=p=>{if(!p)return"";if(isHighest(p))return'<span class="badge" style="background:linear-gradient(90deg,#b8860b,#ffd700,#fff2a8);color:#111">◆ OFFICIAL ◆</span>';
  const v=vipOf(p),vip=v>0?'<span class="badge vip" style="background:'+(v>=30?'#ffd700;color:#111':v>=15?'#c0c0ff;color:#111':'#ffe9a8;color:#111')+'">VIP '+v+"</span>"
   :'<span class="badge nwnu">'+xpTagOf(p)+'</span>';
  return officialRoleTag(p)+(isOfficial(p)&&!officialRoleOf(p)?'<span class="badge">OFFICIAL</span> ':"")+vip+familyTagHTML(p)};
