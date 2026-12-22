@@ -3397,7 +3397,7 @@ function dailyTasksHTML(){const t=taskState(),st=t.st;
       ?'<button class="pill gold" data-act="claimSit">Claim '+SIT_COINS+"</button>"
       :'<span class="badge nwnu">'+mins+" min</span>")+"</div>"
   +'<p class="note">Starter gifts in any room: 1 · 2 · 3 · 5 coins.</p></div>'}
-function claimSignin(){const t=taskState();if(t.st.signin){toast("Already claimed today");return}
+async function claimSignin(){if(S.sb){const {data,error}=await S.sb.rpc("claim_daily_free_coins");if(error){toast(error.message);return}if(data&&data.claimed===false){toast("Claimed Today — next "+new Date(data.next_claim_at).toLocaleString());return}}const t=taskState();if(t.st.signin){toast("Claimed Today");return}
  t.st.signin=true;saveTasks(t);grantCoins(5,"Daily sign-in");awardFamilyXP(FAM_XP_SIGNIN,"daily sign-in task");
  if(S.screen==="home")renderHome()}
 function claimSit(){const t=taskState();
