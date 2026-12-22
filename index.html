@@ -1078,7 +1078,8 @@ function renderAuth(){
  +(join||complete?"":'<div style="text-align:center"><button class="linkbtn" data-act="forgot">Forgot password?</button>'
    +' <button class="linkbtn" data-act="emailCode">Email me a sign-in code</button></div>'
    +'<button class="btn ghost" disabled aria-disabled="true" style="opacity:.55">Google sign-in — setup pending</button>')
- +'<p class="note" style="text-align:center">Signups are open — welcome! 21+ only.<br>Help: '+SUPPORT+'</p></div>';
+ +(join?'<label style="display:block;margin:10px 0"><input type="checkbox" id="legalaccept"> I accept the <button type="button" class="linkbtn" data-act="openLegal">Legal &amp; Safety (21+)</button></label>':"")
+ +'<p class="note" style="text-align:center">Signups are open — welcome! 21+ only.<br><button class="linkbtn" data-act="openLegal" style="font-size:16px">Legal &amp; Safety (21+)</button><br>Help: '+SUPPORT+'</p></div>';
 }
 function authNote(msg,kind){const n=$("authnote");if(n){n.textContent=msg;n.className="authnote "+(kind||"")}}
 const ageOf=dob=>{if(!dob)return 0;const d=new Date(dob),n=new Date();
@@ -1091,7 +1092,7 @@ async function doAuth(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authNote("Type your email address.","err");return}
   if(pass.length<6){authNote("Password needs at least 6 characters.","err");return}
   if(!name){authNote("Choose your stage name.","err");return}
-  if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
+  if(!document.getElementById("legalaccept")?.checked){authNote("Please check Legal & Safety acceptance.","err");return} if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
   const btn=$("authbtn");btn.disabled=true;
   try{const r=await S.sb.auth.signUp({email,password:pass,options:{emailRedirectTo:"https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/"}});
    if(r.error)throw r.error;
@@ -1154,7 +1155,7 @@ async function ensureProfile(){
 async function completeProfile(){
  const name=($("authname").value||"").trim(),dob=$("authdob").value;
  if(!name){authNote("Choose your stage name.","err");return}
- if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is for adults 21+ only.","err");return}
+ if(!document.getElementById("legalaccept")?.checked){authNote("Please check Legal & Safety acceptance.","err");return} if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is for adults 21+ only.","err");return}
  const row={id:S.user.id,stage_name:name,avatar:name.charAt(0).toUpperCase(),
   date_of_birth:dob,age_confirmed:true,
   invite_code:Math.random().toString(36).slice(2,8).toUpperCase()};
@@ -4204,7 +4205,7 @@ const ACTIONS={
  removeQueue:a=>removeQueue(+a),
  startSong:()=>startSong(),
  closePanel:()=>closePanel(),
- closeModal:()=>closeModal(),
+ closeModal:()=>closeModal(),openLegal:()=>openLegal(),
 };
 /* Broken avatar/logo URLs fall back to the initial letter, never a broken image. */
 document.addEventListener("error",e=>{const t=e.target;
@@ -4270,6 +4271,8 @@ window.addEventListener("pagehide",()=>{
  try{if(S.roomCh)S.roomCh.untrack()}catch(e){}
  try{if(S.onlineCh)S.onlineCh.untrack()}catch(e){}
 });
+const LEGAL_TEXT="VOCAL VIBES INTERNATIONAL \u2014 LEGAL & SAFETY NOTICE\nLast Updated: December 2026\n\n1. Age Requirement (21+): Vocal Vibes International is strictly for individuals 21 years of age and older. Users under 21 are not permitted. Accounts suspected of belonging to anyone under 21 may be suspended or permanently removed without notice.\n\n2. Off-Platform Conduct & External Communications: Vocal Vibes International does not verify users' offline identities and is not responsible for messages, calls, meetings, relationships, disputes, or transactions that occur outside the website or app. Any personal or legal issues between users outside the platform must be handled directly by the parties involved and, where appropriate, law enforcement.\n\n3. Bullying, Hate & In-App Enforcement: Bullying, cyberbullying, hate speech, harassment, and disruptive conduct are prohibited. Reported violations are reviewed for platform-level enforcement, which may include a 7-day suspension or a permanent ban from the platform. Severe threats, doxxing, extortion, or unlawful acts should also be reported to the appropriate authorities.\n\n4. Account Security & Scams: Users are responsible for protecting their login credentials and personal information. Vocal Vibes International is not liable for lost accounts, impersonation, or scams committed by third parties inside or outside the platform, though confirmed bad actors may be banned.\n\n5. Recharges, Coins, Third-Party Fulfillment & Disputes: Vocal Vibes International does not view, store, or process raw card numbers or banking credentials. When coin recharges or store features are active, payments and automated fulfillment rely on third-party processors and vendors (such as Stripe on the web, and Apple App Store or Google Play billing once available on mobile). Failed, pending, or undelivered transactions are subject to processor/vendor records and verification. Billing disputes, refunds, or chargebacks are handled through the applicable payment provider, card issuer, or app-store billing policy.\n\n6. Fraud Against the Platform: Attempts to defraud Vocal Vibes International\u2014including payment manipulation, chargeback abuse, bots, or exploits\u2014may result in immediate permanent bans and restriction of access.\n\n7. Features & Licensing: Certain features, including third-party licensed music or karaoke rooms, may be phased in or unavailable until applicable licenses are active.\n\nREPORT ABUSE / SAFETY\nUse the in-app report button to flag bullying, hate speech, fraud, or policy violations. For emergencies, threats of violence, or crimes, contact local authorities immediately.\n";
+function openLegal(){showModal('<div style="white-space:pre-wrap;text-align:left">'+esc(LEGAL_TEXT)+'</div><button class="btn" data-act="openReport">In-App Abuse / Safety Report</button><button class="btn ghost" data-act="closeModal">Close</button>')}
 function renderRecovery(err){const el=document.getElementById("app")||document.body;el.innerHTML='<div style="padding:24px;color:#fff"><h2>Set a new password</h2>'+(err?'<p>'+err+'</p>':'')+'<label>New password</label><input id="newpass" type="password" style="width:100%;padding:12px"><button id="savepass" style="width:100%;padding:14px;margin-top:12px">Save new password</button><p id="recnote"></p></div>';document.getElementById("savepass").onclick=async()=>{const pw=document.getElementById("newpass").value;if(pw.length<6){document.getElementById("recnote").textContent="At least 6 characters";return}const r=await S.sb.auth.updateUser({password:pw});document.getElementById("recnote").textContent=r.error?r.error.message:"Password saved — sign in with your new password.";if(!r.error)setTimeout(()=>location.href="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/",1200)}}
 /* ---------- boot ---------- */
 (function boot(){
