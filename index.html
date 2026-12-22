@@ -1077,7 +1077,7 @@ function renderAuth(){
  +(join||complete?"":'<div style="text-align:center"><button class="linkbtn" data-act="forgot">Forgot password?</button>'
    +' <button class="linkbtn" data-act="emailCode">Email me a sign-in code</button></div>'
    +'<button class="btn ghost" disabled aria-disabled="true" style="opacity:.55">Google sign-in — setup pending</button>')
- +'<p class="note" style="text-align:center">Signups are open — welcome! 21+ only.<br>Help: "+SUPPORT+"</p></div>";
+ +'<p class="note" style="text-align:center">Signups are open — welcome! 21+ only.<br>Help: '+SUPPORT+'</p></div>';
 }
 function authNote(msg,kind){const n=$("authnote");if(n){n.textContent=msg;n.className="authnote "+(kind||"")}}
 const ageOf=dob=>{if(!dob)return 0;const d=new Date(dob),n=new Date();
