@@ -2086,9 +2086,11 @@ function renderOfficial(){
  +"<h2>Highest Official</h2></div>"
  +'<p class="note" style="text-align:center">Only you see this page — not even Official staff. '
  +'Publicly you are Official; no personal name, address, phone, or payment details are shown.</p>'
- +'<div class="tiles"><div class="tile"><b>∞</b><span>Official unlimited coins</span></div>'
- +'<div class="tile"><b>∞</b><span>Gifts &amp; boxes</span></div>'
- +'<div class="tile"><b>∞</b><span>Entrances</span></div></div>'
+ +'<div class="card"><b>∞ Unlimited Official Coins</b><button class="btn" data-act="refillCoins">Pick up / Refill coins</button>'
+ +'<label>Box tier</label><select id="boxtier"><option>9</option><option>18</option><option>99</option><option>199</option></select>'
+ +'<button class="btn" data-act="openOfficialBox">Open Box</button>'
+ +'<p class="note">Boxes Opened: '+(lsGet("vvi_official_boxes",0))+' · Gifts Sent: '+(lsGet("vvi_official_gifts",0))+'</p>'
+ +'<div>'+lsGet("vvi_official_history",[]).slice(0,10).map(h=>'<div class="listrow">'+esc(h)+'</div>').join("")+'</div></div>'
  +'<div class="card"><div class="row"><span class="grow"><b>Ghost Mode</b><br>'
  +'<span class="mut">ON: enter locked, family-only, or following-only rooms completely unseen. '
  +'OFF: appear normally and normal entry rules apply. Sit anywhere incl. HOST.</span></span>'
@@ -4205,7 +4207,7 @@ const ACTIONS={
  removeQueue:a=>removeQueue(+a),
  startSong:()=>startSong(),
  closePanel:()=>closePanel(),
- closeModal:()=>closeModal(),openLegal:()=>openLegal(),
+ closeModal:()=>closeModal(),openLegal:()=>openLegal(),refillCoins:()=>toast("∞ Unlimited — confirmed"),openOfficialBox:()=>{const tier=+document.getElementById("boxtier").value;lsSet("vvi_official_boxes",lsGet("vvi_official_boxes",0)+1);const h=lsGet("vvi_official_history",[]);h.unshift("Box "+tier+" coins · "+(S.room?S.room.title:"No room")+" · "+new Date().toLocaleString()+" · +"+tier+" XP"+(ghostUnseen()?" · Ghost (private)":""));lsSet("vvi_official_history",h);if(S.sb&&S.room)S.sb.rpc("vvi_official_box",{p_room_id:String(S.room.id),p_tier:tier}).then(()=>{},()=>{});renderOfficial();toast("Box opened +"+tier+" XP")},
 };
 /* Broken avatar/logo URLs fall back to the initial letter, never a broken image. */
 document.addEventListener("error",e=>{const t=e.target;
