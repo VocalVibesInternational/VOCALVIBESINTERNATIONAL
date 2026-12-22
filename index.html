@@ -928,7 +928,7 @@ function comingSoon(){
   +"Singing rooms are being built properly — licensed songs and clear voice — "
   +"so they work without glitches. Chat rooms are open now.</p>"
   +'<button class="btn" data-act="closeModal">Close</button>')}
-function bootstrapProfile(row){
+function bootstrapProfile(row){if(row&&row.role==="highest_official")S.ghost=!!row.stealth_mode;
  const p=Object.assign({},row||{});
  const saved=lsGet("vvi_bootstrap_"+String(p.id||(S.user&&S.user.id)||""),{});
  p.stage_name=p.stage_name||p.display_name||p.handle||saved.handle
@@ -1190,7 +1190,7 @@ async function signOut(){
  if(!ok){S.leaving=false;toast("Sign-out did not finish — check connection and tap Sign out again");return}
  leaveRoomLocal();
  if(S.onlineCh){try{S.sb.removeChannel(S.onlineCh)}catch(e){}S.onlineCh=null}
- S.user=null;S.profile=null;S.online={};S.ghost=false;S.blockedSanction=null;S.authMode="login";
+ S.user=null;S.profile=null;S.online={};S.blockedSanction=null;S.authMode="login";
  S.reports=[];S.reportLoaded=false;S.reportProof=[];S.pendingReportDecision=null;
  S.roomBans=[];S.roomBanLoaded=false;S.roomMuted={};S.mutedByRoom=false;S.pendingRoomBan=null;
  S.flags={singing_party_enabled:false};S.flagsLoaded=false;
@@ -4118,7 +4118,7 @@ const ACTIONS={
  toggleHear:()=>toggleHear(),
  toggleBanners:()=>{S.banners=!S.banners;lsSet("vvi_banners",S.banners);
   renderSettings();toast("Banners "+(S.banners?"ON":"OFF"))},
- toggleGhost:()=>{if(!isHighest(S.profile))return;S.ghost=!S.ghost;
+ toggleGhost:()=>{if(!isHighest(S.profile))return;S.ghost=!S.ghost;if(S.sb)S.sb.from("profiles").update({stealth_mode:S.ghost}).eq("id",S.profile.id).then(()=>{},()=>{});
   if(S.ghost){teardownRoomAudio();
    try{if(S.roomCh&&S.profile)S.roomCh.send({type:"broadcast",event:"leave",
     payload:{id:String(S.profile.id),reason:"ghost",at:Date.now()}})}catch(e){}
