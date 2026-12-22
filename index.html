@@ -4267,6 +4267,7 @@ window.addEventListener("pagehide",()=>{
  try{if(S.roomCh)S.roomCh.untrack()}catch(e){}
  try{if(S.onlineCh)S.onlineCh.untrack()}catch(e){}
 });
+function renderRecovery(err){const el=document.getElementById("app")||document.body;el.innerHTML='<div style="padding:24px;color:#fff"><h2>Set a new password</h2>'+(err?'<p>'+err+'</p>':'')+'<label>New password</label><input id="newpass" type="password" style="width:100%;padding:12px"><button id="savepass" style="width:100%;padding:14px;margin-top:12px">Save new password</button><p id="recnote"></p></div>';document.getElementById("savepass").onclick=async()=>{const pw=document.getElementById("newpass").value;if(pw.length<6){document.getElementById("recnote").textContent="At least 6 characters";return}const r=await S.sb.auth.updateUser({password:pw});document.getElementById("recnote").textContent=r.error?r.error.message:"Password saved — sign in with your new password.";if(!r.error)setTimeout(()=>location.href="https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/",1200)}}
 /* ---------- boot ---------- */
 (function boot(){
  document.documentElement.style.setProperty("--bg-home","url("+ASSETS.home+")");
@@ -4278,10 +4279,15 @@ window.addEventListener("pagehide",()=>{
  go("auth");
  if(!S.sb){authNote("Connection did not load — reopen the app.","err");return}
  S.sb.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){renderRecovery();return}
   if(event==="SIGNED_OUT"&&S.profile){
    teardownRoomAudio();leaveRoomLocal();S.profile=null;S.user=null;S.online={};go("auth")}
  });
  (async()=>{
+  const hp=new URLSearchParams(location.hash.slice(1)),qp=new URLSearchParams(location.search);
+  const err=hp.get("error_description")||qp.get("error_description");
+  if(hp.get("type")==="recovery"||qp.get("type")==="recovery"){renderRecovery(err||"");return}
+  if(err){go("auth");authNote(decodeURIComponent(err),"err");return}
   try{const s=await S.sb.auth.getSession();
    if(s.data&&s.data.session){S.user=s.data.session.user;await ensureProfile();return}
   }catch(e){}
