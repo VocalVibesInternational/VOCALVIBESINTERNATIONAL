@@ -1092,7 +1092,7 @@ async function doAuth(){
   if(!name){authNote("Choose your stage name.","err");return}
   if(ageOf(dob)<21){authNote("VOCAL VIBES INTERNATIONAL is 21+ only.","err");return}
   const btn=$("authbtn");btn.disabled=true;
-  try{const r=await S.sb.auth.signUp({email,password:pass});
+  try{const r=await S.sb.auth.signUp({email,password:pass,options:{emailRedirectTo:"https://vocalvibesinternational.github.io/VOCALVIBESINTERNATIONAL/"}});
    if(r.error)throw r.error;
    if(r.data&&r.data.user&&r.data.session){S.user=r.data.user;await ensureProfile();const n=($("authname")||{}).value; }
    else authNote("Account created — check your email to confirm, then sign in.","ok");
