@@ -2117,7 +2117,7 @@ function renderStore(){
     +pn[1].toLocaleString()+'</small><div class="acts">'
     +'<button data-act="previewPendant" data-arg="'+i+'">Preview</button>'
     +'<button data-act="'+(worn?"noop":owned?"wearPendant":"buyPendant")+'" data-arg="'+i+'">'
-    +(worn?"Wearing ✓":owned?"Wear":"Buy")+"</button></div></div>"}).join("")+"</div>";
+    +(worn?"Wearing ✓":owned?"Wear":"Buy")+'</button><button data-act="giftItem" data-arg="'+pn[0]+' · '+pn[1]+' coins">Gift</button></div></div>'}).join("")+"</div>";
  }else if(S.storeTab==="entrances"){
   body='<p class="note">Entrances sweep across the full screen, then clear. Preview before you buy — '
   +"nothing is charged until Buy.</p>"
@@ -2131,7 +2131,7 @@ function renderStore(){
     +"<b>"+e[1]+"</b><small>"+price+'</small><div class="acts">'
     +'<button data-act="previewEntrance" data-arg="'+e[0]+'">Preview</button>'
     +'<button data-act="'+act+'" data-arg="'+e[0]+'">'
-    +label+"</button></div></div>"}).join("")+"</div>";
+    +label+'</button><button data-act="giftItem" data-arg="'+e[1]+' · '+e[2]+' coins">Gift</button></div></div>'}).join("")+"</div>";
  }else if(S.storeTab==="gifts"){
   body='<p class="note">Send gifts inside a room — tap 🎁 in the room dock.</p>'
   +'<h3>⭐ Starter gifts — 1, 2, 3 &amp; 5 coins</h3><div class="storegrid">'
