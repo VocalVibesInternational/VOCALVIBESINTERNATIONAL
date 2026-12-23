@@ -456,6 +456,7 @@ const PENDANTS=[["Sakura Blossom",100],["Rose Gold Hearts",175],["Golden Sunflow
  ["Violet Orchid",375],["Emerald Vine",500],["Ice Snowflake",700],["Turquoise Mermaid",900],
  ["Sapphire Ocean Wave",1150],["Black Onyx Deco",1450],["Ruby Flame",1750],
  ["Golden Melody",2100],["Rainbow Opal",2500]];
+const ENTRANCE_VIDEOS={}; /* video_url per entrance id */
 const ENTRANCES=[["carriage","Crystal Carriage",900,"VIP 5"],["blimp","Celebration Blimp",2900,"VIP 6"],
  ["city","City Lights",4200,"VIP 7"],["yacht","Midnight Yacht",6500,"VIP 10"],
  ["car","Midnight Sports Car",6500,"VIP 10"],["dragon","Golden Dragon",8800,"VIP 11"],
@@ -2617,7 +2618,7 @@ function playEntranceQueue(){
  entrancePlaying=true;const p=item.profile,el=$("entrance");
  const obj=(item.kind==="store"&&ASSETS.ent[item.entranceId])?ASSETS.ent[item.entranceId]:ASSETS.wings;
  const name=isHighest(p)?"ROXY":String(p.stage_name||"Singer").toUpperCase();
- const visual='<img class="obj" src="'+obj+'" alt="">'
+ const vurl=ENTRANCE_VIDEOS[item.entranceId]; const visual=vurl?'<video class="obj" src="'+vurl+'" autoplay muted playsinline style="mix-blend-mode:screen;width:100%"></video>':'<img class="obj" src="'+obj+'" alt="">'
   +(item.kind!=="store"?avatarHTML(p,72):"");
  el.innerHTML='<div class="ewrap"><div class="eimg">'+visual
   +'</div><div class="enameplate"><div class="ename">'+esc(name)+"</div>"
